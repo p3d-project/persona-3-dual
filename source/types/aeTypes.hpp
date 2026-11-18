@@ -36,5 +36,6 @@ enum class ComponentType : ae::ComponentTypeID
     MUSIC,
     SFX,
     MODEL,
+    MODELANIMATOR,
     ANIMATION
 };
