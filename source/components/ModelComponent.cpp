@@ -365,3 +365,14 @@ void ModelComponent::drawModelAnimated()
     }
     render.popMatrix();
 }
+
+void ModelComponent::drawModelAnimated()
+{
+    for (uint32_t nodeIndex = 0; nodeIndex < model->nodes.size(); nodeIndex++)
+    {
+        render.PushMatrix();
+        animator->applyTransformationForNode(nodeIndex);
+        render.RenderModelNode(model->nodes[nodeIndex], model->textures);
+        render.PopMatrix();
+    }
+}
