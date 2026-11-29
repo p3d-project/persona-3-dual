@@ -206,6 +206,7 @@ def parse_mesh(gltf, textures):
         so it fits v16 (1.0 if it already fits)."""
     global_matrices = compute_global_matrices(gltf)
     tex_batches = {}
+    checked_skins = set()
 
     for node_index, node in enumerate(gltf.nodes):
         mesh_id = get_prop(node, "mesh", None)
@@ -214,6 +215,29 @@ def parse_mesh(gltf, textures):
 
         # Get the world matrix for this node so we can transform the mesh to world space
         world_matrix = global_matrices[node_index]
+
+        # glTF ignores a skinned mesh node's transform. If every joint's world matrix
+        # cancels its inverse bind matrix, the raw positions are the bind pose.
+        skin_id = get_prop(node, "skin", None)
+        if skin_id is not None:
+            world_matrix = np.eye(4)
+            if skin_id not in checked_skins:
+                checked_skins.add(skin_id)
+                skin = gltf.skins[skin_id]
+                joints = get_prop(skin, "joints", [])
+                ibm_accessor = get_prop(skin, "inverseBindMatrices", None)
+                ibms = (
+                    read_accessor_data(gltf, ibm_accessor).reshape(len(joints), 4, 4)
+                    if ibm_accessor is not None
+                    else np.tile(np.eye(4), (len(joints), 1, 1))
+                )
+                if not all(
+                    np.allclose(global_matrices[joint] @ ibm.T, np.eye(4), atol=1e-4)
+                    for joint, ibm in zip(joints, ibms)
+                ):
+                    print(
+                        f"  WARNING: Skin {skin_id} joints are not at their bind pose; using the raw vertex positions."
+                    )
 
         mesh = gltf.meshes[mesh_id]
 
