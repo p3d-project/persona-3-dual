@@ -96,7 +96,7 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
                               uint32_t rotZ,
                               ae::q20_12_t scale = ae::q20_12_t{1});
 
-    void RenderModelNode(const Node& node, const std::vector<MDL3Texture>& textures);
+    void renderModelNode(const Node& node, const etl::vector<MDL3Texture, 5>& textures);
 
     /**
      * @brief Renders a textured billboard.
@@ -125,11 +125,13 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
 
     // Todo: consider combined push and translate/rotate function
 
-    void TranslateMatrix(int32_t x, int32_t y, int32_t z);
+    void translateMatrix(int32_t x, int32_t y, int32_t z);
 
-    void RotateMatrix(int32_t x, int32_t y, int32_t z, int32_t w);
+    void rotateMatrix(int32_t x, int32_t y, int32_t z, int32_t w);
 
-    void PushMatrix();
+    void pushMatrix();
+
+    void popMatrix();
 
     void PopMatrix();
 
