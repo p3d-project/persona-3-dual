@@ -12,7 +12,8 @@
 #include <aegis/component.hpp>
 #include <memory>
 #include <string>
-#include <vector>
+
+extern volatile int32_t frame;
 
 class ModelAnimatorComponent : public ae::Component
 {
