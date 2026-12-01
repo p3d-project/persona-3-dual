@@ -133,13 +133,35 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
 
     void popMatrix();
 
-    void PopMatrix();
+    /**
+     * @brief Sets glMatrixMode to GL_MODELVIEW.
+     * @note This function sometimes helps to fix issues with models not rendering
+     */
+    void setMatrixModeModelView();
 
     /**
      * @brief Deletes a texture from the GPU and resets its ID.
      * @param texture The ID of the texture to delete. This will be set to -1 after deletion.
      */
     void deleteTexture(int& texture);
+
+    /**
+     * @brief Interpolates a position keyframe from a given list of position keyframes at a specific frame.
+     *
+     * @param keys List of Position Keys to sample from
+     * @param frame The current frame to sample at
+     * @return PositionKey The interpolated position key at the given frame
+     */
+    PositionKey samplePosition(const std::vector<PositionKey>& keys, int16_t frame) const;
+
+    /**
+     * @brief Interpolates a rotation keyframe from a given list of rotation keyframes at a specific frame.
+     *
+     * @param keys List of Quaternion Keys to sample from
+     * @param frame The current frame to sample at
+     * @return QuaternionKey The interpolated rotation key at the given frame
+     */
+    QuaternionKey sampleQuaternion(const std::vector<QuaternionKey>& keys, int16_t frame) const;
 
   private:
     friend class Singleton<RenderManager>;

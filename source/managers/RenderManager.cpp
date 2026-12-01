@@ -147,7 +147,7 @@ void RenderManager::renderModelComponent(MDL3Model& model)
     }
 }
 
-void RenderManager::RenderModelNode(const Node& node, const std::vector<MDL3Texture>& textures)
+void RenderManager::renderModelNode(const Node& node, const etl::vector<MDL3Texture, 5>& textures)
 {
     for (const SubList_N& sl : node.subLists)
     {
@@ -303,6 +303,11 @@ void RenderManager::popMatrix()
     glPopMatrix(1);
 }
 
+void RenderManager::setMatrixModeModelView()
+{
+    glMatrixMode(GL_MODELVIEW);
+}
+
 void RenderManager::deleteTexture(int& texture)
 {
     if (texture != -1)
@@ -310,4 +315,109 @@ void RenderManager::deleteTexture(int& texture)
         glDeleteTextures(1, &texture);
         texture = -1;
     }
+}
+
+PositionKey RenderManager::samplePosition(const std::vector<PositionKey>& keys, int16_t frame) const
+{
+    if (keys.empty())
+    {
+        return defaultPositionKey; // Guard against empty keys
+    }
+    if (keys.size() == 1 || frame < keys.front().frame)
+    {
+        return keys.front(); // Clamp start of keys or there is only one key
+    }
+    if (frame >= keys.back().frame)
+    {
+        return keys.back(); // Clamp end of keys
+    }
+
+    for (size_t i = 0; i < keys.size() - 1; i++)
+    {
+        if (frame >= keys[i].frame && frame <= keys[i + 1].frame) // Find correct keyframe span
+        {
+            const int32_t span = static_cast<int32_t>(keys[i + 1].frame) - static_cast<int32_t>(keys[i].frame);
+            if (span <= 0)
+            {
+                return keys[i]; // Guard against division by zero or negative
+            }
+            const ae::q20_12_t t =
+                ae::q20_12_t{static_cast<int32_t>(frame) - static_cast<int32_t>(keys[i].frame)} / ae::q20_12_t{span};
+
+            // Interpolate between the two keys & return result
+            PositionKey result;
+            result.frame = frame;
+            result.x = keys[i].x + static_cast<int32_t>(t * ae::q20_12_t{keys[i + 1].x - keys[i].x});
+            result.y = keys[i].y + static_cast<int32_t>(t * ae::q20_12_t{keys[i + 1].y - keys[i].y});
+            result.z = keys[i].z + static_cast<int32_t>(t * ae::q20_12_t{keys[i + 1].z - keys[i].z});
+            return result;
+        }
+    }
+    return keys.back(); // Fallback return
+}
+
+QuaternionKey RenderManager::sampleQuaternion(const std::vector<QuaternionKey>& keys, int16_t frame) const
+{
+    if (keys.empty())
+    {
+        return defaultQuaternionKey; // Guard against empty keys
+    }
+    if (keys.size() == 1 || frame <= keys.front().frame)
+    {
+        return keys.front(); // Clamp start of keys or there is only one key
+    }
+    if (frame >= keys.back().frame)
+    {
+        return keys.back(); // Clamp end of keys
+    }
+
+    for (std::size_t i = 0; i + 1 < keys.size(); ++i)
+    {
+        if (frame >= keys[i].frame && frame <= keys[i + 1].frame) // Find correct keyframe span
+        {
+            const int32_t span = static_cast<int32_t>(keys[i + 1].frame) - static_cast<int32_t>(keys[i].frame);
+            if (span <= 0)
+            {
+                return keys[i]; // Guard against division by zero or negative
+            }
+
+            const ae::q20_12_t t =
+                ae::q20_12_t{static_cast<int32_t>(frame) - static_cast<int32_t>(keys[i].frame)} / ae::q20_12_t{span};
+
+            // Interpolate between the two keys & return result
+            const auto& q1 = keys[i];
+            auto q2 = keys[i + 1];
+
+            const int64_t dot = static_cast<int64_t>(q1.x) * q2.x + static_cast<int64_t>(q1.y) * q2.y +
+                                static_cast<int64_t>(q1.z) * q2.z + static_cast<int64_t>(q1.w) * q2.w;
+
+            if (dot < 0)
+            {
+                q2.x = static_cast<int16_t>(-q2.x);
+                q2.y = static_cast<int16_t>(-q2.y);
+                q2.z = static_cast<int16_t>(-q2.z);
+                q2.w = static_cast<int16_t>(-q2.w);
+            }
+
+            // Unpack 4.12 values into q20_12_t
+            const ae::q20_12_t x1 = ae::q20_12_t::from_raw_value(q1.x);
+            const ae::q20_12_t y1 = ae::q20_12_t::from_raw_value(q1.y);
+            const ae::q20_12_t z1 = ae::q20_12_t::from_raw_value(q1.z);
+            const ae::q20_12_t w1 = ae::q20_12_t::from_raw_value(q1.w);
+
+            const ae::q20_12_t x2 = ae::q20_12_t::from_raw_value(q2.x);
+            const ae::q20_12_t y2 = ae::q20_12_t::from_raw_value(q2.y);
+            const ae::q20_12_t z2 = ae::q20_12_t::from_raw_value(q2.z);
+            const ae::q20_12_t w2 = ae::q20_12_t::from_raw_value(q2.w);
+
+            QuaternionKey result;
+            result.frame = frame;
+            result.x = static_cast<int16_t>((x1 + t * (x2 - x1)).raw_value());
+            result.y = static_cast<int16_t>((y1 + t * (y2 - y1)).raw_value());
+            result.z = static_cast<int16_t>((z1 + t * (z2 - z1)).raw_value());
+            result.w = static_cast<int16_t>((w1 + t * (w2 - w1)).raw_value());
+            return result;
+        }
+    }
+    return keys.back(); // Fallback return
 }
