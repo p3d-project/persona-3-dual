@@ -77,7 +77,7 @@ struct SubList_N
 struct Node
 {
     int32_t pid = -1;
-    etl::vector<SubList_N, 10> subLists;
+    std::vector<SubList_N> subLists;
     std::vector<uint32_t> children;
 };
 
