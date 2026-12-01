@@ -91,7 +91,7 @@ struct MDL3Model
     ae::q20_12_t scale{1}; ///< Scale that restores the size the converter shrank the model from.
     etl::vector<MDL3Texture, 5> textures;
     etl::vector<Node, 107> nodes;
-    etl::vector<uint32_t, 1> roots;
+    etl::vector<uint8_t, 1> roots;
     MDL3Model() = default;
     ~MDL3Model() = default;
 };
