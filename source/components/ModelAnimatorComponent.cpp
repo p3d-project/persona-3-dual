@@ -85,22 +85,61 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
 
 void ModelAnimatorComponent::applyTransformationForNode(int nodeIndex)
 {
-    // Get Keys for Node at current time
-    PositionKey posKey = animations[currentAnimationIndex].tracks[nodeIndex].translations[currentFrame];
-    QuaternionKey rotKey = animations[currentAnimationIndex].tracks[nodeIndex].rotations[currentFrame];
+    // Initialize defaults
+    int32_t tx = 0;
+    int32_t ty = 0;
+    int32_t tz = 0;
+    QuaternionKey rotKey{currentFrame, 0, 0, 0, 4096};
 
-    // Apply Transformation
-    if (posKey.x != 0 || posKey.y != 0 || posKey.z != 0)
+    // Fetch the translation and rotation for the current frame from the animation data
+    const NodeTrack* track = findNodeTrack(&animations[currentAnimationIndex], nodeIndex);
+    if (track)
     {
-        render.TranslateMatrix(posKey.x, posKey.y, posKey.z);
+        if (!track->translations.empty())
+        {
+            PositionKey posKey = render.samplePosition(track->translations, currentFrame);
+            tx = posKey.x;
+            ty = posKey.y;
+            tz = posKey.z;
+        }
+        if (!track->rotations.empty())
+        {
+            rotKey = render.sampleQuaternion(track->rotations, currentFrame);
+        }
     }
-    if (rotKey.x != 0 || rotKey.y != 0 || rotKey.z != 0 || rotKey.w != 4096)
+
+    // Apply Transformation if present
+    if (tx != 0 || ty != 0 || tz != 0)
     {
-        render.RotateMatrix(rotKey.x, rotKey.y, rotKey.z, rotKey.w);
+        render.translateMatrix(tx, ty, tz);
     }
+
+    // Apply Rotation
+    int32_t xx = (rotKey.x * rotKey.x) >> 11;
+    int32_t yy = (rotKey.y * rotKey.y) >> 11;
+    int32_t zz = (rotKey.z * rotKey.z) >> 11;
+    int32_t xy = (rotKey.x * rotKey.y) >> 11;
+    int32_t xz = (rotKey.x * rotKey.z) >> 11;
+    int32_t yz = (rotKey.y * rotKey.z) >> 11;
+    int32_t wx = (rotKey.w * rotKey.x) >> 11;
+    int32_t wy = (rotKey.w * rotKey.y) >> 11;
+    int32_t wz = (rotKey.w * rotKey.z) >> 11;
+
+    m3x3 rotMatrix;
+    rotMatrix.m[0] = 4096 - (yy + zz);
+    rotMatrix.m[1] = xy + wz;
+    rotMatrix.m[2] = xz - wy;
+    rotMatrix.m[3] = xy - wz;
+    rotMatrix.m[4] = 4096 - (xx + zz);
+    rotMatrix.m[5] = yz + wx;
+    rotMatrix.m[6] = xz + wy;
+    rotMatrix.m[7] = yz - wx;
+    rotMatrix.m[8] = 4096 - (xx + yy);
+
+    glMultMatrix3x3(&rotMatrix);
 }
 
-const NodeTrack* ModelAnimatorComponent::findNodeTrack(const Animation_N* anim, int32_t nodeIndex) const
+inline const NodeTrack* ModelAnimatorComponent::findNodeTrack(const Animation_N* anim, int32_t nodeIndex) const
 {
     if (!anim)
     {
