@@ -1,7 +1,13 @@
 #include "ModelAnimatorComponent.hpp"
 
+constexpr int8_t REFRESH_RATE = 60 / 30; // equal to 2
+
 void ModelAnimatorComponent::Update(ae::q20_12_t /*dt*/)
 {
+    if (frame % REFRESH_RATE != 0)
+    {
+        return;
+    }
     currentFrame++;
     // Wrap around the current frame if it exceeds the number of frames in the current animation
     if (currentFrame >= animations[currentAnimationIndex].numFrames)
@@ -108,7 +114,7 @@ void ModelAnimatorComponent::applyTransformationForNode(int nodeIndex)
         }
     }
 
-    // Apply Transformation if present
+    // Apply Translation if present
     if (tx != 0 || ty != 0 || tz != 0)
     {
         render.translateMatrix(tx, ty, tz);
