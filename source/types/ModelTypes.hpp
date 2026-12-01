@@ -46,8 +46,8 @@ struct QuaternionKey
 struct NodeTrack
 {
     int32_t nodeIndex = -1;
-    etl::vector<PositionKey, 64> translations;
-    etl::vector<QuaternionKey, 64> rotations;
+    std::vector<PositionKey> translations;
+    std::vector<QuaternionKey> rotations;
 };
 
 /**
@@ -58,7 +58,7 @@ struct AnimationN
     char name[32] = {0};
     int16_t numFrames = 0;
     int16_t fps;
-    etl::vector<NodeTrack, 64> tracks;
+    etl::vector<NodeTrack, 79> tracks;
 };
 
 /**
@@ -77,7 +77,8 @@ struct SubListN
 struct Node
 {
     int32_t pid = -1;
-    etl::vector<SubListN, 64> subLists;
+    etl::vector<SubListN, 10> subLists;
+    std::vector<uint32_t> children;
 };
 
 /**
@@ -88,9 +89,9 @@ struct MDL3Model
     uint32_t nodeCount = 0;
     uint32_t texCount = 0;
     ae::q20_12_t scale{1}; ///< Scale that restores the size the converter shrank the model from.
-    etl::vector<MDL3Texture, 8> textures;
-    etl::vector<Node, 64> nodes;
-
+    etl::vector<MDL3Texture, 5> textures;
+    etl::vector<Node, 107> nodes;
+    etl::vector<uint32_t, 1> roots;
     MDL3Model() = default;
     ~MDL3Model() = default;
 };
@@ -160,3 +161,9 @@ struct RawTrackRotationData
     int16_t w;
 };
 #pragma pack(pop)
+
+namespace
+{
+constexpr PositionKey defaultPositionKey{0, 0, 0, 0};
+constexpr QuaternionKey defaultQuaternionKey{0, 0, 0, 0, 4096};
+}; // namespace
