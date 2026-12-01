@@ -191,7 +191,7 @@ void RenderManager::renderModelComponent(MDL3Model& model,
 
     for (const Node& node : model.nodes)
     {
-        RenderModelNode(node, model.textures);
+        renderModelNode(node, model.textures);
     }
 
     glPopMatrix(1);
@@ -272,12 +272,12 @@ void RenderManager::renderDisplayList(const void* displayList, const int texture
     glCallList(displayList);
 }
 
-void RenderManager::TranslateMatrix(int32_t x, int32_t y, int32_t z)
+void RenderManager::translateMatrix(int32_t x, int32_t y, int32_t z)
 {
     glTranslatef32(x, y, z);
 }
 
-void RenderManager::RotateMatrix(int32_t x, int32_t y, int32_t z, int32_t w)
+void RenderManager::rotateMatrix(int32_t x, int32_t y, int32_t z, int32_t w)
 {
     if (x)
     {
@@ -293,12 +293,12 @@ void RenderManager::RotateMatrix(int32_t x, int32_t y, int32_t z, int32_t w)
     }
 }
 
-void RenderManager::PushMatrix()
+void RenderManager::pushMatrix()
 {
     glPushMatrix();
 }
 
-void RenderManager::PopMatrix()
+void RenderManager::popMatrix()
 {
     glPopMatrix(1);
 }
