@@ -366,13 +366,30 @@ void ModelComponent::drawModelAnimated()
     render.popMatrix();
 }
 
+void ModelComponent::drawNodeRecursive(uint8_t nodeIndex)
+{
+    const auto& node = model->nodes[nodeIndex];
+    render.pushMatrix();
+    animator->applyTransformationForNode(nodeIndex);
+    render.renderModelNode(node, model->textures);
+    for (uint8_t childIndex : node.children)
+    {
+        drawNodeRecursive(childIndex);
+    }
+    render.popMatrix();
+}
+
 void ModelComponent::drawModelAnimated()
 {
-    for (uint32_t nodeIndex = 0; nodeIndex < model->nodes.size(); nodeIndex++)
+    if (!model)
     {
-        render.PushMatrix();
-        animator->applyTransformationForNode(nodeIndex);
-        render.RenderModelNode(model->nodes[nodeIndex], model->textures);
-        render.PopMatrix();
+        return;
     }
+    render.setMatrixModeModelView();
+    glScalef32(410, 410, 410);
+    for (uint8_t rootIndex : model->roots)
+    {
+        drawNodeRecursive(rootIndex);
+    }
+    glScalef32(4096, 4096, 4096);
 }
