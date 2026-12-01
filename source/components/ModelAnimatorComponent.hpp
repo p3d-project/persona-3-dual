@@ -47,11 +47,11 @@ class ModelAnimatorComponent : public ae::Component
     }
 
   private:
-    std::vector<Animation_N> animations;
+    etl::vector<Animation_N, 24> animations;
 
     const NodeTrack* findNodeTrack(const Animation_N* anim, int32_t nodeIndex) const;
 
-    uint32_t currentAnimationIndex = 0;
+    int16_t currentAnimationIndex = 0;
     int16_t currentFrame = 0;
 
     RenderManager& render = RenderManager::GetInstance();
