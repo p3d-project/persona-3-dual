@@ -492,7 +492,7 @@ def update_environment_db(db_path, base_name, new_block, struct_header):
         for name in order:
             f.write(f"    &{name}EnvironmentDbEntry,\n")
         f.write("};\n\n")
-        f.write(f"const int ENVIRONMENT_DB_COUNT = {len(order)};\n")
+        f.write(f"extern const int ENVIRONMENT_DB_COUNT = {len(order)};\n")
 
     header_path = os.path.splitext(db_path)[0] + ".hpp"
     with open(header_path, "w") as f:

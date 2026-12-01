@@ -29,6 +29,7 @@
     "C_Cpp.errorSquiggles": "enabled",
     "C_Cpp.default.compileCommands": [
         "${workspaceFolder}/out/build/nds-debug-sdcard/compile_commands.json",
+        "${workspaceFolder}/out/build/nds-release/compile_commands.json",
         "${workspaceFolder}/out/build/host-debug/compile_commands.json"
     ],
     // Linting: show clang-tidy findings when a file is opened or saved.
