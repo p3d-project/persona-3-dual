@@ -1,9 +1,14 @@
 #include "ModelComponent.hpp"
 #include "core/logger.hpp"
 
-void ModelComponent::update(ae::q20_12_t)
+void ModelComponent::update(ae::q20_12_t dt)
 {
     drawModel();
+    // TODO: there should be a better solution than this
+    if (isAnimated)
+    {
+        animator->Update(dt);
+    }
 }
 
 void ModelComponent::destroy()
@@ -98,6 +103,29 @@ bool ModelComponent::loadTexture(FILE* f, MDL3Texture& tex)
     }
     free(alignedBuffer);
     return true;
+}
+
+inline void ModelComponent::buildNodeHierarchy(MDL3Model& model)
+{
+    model.roots.clear();
+    for (Node node : model.nodes)
+    {
+        node.children.clear();
+    }
+
+    const uint8_t nodeCount = static_cast<uint8_t>(model.nodes.size());
+    for (uint8_t i = 0; i < nodeCount; ++i)
+    {
+        uint8_t pid = model.nodes[i].pid;
+        if (pid >= 0 && pid < nodeCount && pid != i)
+        {
+            model.nodes[pid].children.push_back(i); // Add this node as a child of its parent
+        }
+        else
+        {
+            model.roots.push_back(i); // Has no pid -> must be root
+        }
+    }
 }
 
 bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
@@ -236,10 +264,8 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
     }
     fclose(f);
     active = true;
-    if (animated)
-    {
-        isAnimated = true;
-    }
+    isAnimated = animated;
+    buildNodeHierarchy(*model);
     return true;
 }
 
@@ -264,13 +290,30 @@ void ModelComponent::drawModelStatic()
     render.renderModelComponent(*model, ae::q20_12_t{0}, ae::q20_12_t{0}, ae::q20_12_t{0}, 0, 0, 0, model->scale);
 }
 
+void ModelComponent::drawNodeRecursive(uint8_t nodeIndex)
+{
+    const auto& node = model->nodes[nodeIndex];
+    render.pushMatrix();
+    animator->applyTransformationForNode(nodeIndex);
+    render.renderModelNode(node, model->textures);
+    for (uint8_t childIndex : node.children)
+    {
+        drawNodeRecursive(childIndex);
+    }
+    render.popMatrix();
+}
+
 void ModelComponent::drawModelAnimated()
 {
-    for (uint32_t nodeIndex = 0; nodeIndex < model->nodes.size(); nodeIndex++)
+    if (!model)
     {
-        render.PushMatrix();
-        animator->applyTransformationForNode(nodeIndex);
-        render.RenderModelNode(model->nodes[nodeIndex], model->textures);
-        render.PopMatrix();
+        return;
     }
+    render.setMatrixModeModelView();
+    glScalef32(410, 410, 410);
+    for (uint8_t rootIndex : model->roots)
+    {
+        drawNodeRecursive(rootIndex);
+    }
+    glScalef32(4096, 4096, 4096);
 }

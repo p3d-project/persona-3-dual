@@ -81,6 +81,9 @@ class ModelComponent : public ae::Component
      */
     bool loadTexture(FILE* f, MDL3Texture& tex);
 
+    inline void buildNodeHierarchy(MDL3Model& model);
+
     void drawModelStatic();
     void drawModelAnimated();
+    void drawNodeRecursive(uint8_t nodeIndex);
 };
