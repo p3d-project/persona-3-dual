@@ -168,9 +168,7 @@ jobs:
           path: ${{ github.workspace }}/build-version.txt
           retention-days: 1
 
-      # Install this branch's tools/requirements.txt, so clang-tidy (and
-      # clang-format for the asset generators) are present even before the
-      # builder image is republished with them.
+      # Install this branch's tools/requirements.txt
       - name: Install Python requirements
         run: /root/.venv/bin/pip install --no-cache-dir -r tools/requirements.txt
 
