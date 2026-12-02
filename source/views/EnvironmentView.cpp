@@ -340,7 +340,7 @@ ViewState EnvironmentView::update()
             }
         }
 
-        if ((systemKeysDown & KEY_X) || pauseMenuCmpt->isClosed)
+        if ((!alertDisplayed && (systemKeysDown & KEY_X)) || pauseMenuCmpt->isClosed)
         {
             prevPauseState = false;
             prevAlertActive = false;
