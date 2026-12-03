@@ -12,7 +12,14 @@ void ModelAnimatorComponent::Update(ae::q20_12_t /*dt*/)
     // Wrap around the current frame if it exceeds the number of frames in the current animation
     if (currentFrame >= animations[currentAnimationIndex].numFrames)
     {
-        currentFrame = 0;
+        if (!loopAnimation)
+        {
+            switchAnimation(0, true); // Stay on the last frame
+        }
+        else
+        {
+            currentFrame = 0; // Loop back to the first frame
+        }
     }
 }
 
@@ -143,6 +150,16 @@ void ModelAnimatorComponent::applyTransformationForNode(int nodeIndex)
     rotMatrix.m[8] = 4096 - (xx + yy);
 
     glMultMatrix3x3(&rotMatrix);
+}
+
+void ModelAnimatorComponent::switchAnimation(uint8_t animIndex, bool loop)
+{
+    if (animIndex < animations.size())
+    {
+        currentAnimationIndex = animIndex;
+        currentFrame = 0;
+        loopAnimation = loop;
+    }
 }
 
 inline const NodeTrack* ModelAnimatorComponent::findNodeTrack(const Animation_N* anim, int32_t nodeIndex) const

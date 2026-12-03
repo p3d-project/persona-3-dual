@@ -44,6 +44,8 @@ class ModelAnimatorComponent : public ae::Component
 
     void applyTransformationForNode(int nodeIndex);
 
+    void switchAnimation(uint8_t animIndex, bool loop = false);
+
   protected:
     void SubmitToManager() override
     {
@@ -54,8 +56,10 @@ class ModelAnimatorComponent : public ae::Component
 
     const NodeTrack* findNodeTrack(const Animation_N* anim, int32_t nodeIndex) const;
 
-    int16_t currentAnimationIndex = 0;
+    uint8_t currentAnimationIndex = 0;
     int16_t currentFrame = 0;
+
+    bool loopAnimation = false;
 
     RenderManager& render = RenderManager::GetInstance();
 };
