@@ -187,7 +187,7 @@ jobs:
           /root/.venv/bin/run-clang-tidy.py -quiet
           -clang-tidy-binary /root/.venv/bin/clang-tidy
           -p out/build/nds-release
-          'source/(?!data/environmentDb)'
+          'source/'
 
       - name: Compress and Package Assets
         run: |

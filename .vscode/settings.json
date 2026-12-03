@@ -45,8 +45,7 @@
         "out/**": true,
         "source/maps/**": true,
         "source/models/**": true,
-        "source/dialogue/**": true,
-        "source/data/environmentDb.*": true
+        "source/dialogue/**": true
     },
     "cmake.configureOnOpen": true
 }

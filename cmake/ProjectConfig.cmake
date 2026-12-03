@@ -58,11 +58,7 @@ foreach(dlg IN LISTS P3D_DIALOGUE_INPUTS)
 endforeach()
 
 list(FILTER P3D_GAME_HEADERS EXCLUDE REGEX "/source/(maps|models|dialogue)/")
-list(FILTER P3D_GAME_HEADERS EXCLUDE REGEX "/source/data/environmentDb\\.hpp$")
 list(FILTER P3D_GAME_SOURCES EXCLUDE REGEX "/source/(maps|models|dialogue)/")
-# LibraryTargets.cmake adds environmentDb.cpp itself. Globbing it too would change the
-# link order once the file exists.
-list(FILTER P3D_GAME_SOURCES EXCLUDE REGEX "/source/data/environmentDb\\.cpp$")
 
 set(P3D_MAIN_CPP ${CMAKE_SOURCE_DIR}/source/main.cpp)
 
