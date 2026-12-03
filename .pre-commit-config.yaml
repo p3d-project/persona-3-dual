@@ -54,6 +54,6 @@ repos:
       # Does not work outside of the dev container, only in the dev container / CI.
       - id: clang-tidy
         name: clang-tidy (dev container only)
-        entry: sh -c '[ "$PWD" != /work ] || exec clang-tidy --quiet -p out/build/nds-debug-sdcard "$@"' --
+        entry: sh -c '[ "$PWD" = /work ] || exit 0; for b in out/build/nds-debug-sdcard out/build/nds-release out/build/nds-debug; do [ -f "$b/compile_commands.json" ] && exec clang-tidy --quiet -p "$b" "$@"; done; echo "No NDS build configured, skipping clang-tidy (CI still lints)" >&2' --
         language: system
         files: ^source/.*\.(cpp|hpp)$
