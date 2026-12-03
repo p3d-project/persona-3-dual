@@ -16,6 +16,8 @@
 
 extern volatile int32_t frame;
 
+constexpr uint8_t MAX_ANIMATIONS = 24;
+
 class ModelAnimatorComponent : public ae::Component
 {
   public:
