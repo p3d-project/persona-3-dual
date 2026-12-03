@@ -5,6 +5,9 @@
 #include <memory>
 #include <nds.h>
 
+constexpr uint8_t MAX_NODES = 107;
+constexpr uint8_t MAX_TEXTURE_COUNT = 5;
+constexpr uint8_t MAX_NODE_TRACKS = 79;
 /**
  * @brief Represents a texture used in a 3D model.
  */
@@ -58,7 +61,7 @@ struct AnimationN
     char name[32] = {0};
     int16_t numFrames = 0;
     int16_t fps;
-    etl::vector<NodeTrack, 79> tracks;
+    etl::vector<NodeTrack, MAX_NODE_TRACKS> tracks;
 };
 
 /**
@@ -89,8 +92,8 @@ struct MDL3Model
     uint32_t nodeCount = 0;
     uint32_t texCount = 0;
     ae::q20_12_t scale{1}; ///< Scale that restores the size the converter shrank the model from.
-    etl::vector<MDL3Texture, 5> textures;
-    etl::vector<Node, 107> nodes;
+    etl::vector<MDL3Texture, MAX_TEXTURE_COUNT> textures;
+    etl::vector<Node, MAX_NODES> nodes;
     etl::vector<uint8_t, 1> roots;
     MDL3Model() = default;
     ~MDL3Model() = default;

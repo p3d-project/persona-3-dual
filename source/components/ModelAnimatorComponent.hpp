@@ -15,6 +15,8 @@
 
 extern volatile int32_t frame;
 
+constexpr uint8_t MAX_ANIMATIONS = 24;
+
 class ModelAnimatorComponent : public ae::Component
 {
   public:
@@ -48,7 +50,7 @@ class ModelAnimatorComponent : public ae::Component
     }
 
   private:
-    etl::vector<Animation_N, 24> animations;
+    etl::vector<Animation_N, MAX_ANIMATIONS> animations;
 
     const NodeTrack* findNodeTrack(const Animation_N* anim, int32_t nodeIndex) const;
 
