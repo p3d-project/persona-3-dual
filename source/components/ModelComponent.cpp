@@ -1,6 +1,8 @@
 #include "ModelComponent.hpp"
 #include "core/logger.hpp"
 
+constexpr ae::q20_12_t Q20_12_ONE = ae::q20_12_t{1};
+
 void ModelComponent::update(ae::q20_12_t dt)
 {
     drawModel();
@@ -385,11 +387,11 @@ void ModelComponent::drawModelAnimated()
     {
         return;
     }
-    render.setMatrixModeModelView();
-    glScalef32(410, 410, 410);
+    render.setMatrixModeModelView(); // idk why this is necessary but without it it doesn't render
+    render.scaleMatrix(ae::q20_12_t{0.1});
     for (uint8_t rootIndex : model->roots)
     {
         drawNodeRecursive(rootIndex);
     }
-    glScalef32(4096, 4096, 4096);
+    render.scaleMatrix(Q20_12_ONE);
 }
