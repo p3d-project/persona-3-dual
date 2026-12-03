@@ -128,28 +128,7 @@ void ModelAnimatorComponent::applyTransformationForNode(int nodeIndex)
     }
 
     // Apply Rotation
-    int32_t xx = (rotKey.x * rotKey.x) >> 11;
-    int32_t yy = (rotKey.y * rotKey.y) >> 11;
-    int32_t zz = (rotKey.z * rotKey.z) >> 11;
-    int32_t xy = (rotKey.x * rotKey.y) >> 11;
-    int32_t xz = (rotKey.x * rotKey.z) >> 11;
-    int32_t yz = (rotKey.y * rotKey.z) >> 11;
-    int32_t wx = (rotKey.w * rotKey.x) >> 11;
-    int32_t wy = (rotKey.w * rotKey.y) >> 11;
-    int32_t wz = (rotKey.w * rotKey.z) >> 11;
-
-    m3x3 rotMatrix;
-    rotMatrix.m[0] = 4096 - (yy + zz);
-    rotMatrix.m[1] = xy + wz;
-    rotMatrix.m[2] = xz - wy;
-    rotMatrix.m[3] = xy - wz;
-    rotMatrix.m[4] = 4096 - (xx + zz);
-    rotMatrix.m[5] = yz + wx;
-    rotMatrix.m[6] = xz + wy;
-    rotMatrix.m[7] = yz - wx;
-    rotMatrix.m[8] = 4096 - (xx + yy);
-
-    glMultMatrix3x3(&rotMatrix);
+    render.rotateMatrixQuaternion(rotKey.x, rotKey.y, rotKey.z, rotKey.w);
 }
 
 void ModelAnimatorComponent::switchAnimation(uint8_t animIndex, bool loop)

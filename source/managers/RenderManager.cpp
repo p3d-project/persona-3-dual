@@ -277,7 +277,7 @@ void RenderManager::translateMatrix(int32_t x, int32_t y, int32_t z)
     glTranslatef32(x, y, z);
 }
 
-void RenderManager::rotateMatrix(int32_t x, int32_t y, int32_t z, int32_t w)
+void RenderManager::rotateMatrixEuler(int32_t x, int32_t y, int32_t z)
 {
     if (x)
     {
@@ -291,6 +291,37 @@ void RenderManager::rotateMatrix(int32_t x, int32_t y, int32_t z, int32_t w)
     {
         glRotatef32(z, 0, 0, 1);
     }
+}
+
+void RenderManager::rotateMatrixQuaternion(int16_t x, int16_t y, int16_t z, int16_t w)
+{
+    int32_t xx = (x * x) >> 11;
+    int32_t yy = (y * y) >> 11;
+    int32_t zz = (z * z) >> 11;
+    int32_t xy = (x * y) >> 11;
+    int32_t xz = (x * z) >> 11;
+    int32_t yz = (y * z) >> 11;
+    int32_t wx = (w * x) >> 11;
+    int32_t wy = (w * y) >> 11;
+    int32_t wz = (w * z) >> 11;
+
+    m3x3 rotMatrix;
+    rotMatrix.m[0] = 4096 - (yy + zz);
+    rotMatrix.m[1] = xy + wz;
+    rotMatrix.m[2] = xz - wy;
+    rotMatrix.m[3] = xy - wz;
+    rotMatrix.m[4] = 4096 - (xx + zz);
+    rotMatrix.m[5] = yz + wx;
+    rotMatrix.m[6] = xz + wy;
+    rotMatrix.m[7] = yz - wx;
+    rotMatrix.m[8] = 4096 - (xx + yy);
+
+    glMultMatrix3x3(&rotMatrix);
+}
+
+void RenderManager::scaleMatrix(ae::q20_12_t scale)
+{
+    glScalef32(scale.raw_value(), scale.raw_value(), scale.raw_value());
 }
 
 void RenderManager::pushMatrix()
@@ -385,8 +416,8 @@ QuaternionKey RenderManager::sampleQuaternion(const std::vector<QuaternionKey>& 
                 ae::q20_12_t{static_cast<int32_t>(frame) - static_cast<int32_t>(keys[i].frame)} / ae::q20_12_t{span};
 
             // Interpolate between the two keys & return result
-            const auto& q1 = keys[i];
-            auto q2 = keys[i + 1];
+            const QuaternionKey& q1 = keys[i];
+            QuaternionKey q2 = keys[i + 1];
 
             const int64_t dot = static_cast<int64_t>(q1.x) * q2.x + static_cast<int64_t>(q1.y) * q2.y +
                                 static_cast<int64_t>(q1.z) * q2.z + static_cast<int64_t>(q1.w) * q2.w;

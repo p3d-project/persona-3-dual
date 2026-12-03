@@ -125,12 +125,49 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
 
     // Todo: consider combined push and translate/rotate function
 
+    /**
+     * @brief Moves the current matrix by the given coordinates.
+     *
+     * @param x Moves the current matrix TBA
+     * @param y Moves the current matrix TBA
+     * @param z Moves the current matrix TBA
+     */
     void translateMatrix(int32_t x, int32_t y, int32_t z);
 
-    void rotateMatrix(int32_t x, int32_t y, int32_t z, int32_t w);
+    /**
+     * @brief Rotates the current matrix by the given euler angles.
+     *
+     * @param x How much to rotate on the x-axis
+     * @param y How much to rotate on the y-axis
+     * @param z How much to rotate on the z axis
+     */
+    void rotateMatrixEuler(int32_t x, int32_t y, int32_t z);
 
+    /**
+     * @brief Rotates the current matrix by the given quaternion values
+     *
+     * @param x The x value
+     * @param y The y value
+     * @param z The z value
+     * @param w The w value
+     */
+    void rotateMatrixQuaternion(int16_t x, int16_t y, int16_t z, int16_t w);
+
+    /**
+     * @brief Scales the current matrix to the given size
+     *
+     * @param scale How much to scale by
+     */
+    void scaleMatrix(ae::q20_12_t scale);
+
+    /**
+     * @brief Pushes a new matrix
+     */
     void pushMatrix();
 
+    /**
+     * @brief Pops the current matrix
+     */
     void popMatrix();
 
     /**
