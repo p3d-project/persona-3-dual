@@ -7,7 +7,7 @@
 #include "managers/MathManager.hpp"
 #include "shoes/Shoe.hpp"
 #include "skills/Skill.hpp"
-#include <aegis/ndsTypes.hpp>
+#include "types/ndsTypes.hpp"
 #include <nds.h>
 #include <vector>
 

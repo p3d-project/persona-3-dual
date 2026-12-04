@@ -1,6 +1,6 @@
 #include "BattleCalcs.hpp"
 #include "core/logger.hpp"
-#include <aegis/ndsTypes.hpp>
+#include "types/ndsTypes.hpp"
 #include <fpm/math.hpp>
 
 u32 BattleCalcs::attack(BattleParticipant& attacker, BattleParticipant& defender, Skill& skill)

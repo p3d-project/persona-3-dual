@@ -82,6 +82,20 @@ if(P3D_GAME_LIBRARY_SOURCES STREQUAL "")
     message(FATAL_ERROR "No game sources found under source/")
 endif()
 
+if(TARGET aegis_engine_lib)
+    target_include_directories(aegis_engine_lib PUBLIC ${P3D_BLOCKSDS_INCLUDE_DIRS})
+    target_link_directories(aegis_engine_lib PUBLIC ${P3D_BLOCKSDS_LIBRARY_DIRS})
+    target_compile_definitions(aegis_engine_lib PUBLIC __NDS__ __BLOCKSDS__ ARM9)
+    target_compile_options(aegis_engine_lib PUBLIC
+        -mthumb
+        -mcpu=arm946e-s+nofp
+        -ffunction-sections
+        -fdata-sections
+        -O2
+        -Wno-psabi
+    )
+endif()
+
 target_include_directories(p3d_game
     PUBLIC
     ${P3D_BLOCKSDS_INCLUDE_DIRS}
