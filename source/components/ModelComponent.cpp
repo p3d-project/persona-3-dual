@@ -9,7 +9,7 @@ void ModelComponent::update(ae::q20_12_t dt)
     // TODO: there should be a better solution than this
     if (isAnimated)
     {
-        animator->Update(dt);
+        animator->update(dt);
     }
 }
 
@@ -19,7 +19,7 @@ void ModelComponent::destroy()
 
     if (animator)
     {
-        animator->Destroy();
+        animator->destroy();
         animator.reset();
     }
 
