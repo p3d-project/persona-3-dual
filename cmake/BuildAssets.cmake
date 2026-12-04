@@ -197,6 +197,21 @@ if(P3D_RUN_MODELS)
     endforeach()
 endif()
 
+p3d_group_enabled(models_new P3D_RUN_MODELS_NEW)
+
+if(P3D_RUN_MODELS_NEW)
+    file(GLOB MODEL_GLB_FILES "${ASSETS_DIR}/models/*.glb")
+    foreach(model_glb IN LISTS MODEL_GLB_FILES)
+        get_filename_component(model_name_new "${model_glb}" NAME_WE)
+        set(model_out_file "${DATA_DIR}/models/${model_name_new}.mdl3")
+
+        p3d_run(
+            WORKING_DIRECTORY "${ASSETS_DIR}/models"
+            COMMAND "${P3D_PYTHON_EXECUTABLE}" "${TOOLS_DIR}/converters/glb2anim_model.py" "${model_glb}" "${model_out_file}"
+        )
+    endforeach()
+endif()
+
 p3d_group_enabled(maps P3D_RUN_MAPS)
 
 if(P3D_RUN_MAPS)
