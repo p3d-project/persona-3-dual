@@ -8,6 +8,7 @@
 #include "types/StateTypes.hpp"
 #include "views/BaseView.hpp"
 
+#include <entt/entt.hpp>
 #include <maxmod9.h>
 
 class SignContractView : public BaseView
@@ -18,7 +19,7 @@ class SignContractView : public BaseView
 
     int bg;
 
-    ae::Entity* signContract = nullptr;
+    entt::entity signContract = entt::null;
 
     SignContractScreen* signContractScreen = nullptr;
     GraphicsComponent* graphics = nullptr;

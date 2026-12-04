@@ -5,10 +5,11 @@
 #include "components/TextComponent.hpp"
 #include "components/menus/MainMenu.hpp"
 #include "core/timer.hpp"
-#include "managers/MathManager.hpp"
-#include "managers/UIManager.hpp"
 #include "types/StateTypes.hpp"
+#include "utils/MathUtils.hpp"
+#include "utils/RenderUtils.hpp"
 #include "views/BaseView.hpp"
+#include <entt/entt.hpp>
 
 class MainMenuView : public BaseView
 {
@@ -42,12 +43,10 @@ class MainMenuView : public BaseView
     std::string FONT_NAME = "cosmetica";
     int FONT_SIZE = 12;
 
-    ae::Entity* mainMenu = nullptr;
+    entt::entity mainMenu = entt::null;
     GraphicsComponent* graphics = nullptr;
     TextComponent* textMenu = nullptr;
 
-    MathManager& math = MathManager::getInstance();
-    UIManager& ui = UIManager::getInstance();
     MusicComponent* musicCmpt = nullptr;
     SFXComponent* sfxCmpt = nullptr;
 

@@ -106,37 +106,46 @@ void EnvironmentView::setupEnvironment()
 void EnvironmentView::init()
 {
     // clearing so nothing from the previous enviorment shows during load
-    render.cleanup3DView();
+    aegis::render::cleanup3DView();
 
-    if (environment == nullptr)
+    if (environment == entt::null)
     {
-        environment = engine.createEntity();
-        graphics = engine.createComponent<GraphicsComponent>();
-        text = engine.createComponent<TextComponent>();
-        textSub = engine.createComponent<TextComponent>();
-        textSubAlt = engine.createComponent<TextComponent>();
-        textSubOptions = engine.createComponent<TextComponent>();
-        musicCmpt = engine.createComponent<MusicComponent>();
-        sfxCmpt = engine.createComponent<SFXComponent>();
+        environment = registry.create();
+        textSubEntity = registry.create();
+        textSubAltEntity = registry.create();
+        textSubOptionsEntity = registry.create();
 
-        environment->addComponent(graphics);
-        environment->addComponent(text);
-        environment->addComponent(textSub);
-        environment->addComponent(textSubAlt);
-        environment->addComponent(textSubOptions);
-        environment->addComponent(musicCmpt);
-        environment->addComponent(sfxCmpt);
+        graphics = &registry.emplace_or_replace<GraphicsComponent>(environment);
+        musicCmpt = &registry.emplace_or_replace<MusicComponent>(environment);
+        sfxCmpt = &registry.emplace_or_replace<SFXComponent>(environment);
 
-        UISystem::getInstance().setSFXComponent(sfxCmpt);
+        registry.emplace_or_replace<TextComponent>(environment);
+        registry.emplace_or_replace<TextComponent>(textSubEntity);
+        registry.emplace_or_replace<TextComponent>(textSubAltEntity);
+        registry.emplace_or_replace<TextComponent>(textSubOptionsEntity);
+
+        text = &registry.get<TextComponent>(environment);
+        textSub = &registry.get<TextComponent>(textSubEntity);
+        textSubAlt = &registry.get<TextComponent>(textSubAltEntity);
+        textSubOptions = &registry.get<TextComponent>(textSubOptionsEntity);
+
+        graphics->init();
+        text->init();
+        textSub->init();
+        textSubAlt->init();
+        textSubOptions->init();
+        musicCmpt->init();
+        sfxCmpt->init();
+
+        getUISystem().setSFXComponent(sfxCmpt);
     }
 
-    if (player != nullptr)
+    if (player != entt::null)
     {
-        movement = engine.createComponent<MovementComponent>();
-        dialogue = engine.createComponent<DialogueComponent>();
-
-        player->addComponent(movement);
-        player->addComponent(dialogue);
+        movement = &registry.emplace_or_replace<MovementComponent>(player);
+        movement->init();
+        dialogue = &registry.emplace_or_replace<DialogueComponent>(player);
+        dialogue->init();
     }
 
     // set modes
@@ -160,7 +169,7 @@ void EnvironmentView::init()
         outlineColor : RGB15(0, 0, 0),
         fogColor : RGBA(22, 25, 28, 31),
     };
-    render.initialize3DView(default3DConfig);
+    aegis::render::initialize3DView(default3DConfig);
 
     // Fog - storing these for now
     // glFogColor(22, 25, 28, 31); // daytime blue
@@ -192,10 +201,12 @@ void EnvironmentView::init()
 
     // setup MovementComponent on player entity (room-specific map/tuning, generic call site)
     setupMovement();
+    movement->setAnimationIndices((int)MODEL_MAKOTO_PLAYER_ROOT_MODEL_MOTION_0002,
+                                  (int)MODEL_MAKOTO_PLAYER_ROOT_MODEL_MOTION);
     movement->start();
 
     setupCamera();
-    ae::broadcastEvent(Event::ConfigureCamera(camConfig));
+    getCameraSystem().configure(camConfig);
 
     // setup character model (identical across rooms)
     std::string modelPath = fatBasePath + "models/";
@@ -278,26 +289,26 @@ ViewState EnvironmentView::update()
         {
             prevBattleState = true;
 
-            ae::broadcastEvent(Event::HideAllScreens{});
-            ae::broadcastEvent(Event::ShowMenu{battleMenuCmpt});
+            getUISystem().on_receive(Event::HideAllScreens{});
+            getUISystem().on_receive(Event::ShowMenu{battleMenuCmpt});
 
             movement->stop();
-            ae::broadcastEvent(Event::StopCamera{});
+            getCameraSystem().stop();
 
             startBattle();
         }
 
-        if (!BattleSystem::getInstance().isActive() && prevBattleState)
+        if (!getBattleSystem().isActive() && prevBattleState)
         {
             prevBattleState = false;
 
-            ae::broadcastEvent(Event::HideAllMenus{});
-            ae::broadcastEvent(Event::ShowScreen{menuHUDScreen});
+            getUISystem().on_receive(Event::HideAllMenus{});
+            getUISystem().on_receive(Event::ShowScreen{menuHUDScreen});
 
             prevEnvironmentState = true;
 
             movement->start();
-            ae::broadcastEvent(Event::StartCamera{});
+            getCameraSystem().start();
 
             phase = ViewPhase::ENVIRONMENT;
 
@@ -312,13 +323,13 @@ ViewState EnvironmentView::update()
         if (!prevPauseState)
         {
             movement->stop();
-            ae::broadcastEvent(Event::StopCamera{});
+            getCameraSystem().stop();
 
             prevPauseState = true;
 
             // ShowMenu clears textSub, so show the screen after it to keep the text displayed
-            ae::broadcastEvent(Event::ShowMenu{pauseMenuCmpt});
-            ae::broadcastEvent(Event::ShowScreen{pauseMenuScreen});
+            getUISystem().on_receive(Event::ShowMenu{pauseMenuCmpt});
+            getUISystem().on_receive(Event::ShowScreen{pauseMenuScreen});
         }
 
         const bool alertDisplayed = pauseMenuCmpt->isAlertDisplayed();
@@ -347,12 +358,12 @@ ViewState EnvironmentView::update()
             textSub->clearScreen();
             pauseMenuScreen->cancelAnimation();
 
-            ae::broadcastEvent(Event::HideAllMenus{});
+            getUISystem().on_receive(Event::HideAllMenus{});
 
             prevEnvironmentState = false;
 
             movement->start();
-            ae::broadcastEvent(Event::StartCamera{});
+            getCameraSystem().start();
 
             phase = ViewPhase::ENVIRONMENT;
         }
@@ -366,10 +377,10 @@ ViewState EnvironmentView::update()
 
         if (!isActive && !prevDialogueState)
         {
-            ae::broadcastEvent(Event::ShowScreen{dialogueScreen});
+            getUISystem().on_receive(Event::ShowScreen{dialogueScreen});
 
             movement->stop();
-            ae::broadcastEvent(Event::StopCamera{});
+            getCameraSystem().stop();
 
             if (dialogueFirstLine != nullptr)
             {
@@ -380,13 +391,13 @@ ViewState EnvironmentView::update()
         }
         else if (!isActive && prevDialogueState)
         {
-            ae::broadcastEvent(Event::HideAllScreens{});
+            getUISystem().on_receive(Event::HideAllScreens{});
 
             prevDialogueState = false;
             prevEnvironmentState = false;
 
             movement->start();
-            ae::broadcastEvent(Event::StartCamera{});
+            getCameraSystem().start();
 
             phase = ViewPhase::ENVIRONMENT;
         }
@@ -398,12 +409,12 @@ ViewState EnvironmentView::update()
     {
         if (!prevEnvironmentState)
         {
-            ae::broadcastEvent(Event::ShowScreen{menuHUDScreen});
+            getUISystem().on_receive(Event::ShowScreen{menuHUDScreen});
             prevEnvironmentState = true;
         }
 
         CharacterPosition charPos = movement->isCharacterAt();
-        camPos = CameraSystem::getInstance().getCameraPosition();
+        camPos = getCameraSystem().getCameraPosition();
 
         if (systemKeysDown & KEY_X)
         {
@@ -411,7 +422,7 @@ ViewState EnvironmentView::update()
             prevEnvironmentState = false;
 
             movement->stop();
-            ae::broadcastEvent(Event::StopCamera{});
+            getCameraSystem().stop();
 
             phase = ViewPhase::PAUSE;
             break;
@@ -426,7 +437,7 @@ ViewState EnvironmentView::update()
                 prevEnvironmentState = false;
 
                 movement->stop();
-                ae::broadcastEvent(Event::StopCamera{});
+                getCameraSystem().stop();
 
                 phase = ViewPhase::PAUSE;
                 break;
@@ -438,7 +449,7 @@ ViewState EnvironmentView::update()
         if (tileResult != ViewState::KEEP_CURRENT)
         {
             movement->stop();
-            ae::broadcastEvent(Event::StopCamera{});
+            getCameraSystem().stop();
 
             musicCmpt->pauseMusic();
             return tileResult;
@@ -465,7 +476,7 @@ ViewState EnvironmentView::update()
         glPushMatrix();
 
         glTranslatef32(charPos.x.raw_value(), charPos.y.raw_value(), charPos.z.raw_value());
-        glRotateYi(MathManager::getInstance().degreesToCyclicAngle(charPos.facingAngle));
+        glRotateYi(aegis::math::degreesToCyclicAngle(charPos.facingAngle));
         glPolyFmt(POLY_ALPHA(31) | POLY_CULL_BACK | POLY_FOG | POLY_ID(1));
         animationCtrl->render();
         glPopMatrix(1);
@@ -485,14 +496,14 @@ ViewState EnvironmentView::update()
                 debugText += buf;
                 std::sprintf(buf,
                              "tile(x,z): %d, %d\n",
-                             (int)(MathManager::getInstance().div(charPos.x + dbEntry->worldOffsetX, tileSize)),
-                             (int)(MathManager::getInstance().div(charPos.z + dbEntry->worldOffsetZ, tileSize)));
+                             (int)(aegis::math::div(charPos.x + dbEntry->worldOffsetX, tileSize)),
+                             (int)(aegis::math::div(charPos.z + dbEntry->worldOffsetZ, tileSize)));
                 debugText += buf;
                 std::sprintf(buf, "translate(x,z): %d, %d\n", (int)(charPos.x * 100), (int)(charPos.z * 100));
                 debugText += buf;
                 std::sprintf(buf,
                              "angle(w,c): %d, %d\n",
-                             (int)(CameraSystem::getInstance().getAngle() * 100),
+                             (int)(getCameraSystem().getAngle() * 100),
                              (int)(charPos.facingAngle * 100));
                 debugText += buf;
 
@@ -523,24 +534,77 @@ void EnvironmentView::cleanup()
     cleanupHook();
 
     // entity
-    if (environment != nullptr)
+    if (environment != entt::null)
     {
-        engine.destroyEntity(environment);
+        if (graphics != nullptr)
+        {
+            graphics->destroy();
+        }
+        if (text != nullptr)
+        {
+            text->destroy();
+        }
+        if (textSub != nullptr)
+        {
+            textSub->destroy();
+        }
+        if (textSubAlt != nullptr)
+        {
+            textSubAlt->destroy();
+        }
+        if (textSubOptions != nullptr)
+        {
+            textSubOptions->destroy();
+        }
+        if (musicCmpt != nullptr)
+        {
+            musicCmpt->destroy(registry);
+        }
+        if (sfxCmpt != nullptr)
+        {
+            sfxCmpt->destroy();
+        }
 
-        environment = nullptr;
+        registry.destroy(environment);
+        if (textSubEntity != entt::null)
+        {
+            registry.destroy(textSubEntity);
+        }
+        if (textSubAltEntity != entt::null)
+        {
+            registry.destroy(textSubAltEntity);
+        }
+        if (textSubOptionsEntity != entt::null)
+        {
+            registry.destroy(textSubOptionsEntity);
+        }
+
+        environment = entt::null;
+        textSubEntity = entt::null;
+        textSubAltEntity = entt::null;
+        textSubOptionsEntity = entt::null;
         graphics = nullptr;
         text = nullptr;
         textSub = nullptr;
         textSubAlt = nullptr;
         textSubOptions = nullptr;
         musicCmpt = nullptr;
+        sfxCmpt = nullptr;
     }
 
     // entity
-    if (player != nullptr)
+    if (player != entt::null)
     {
-        engine.destroyComponent(movement);
-        engine.destroyComponent(dialogue);
+        if (auto* m = registry.try_get<MovementComponent>(player))
+        {
+            m->destroy();
+            registry.remove<MovementComponent>(player);
+        }
+        if (auto* d = registry.try_get<DialogueComponent>(player))
+        {
+            d->destroy();
+            registry.remove<DialogueComponent>(player);
+        }
 
         movement = nullptr;
         dialogue = nullptr;

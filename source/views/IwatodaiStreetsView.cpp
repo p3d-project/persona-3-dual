@@ -1,9 +1,10 @@
 #include "IwatodaiStreetsView.hpp"
+#include "core/globals.hpp"
 #include "data/audioDb.hpp"
 #include "events/BattleEvents.hpp"
-#include "events/GenericEvents.hpp"
 #include "events/UIEvents.hpp"
 #include "systems/BattleSystem.hpp"
+#include "types/P3DTileTypes.hpp"
 
 IwatodaiStreetsView::IwatodaiStreetsView()
 {
@@ -24,10 +25,10 @@ IwatodaiStreetsView::~IwatodaiStreetsView()
 void IwatodaiStreetsView::startBattle()
 {
     // start battle
-    musicCmpt->stopMusic();
-    BattleSystem::getInstance().setMusicComponent(musicCmpt);
+    musicCmpt->stopMusic(registry);
+    getBattleSystem().setMusicComponent(musicCmpt);
     Event::ExecuteBattle msg(CharacterProfileDb::player, characterProfiles, enemyProfiles, battleStartCondition);
-    ae::broadcastEvent(msg);
+    getBattleSystem().on_receive(msg);
 }
 
 void IwatodaiStreetsView::setupCamera()
@@ -58,11 +59,30 @@ void IwatodaiStreetsView::setupMovement()
 
 void IwatodaiStreetsView::setupMusic()
 {
-    musicCmpt->registerMusic(AudioType::LOCATION, LocationAudio::SUMMER_BOUND);
+    musicCmpt->registerMusic(registry,
+                             getAudioFilepath(AudioType::LOCATION, static_cast<int>(LocationAudio::SUMMER_BOUND)),
+                             getLoopStart(AudioType::LOCATION, static_cast<int>(LocationAudio::SUMMER_BOUND)),
+                             getLoopEnd(AudioType::LOCATION, static_cast<int>(LocationAudio::SUMMER_BOUND)));
 }
 
 ViewState IwatodaiStreetsView::onTileCheck(TileType tile, u32 pressed)
 {
+    if (tile == P3DTile::SHD_W)
+    {
+        if (!promptDrawn)
+        {
+            menuHUDScreen->setTextContent("\xFF\x02\x01 Battle Zone", TextColor::DualGreen);
+            promptDrawn = true;
+        }
+        if (pressed & KEY_A)
+        {
+            phase = ViewPhase::BATTLE;
+            prevEnvironmentState = false;
+        }
+
+        return ViewState::KEEP_CURRENT;
+    }
+
     switch (tile)
     {
     case TileType::SCENE_0:
@@ -81,22 +101,6 @@ ViewState IwatodaiStreetsView::onTileCheck(TileType tile, u32 pressed)
     {
         musicCmpt->pauseMusic();
         return ViewState::STATION;
-    }
-
-    case TileType::SHD_W:
-    {
-        if (!promptDrawn)
-        {
-            menuHUDScreen->setTextContent("\xFF\x02\x01 Battle Zone", TextColor::DualGreen);
-            promptDrawn = true;
-        }
-        if (pressed & KEY_A)
-        {
-            phase = ViewPhase::BATTLE;
-            prevEnvironmentState = false;
-        }
-
-        break;
     }
 
     default:
@@ -130,6 +134,6 @@ void IwatodaiStreetsView::setupUI()
     std::array<UIScreen*, 5> screens = {menuHUDScreen, pauseMenuScreen};
     std::array<UIMenu*, 10> menus = {pauseMenuCmpt, battleMenuCmpt};
 
-    ae::broadcastEvent(Event::ConfigureUIScreen{bgSub, bgMain, &oamSub, &oamMain, screens});
-    ae::broadcastEvent(Event::ConfigureUIMenu{textSub, menus});
+    getUISystem().on_receive(Event::ConfigureUIScreen{bgSub, bgMain, &oamSub, &oamMain, screens});
+    getUISystem().on_receive(Event::ConfigureUIMenu{textSub, menus});
 }

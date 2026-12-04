@@ -1,6 +1,8 @@
 #include "IwatodaiDormView.hpp"
+#include "core/globals.hpp"
 #include "events/UIEvents.hpp"
 #include "types/CameraTypes.hpp"
+#include "types/P3DTileTypes.hpp"
 
 #include "data/audioDb.hpp"
 #include "data/environmentDb.hpp"
@@ -24,7 +26,10 @@ void IwatodaiDormView::setupCamera()
 
 void IwatodaiDormView::setupMusic()
 {
-    musicCmpt->registerMusic(AudioType::LOCATION, LocationAudio::IWATODAI_DORM);
+    musicCmpt->registerMusic(registry,
+                             getAudioFilepath(AudioType::LOCATION, static_cast<int>(LocationAudio::IWATODAI_DORM)),
+                             getLoopStart(AudioType::LOCATION, static_cast<int>(LocationAudio::IWATODAI_DORM)),
+                             getLoopEnd(AudioType::LOCATION, static_cast<int>(LocationAudio::IWATODAI_DORM)));
 }
 void IwatodaiDormView::setupMovement()
 {
@@ -80,19 +85,7 @@ void IwatodaiDormView::setupMovement()
 
 ViewState IwatodaiDormView::onTileCheck(TileType tile, u32 pressed)
 {
-    switch (tile)
-    {
-    case TileType::SCENE_1:
-    {
-        return ViewState::PAULOWNIA_MALL;
-    }
-
-    case TileType::SCENE_0:
-    {
-        return ViewState::IWATODAI_STREETS;
-    }
-
-    case TileType::C_AK:
+    if (tile == P3DTile::C_AK)
     {
         // start dialogue
         if (!promptDrawn)
@@ -105,7 +98,19 @@ ViewState IwatodaiDormView::onTileCheck(TileType tile, u32 pressed)
             prevEnvironmentState = false;
             phase = ViewPhase::DIALOGUE;
         }
-        break;
+        return ViewState::KEEP_CURRENT;
+    }
+
+    switch (tile)
+    {
+    case TileType::SCENE_1:
+    {
+        return ViewState::PAULOWNIA_MALL;
+    }
+
+    case TileType::SCENE_0:
+    {
+        return ViewState::IWATODAI_STREETS;
     }
 
     default:
@@ -144,6 +149,6 @@ void IwatodaiDormView::setupUI()
     std::array<UIScreen*, 5> screens = {menuHUDScreen, dialogueScreen, pauseMenuScreen};
     std::array<UIMenu*, 10> menus = {pauseMenuCmpt};
 
-    ae::broadcastEvent(Event::ConfigureUIScreen{bgSub, bgMain, &oamSub, &oamMain, screens});
-    ae::broadcastEvent(Event::ConfigureUIMenu{textSub, menus});
+    getUISystem().on_receive(Event::ConfigureUIScreen{bgSub, bgMain, &oamSub, &oamMain, screens});
+    getUISystem().on_receive(Event::ConfigureUIMenu{textSub, menus});
 }

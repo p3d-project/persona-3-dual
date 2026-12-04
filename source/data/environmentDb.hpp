@@ -1,7 +1,7 @@
 #pragma once
 
 #include "types/EnvironmentTypes.hpp"
-#include <aegis/types.hpp>
+#include "types/types.hpp"
 
 // External DB access
 extern const EnvironmentDbEntry* g_environmentDb[];

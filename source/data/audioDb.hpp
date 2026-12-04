@@ -1,5 +1,5 @@
 #pragma once
-#include "types/aeTypes.hpp"
+#include "types/types.hpp"
 #include <string>
 
 enum class AudioType

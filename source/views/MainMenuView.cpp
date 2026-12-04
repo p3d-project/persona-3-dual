@@ -10,20 +10,20 @@
 
 void MainMenuView::init()
 {
-    if (mainMenu == nullptr)
+    if (mainMenu == entt::null)
     {
-        mainMenu = engine.createEntity();
-        graphics = engine.createComponent<GraphicsComponent>();
-        textMenu = engine.createComponent<TextComponent>();
-        musicCmpt = engine.createComponent<MusicComponent>();
-        sfxCmpt = engine.createComponent<SFXComponent>();
+        mainMenu = registry.create();
+        graphics = &registry.emplace_or_replace<GraphicsComponent>(mainMenu);
+        textMenu = &registry.emplace_or_replace<TextComponent>(mainMenu);
+        musicCmpt = &registry.emplace_or_replace<MusicComponent>(mainMenu);
+        sfxCmpt = &registry.emplace_or_replace<SFXComponent>(mainMenu);
 
-        mainMenu->addComponent(graphics);
-        mainMenu->addComponent(textMenu);
-        mainMenu->addComponent(musicCmpt);
-        mainMenu->addComponent(sfxCmpt);
+        graphics->init();
+        textMenu->init();
+        musicCmpt->init();
+        sfxCmpt->init();
 
-        UISystem::getInstance().setSFXComponent(sfxCmpt);
+        getUISystem().setSFXComponent(sfxCmpt);
     }
 
     // set video mode for 2 text layers and 2 extended rotation layer
@@ -60,8 +60,8 @@ void MainMenuView::init()
              (unsigned)gameVersion.patchVersion);
 
     std::array<UIMenu*, 10> menus = {mainMenuCmpt};
-    ae::broadcastEvent(Event::ConfigureUIMenu{textMenu, menus});
-    ae::broadcastEvent(Event::ShowMenu{mainMenuCmpt});
+    getUISystem().on_receive(Event::ConfigureUIMenu{textMenu, menus});
+    getUISystem().on_receive(Event::ShowMenu{mainMenuCmpt});
 
     // initialize backgrounds
     // check https://mtheall.com/vram.html to ensure bg fit in vram
@@ -104,7 +104,7 @@ void MainMenuView::init()
     graphics->unloadGraphic(doorBg);
     graphics->unloadGraphic(fogBg);
 
-    ui.hideBg(bg[2]);
+    aegis::render::hideBg(bg[2]);
     bgSetCenter(bg[2], 128, 96); // pivot point on the screen
     bgSetScroll(bg[2], 128, 96); // pivot point on the image
 
@@ -122,7 +122,10 @@ void MainMenuView::init()
     transitionPhase = TransitionPhase::FADING_IN;
 
     //setup music before returning, don't do it earlier
-    musicCmpt->registerMusic(AudioType::MENU, MenuAudio::ARIA_OF_THE_SOUL);
+    musicCmpt->registerMusic(registry,
+                             getAudioFilepath(AudioType::MENU, static_cast<int>(MenuAudio::ARIA_OF_THE_SOUL)),
+                             getLoopStart(AudioType::MENU, static_cast<int>(MenuAudio::ARIA_OF_THE_SOUL)),
+                             getLoopEnd(AudioType::MENU, static_cast<int>(MenuAudio::ARIA_OF_THE_SOUL)));
 
     logMessage(LogSeverity::DEBUG, "MainMenuView initialized");
 }
@@ -214,7 +217,7 @@ ViewState MainMenuView::update()
         {
             displayFog = true;
             REG_BLDCNT = BLEND_ALPHA | BLEND_SRC_BG2 | BLEND_DST_BACKDROP | BLEND_DST_BG1;
-            ui.showBg(bg[2]);
+            aegis::render::showBg(bg[2]);
         }
 
         // fade in fog
@@ -228,7 +231,7 @@ ViewState MainMenuView::update()
         if (displayFog && frame % 4 == 0)
         {
             waveAngle += 50;
-            int angle = MathManager::getInstance().sin(static_cast<ae::angle16_t>(waveAngle)).raw_value();
+            int angle = aegis::math::sin(static_cast<ae::angle16_t>(waveAngle)).raw_value();
 
             int rotationSpeed = baseSpeed + ((angle * fluctuation) >> 12);
             currentRotation += rotationSpeed;
@@ -249,7 +252,7 @@ ViewState MainMenuView::update()
 
 void MainMenuView::cleanup()
 {
-    AudioManager::getInstance().stopAudio();
+    aegis::audio::stopAudio(registry);
     // transition both screens to black
     for (int i = 0; i > -16; i--)
     {
@@ -263,11 +266,27 @@ void MainMenuView::cleanup()
         }
     }
 
-    if (mainMenu != nullptr)
+    if (mainMenu != entt::null)
     {
-        engine.destroyEntity(mainMenu);
+        if (graphics != nullptr)
+        {
+            graphics->destroy();
+        }
+        if (textMenu != nullptr)
+        {
+            textMenu->destroy();
+        }
+        if (musicCmpt != nullptr)
+        {
+            musicCmpt->destroy(registry);
+        }
+        if (sfxCmpt != nullptr)
+        {
+            sfxCmpt->destroy();
+        }
+        registry.destroy(mainMenu);
 
-        mainMenu = nullptr;
+        mainMenu = entt::null;
         graphics = nullptr;
         textMenu = nullptr;
         musicCmpt = nullptr;

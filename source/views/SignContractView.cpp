@@ -16,26 +16,29 @@ void SignContractView::cancelSFX()
 
 void SignContractView::init()
 {
-    if (signContract == nullptr)
+    if (signContract == entt::null)
     {
-        signContract = engine.createEntity();
-        graphics = engine.createComponent<GraphicsComponent>();
-        musicCmpt = engine.createComponent<MusicComponent>();
-        sfxCmpt = engine.createComponent<SFXComponent>();
+        signContract = registry.create();
+        graphics = &registry.emplace_or_replace<GraphicsComponent>(signContract);
+        musicCmpt = &registry.emplace_or_replace<MusicComponent>(signContract);
+        sfxCmpt = &registry.emplace_or_replace<SFXComponent>(signContract);
 
-        signContract->addComponent(graphics);
-        signContract->addComponent(musicCmpt);
-        signContract->addComponent(sfxCmpt);
+        graphics->init();
+        musicCmpt->init();
+        sfxCmpt->init();
     }
 
     // set both screens to black
     setBrightness(3, -16);
 
     // setup music
-    sfxCmpt->registerSFX(SFX::SFX_1);
-    sfxCmpt->registerSFX(SFX::SFX_2);
-    sfxCmpt->registerSFX(SFX::SFX_0);
-    musicCmpt->registerMusic(AudioType::MENU, MenuAudio::MISTIC);
+    sfxCmpt->registerSFX(static_cast<SFXId>(SFX::SFX_1));
+    sfxCmpt->registerSFX(static_cast<SFXId>(SFX::SFX_2));
+    sfxCmpt->registerSFX(static_cast<SFXId>(SFX::SFX_0));
+    musicCmpt->registerMusic(registry,
+                             getAudioFilepath(AudioType::MENU, static_cast<int>(MenuAudio::MISTIC)),
+                             getLoopStart(AudioType::MENU, static_cast<int>(MenuAudio::MISTIC)),
+                             getLoopEnd(AudioType::MENU, static_cast<int>(MenuAudio::MISTIC)));
 
     videoSetMode(MODE_5_2D);
     videoSetModeSub(MODE_3_2D | DISPLAY_BG3_ACTIVE);
@@ -64,8 +67,8 @@ void SignContractView::init()
 
     signContractScreen = SignContractScreen::getInstance();
     bgSub[0] = bgSubId;
-    ae::broadcastEvent(Event::ConfigureUIScreen{bgSub, bgMain, &oamSub, &oamMain, {signContractScreen}});
-    ae::broadcastEvent(Event::ShowScreen{signContractScreen});
+    getUISystem().on_receive(Event::ConfigureUIScreen{bgSub, bgMain, &oamSub, &oamMain, {signContractScreen}});
+    getUISystem().on_receive(Event::ShowScreen{signContractScreen});
 
     fadeTimer.start(ae::q20_12_t{0.8});
     transitionPhase = TransitionPhase::FADING_IN;
@@ -116,7 +119,7 @@ ViewState SignContractView::update()
             else
             {
                 cancelSFX();
-                sfxCmpt->playSFX(SFX::SFX_1, 255, 128);
+                sfxCmpt->playSFX(static_cast<SFXId>(SFX::SFX_1), 255, 128);
             }
         }
         break;
@@ -143,11 +146,23 @@ ViewState SignContractView::update()
 
 void SignContractView::cleanup()
 {
-    if (signContract != nullptr)
+    if (signContract != entt::null)
     {
-        engine.destroyEntity(signContract);
+        if (graphics != nullptr)
+        {
+            graphics->destroy();
+        }
+        if (musicCmpt != nullptr)
+        {
+            musicCmpt->destroy(registry);
+        }
+        if (sfxCmpt != nullptr)
+        {
+            sfxCmpt->destroy();
+        }
+        registry.destroy(signContract);
 
-        signContract = nullptr;
+        signContract = entt::null;
         graphics = nullptr;
         signContractScreen = nullptr;
         musicCmpt = nullptr;

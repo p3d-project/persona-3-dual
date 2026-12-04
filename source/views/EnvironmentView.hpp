@@ -1,7 +1,7 @@
 #pragma once
 
-#include <aegis/ndsTypes.hpp>
-#include <aegis/types.hpp>
+#include "types/ndsTypes.hpp"
+#include "types/types.hpp"
 
 #include "views/BaseView.hpp"
 
@@ -21,12 +21,13 @@
 #include "components/screens/PauseMenuScreen.hpp"
 // controllers
 #include "controllers/AnimationController.hpp"
-// managers
-#include "managers/RenderManager.hpp"
+// utils
+#include "utils/RenderUtils.hpp"
 //systems
 #include "systems/CameraSystem.hpp"
 
 #include <cstdint>
+#include <entt/entt.hpp>
 #include <etl/array.h>
 #include <etl/span.h>
 #include <string>
@@ -151,11 +152,11 @@ class EnvironmentView : public BaseView
     bool isBattleMenuActive = false;
     bool promptDrawn = false;
 
-    Event::CameraPosition camPos;
+    CameraPosition camPos;
     const ae::q20_12_t tileSize{0.062500};
 
     // Override fields in setCameraConfig() — same struct for all modes
-    Event::ConfigureCamera camConfig;
+    CameraConfig camConfig;
 
     // -------------------------------------------------
     // Player
@@ -166,7 +167,10 @@ class EnvironmentView : public BaseView
 
     // -------------------------------------------------
     // View / entity
-    ae::Entity* environment = nullptr;
+    entt::entity environment = entt::null;
+    entt::entity textSubEntity = entt::null;
+    entt::entity textSubAltEntity = entt::null;
+    entt::entity textSubOptionsEntity = entt::null;
     GraphicsComponent* graphics = nullptr;
     TextComponent* text = nullptr;
     TextComponent* textSub = nullptr;
@@ -210,8 +214,6 @@ class EnvironmentView : public BaseView
     Dialogue* dialogueFirstLine = nullptr;
 
   private:
-    RenderManager& render = RenderManager::getInstance();
-
     /**
      * @brief Loads a single .grit asset and returns its raw tile pointer.
      *

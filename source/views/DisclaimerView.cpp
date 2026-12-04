@@ -5,11 +5,11 @@
 
 void DisclaimerView::init()
 {
-    if (disclaimer == nullptr)
+    if (disclaimer == entt::null)
     {
-        disclaimer = engine.createEntity();
-        graphics = engine.createComponent<GraphicsComponent>();
-        disclaimer->addComponent(graphics);
+        disclaimer = registry.create();
+        graphics = &registry.emplace_or_replace<GraphicsComponent>(disclaimer);
+        graphics->init();
     }
 
     // set video mode for 3 text layers and 1 extended rotation layer
@@ -149,11 +149,15 @@ ViewState DisclaimerView::update()
 
 void DisclaimerView::cleanup()
 {
-    if (disclaimer != nullptr)
+    if (disclaimer != entt::null)
     {
-        engine.destroyEntity(disclaimer);
+        if (graphics != nullptr)
+        {
+            graphics->destroy();
+        }
+        registry.destroy(disclaimer);
 
-        disclaimer = nullptr;
+        disclaimer = entt::null;
         graphics = nullptr;
     }
     BaseView::cleanup();

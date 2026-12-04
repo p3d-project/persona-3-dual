@@ -4,7 +4,7 @@
 
 void VideoView::init()
 {
-    videoCtrl->init(filename, ae::q20_12_t{15.0}, nextView);
+    videoCtrl->init(filename, ae::q20_12_t{15.0}, &registry);
     setBrightness(1, 0);
     setBrightness(2, -16);
 }
@@ -28,7 +28,11 @@ ViewState VideoView::update()
             break;
         }
 
-        return videoCtrl->update();
+        if (videoCtrl->update() == VideoPlaybackState::Finished)
+        {
+            return nextView;
+        }
+        return ViewState::KEEP_CURRENT;
     }
 
     case TransitionPhase::FADING_OUT:

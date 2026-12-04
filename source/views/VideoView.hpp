@@ -1,7 +1,6 @@
 #pragma once
 #include "controllers/VideoController.hpp"
 #include "core/timer.hpp"
-#include "managers/AudioManager.hpp"
 #include "types/StateTypes.hpp"
 #include "views/BaseView.hpp"
 
@@ -22,7 +21,6 @@ class VideoView : public BaseView
     const char* filename;
     const ViewState nextView;
     VideoController* videoCtrl = VideoController::getInstance();
-    AudioManager& audio = AudioManager::getInstance();
 
     Timer fadeTimer;
     TransitionPhase transitionPhase = TransitionPhase::IDLE;

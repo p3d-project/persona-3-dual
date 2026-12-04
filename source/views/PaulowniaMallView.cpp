@@ -1,4 +1,5 @@
 #include "PaulowniaMallView.hpp"
+#include "core/globals.hpp"
 #include "data/audioDb.hpp"
 #include "events/UIEvents.hpp"
 
@@ -8,7 +9,10 @@ PaulowniaMallView::PaulowniaMallView()
 
 void PaulowniaMallView::setupMusic()
 {
-    musicCmpt->registerMusic(AudioType::LOCATION, LocationAudio::COLOR_YOUR_NIGHT);
+    musicCmpt->registerMusic(registry,
+                             getAudioFilepath(AudioType::LOCATION, static_cast<int>(LocationAudio::COLOR_YOUR_NIGHT)),
+                             getLoopStart(AudioType::LOCATION, static_cast<int>(LocationAudio::COLOR_YOUR_NIGHT)),
+                             getLoopEnd(AudioType::LOCATION, static_cast<int>(LocationAudio::COLOR_YOUR_NIGHT)));
 }
 
 void PaulowniaMallView::setupCamera()
@@ -90,6 +94,6 @@ void PaulowniaMallView::setupUI()
     std::array<UIScreen*, 5> screens = {menuHUDScreen, pauseMenuScreen};
     std::array<UIMenu*, 10> menus = {pauseMenuCmpt};
 
-    ae::broadcastEvent(Event::ConfigureUIScreen{bgSub, bgMain, &oamSub, &oamMain, screens});
-    ae::broadcastEvent(Event::ConfigureUIMenu{textSub, menus});
+    getUISystem().on_receive(Event::ConfigureUIScreen{bgSub, bgMain, &oamSub, &oamMain, screens});
+    getUISystem().on_receive(Event::ConfigureUIMenu{textSub, menus});
 }

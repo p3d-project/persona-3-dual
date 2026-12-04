@@ -1,4 +1,5 @@
 #include "StationView.hpp"
+#include "core/globals.hpp"
 #include "data/audioDb.hpp"
 #include "events/UIEvents.hpp"
 
@@ -8,7 +9,10 @@ StationView::StationView()
 
 void StationView::setupMusic()
 {
-    musicCmpt->registerMusic(AudioType::LOCATION, LocationAudio::PAULOWNIA_MALL);
+    musicCmpt->registerMusic(registry,
+                             getAudioFilepath(AudioType::LOCATION, static_cast<int>(LocationAudio::PAULOWNIA_MALL)),
+                             getLoopStart(AudioType::LOCATION, static_cast<int>(LocationAudio::PAULOWNIA_MALL)),
+                             getLoopEnd(AudioType::LOCATION, static_cast<int>(LocationAudio::PAULOWNIA_MALL)));
 }
 
 void StationView::setupCamera()
@@ -70,6 +74,6 @@ void StationView::setupUI()
     std::array<UIScreen*, 5> screens = {menuHUDScreen, pauseMenuScreen};
     std::array<UIMenu*, 10> menus = {pauseMenuCmpt};
 
-    ae::broadcastEvent(Event::ConfigureUIScreen{bgSub, bgMain, &oamSub, &oamMain, screens});
-    ae::broadcastEvent(Event::ConfigureUIMenu{textSub, menus});
+    getUISystem().on_receive(Event::ConfigureUIScreen{bgSub, bgMain, &oamSub, &oamMain, screens});
+    getUISystem().on_receive(Event::ConfigureUIMenu{textSub, menus});
 }

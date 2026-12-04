@@ -4,10 +4,11 @@
 #include "components/SFXComponent.hpp"
 #include "components/TextComponent.hpp"
 #include "core/timer.hpp"
-#include "managers/MathManager.hpp"
-#include "managers/UIManager.hpp"
 #include "types/StateTypes.hpp"
+#include "utils/MathUtils.hpp"
+#include "utils/RenderUtils.hpp"
 #include "views/BaseView.hpp"
+#include <entt/entt.hpp>
 
 #include <etl/array.h>
 
@@ -61,12 +62,10 @@ class IntroView : public BaseView
     std::string FONT_NAME = "cosmetica";
     int FONT_SIZE = 24;
 
-    ae::Entity* intro = nullptr;
+    entt::entity intro = entt::null;
     GraphicsComponent* graphics = nullptr;
     TextComponent* text = nullptr;
 
-    MathManager& math = MathManager::getInstance();
-    UIManager& ui = UIManager::getInstance();
     MusicComponent* musicCmpt = nullptr;
     SFXComponent* sfxCmpt = nullptr;
 

@@ -15,7 +15,7 @@ class DisclaimerView : public BaseView
 
     int bg[2];
 
-    ae::Entity* disclaimer = nullptr;
+    entt::entity disclaimer = entt::null;
     GraphicsComponent* graphics = nullptr;
 
   public:

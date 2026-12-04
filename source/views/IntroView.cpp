@@ -10,18 +10,18 @@
 
 void IntroView::init()
 {
-    if (intro == nullptr)
+    if (intro == entt::null)
     {
-        intro = engine.createEntity();
-        graphics = engine.createComponent<GraphicsComponent>();
-        text = engine.createComponent<TextComponent>();
-        musicCmpt = engine.createComponent<MusicComponent>();
-        sfxCmpt = engine.createComponent<SFXComponent>();
+        intro = registry.create();
+        graphics = &registry.emplace_or_replace<GraphicsComponent>(intro);
+        text = &registry.emplace_or_replace<TextComponent>(intro);
+        musicCmpt = &registry.emplace_or_replace<MusicComponent>(intro);
+        sfxCmpt = &registry.emplace_or_replace<SFXComponent>(intro);
 
-        intro->addComponent(graphics);
-        intro->addComponent(text);
-        intro->addComponent(musicCmpt);
-        intro->addComponent(sfxCmpt);
+        graphics->init();
+        text->init();
+        musicCmpt->init();
+        sfxCmpt->init();
     }
 
     // set video mode for 3 text layers and 1 extended rotation layer
@@ -125,7 +125,7 @@ void IntroView::init()
     vramSetBankE(VRAM_E_BG_EXT_PALETTE);
     vramSetBankH(VRAM_H_SUB_BG_EXT_PALETTE);
 
-    ui.hideBg(bg[3]);             // hide overlay
+    aegis::render::hideBg(bg[3]); // hide overlay
     bgSetCenter(bg[3], 128, 96);  // pivot point on the screen (at the screen's center)
     bgSetScroll(bg[3], 256, 256); // pivot point on the image (at the image's center)
 
@@ -163,9 +163,12 @@ void IntroView::init()
     graphics->unloadGraphic(logoRight);
 
     // point to music
-    sfxCmpt->registerSFX(SFX::SFX_0);
-    sfxCmpt->registerSFX(SFX::SFX_2);
-    musicCmpt->registerMusic(AudioType::MENU, MenuAudio::TIGHTROPE);
+    sfxCmpt->registerSFX(static_cast<SFXId>(SFX::SFX_0));
+    sfxCmpt->registerSFX(static_cast<SFXId>(SFX::SFX_2));
+    musicCmpt->registerMusic(registry,
+                             getAudioFilepath(AudioType::MENU, static_cast<int>(MenuAudio::TIGHTROPE)),
+                             getLoopStart(AudioType::MENU, static_cast<int>(MenuAudio::TIGHTROPE)),
+                             getLoopEnd(AudioType::MENU, static_cast<int>(MenuAudio::TIGHTROPE)));
 
     // hide sub screen text and attribution text layer
     REG_BLDCNT_SUB = BLEND_ALPHA | BLEND_SRC_BG3 | BLEND_SRC_BG0 | BLEND_DST_BG0 | BLEND_DST_BG1 | BLEND_DST_BACKDROP;
@@ -228,13 +231,13 @@ ViewState IntroView::update()
         // transition to menu state on any input
         if ((systemKeysDown & KEY_A) || (systemKeysDown & KEY_START) || (systemKeysDown & KEY_TOUCH))
         {
-            sfxCmpt->playSFX(SFX::SFX_2, 255, 128);
+            sfxCmpt->playSFX(static_cast<SFXId>(SFX::SFX_2), 255, 128);
             nextViewState = ViewState::MAIN_MENU;
             transitionTriggered = true;
         }
         else if (systemKeysDown & KEY_B)
         {
-            sfxCmpt->playSFX(SFX::SFX_0, 255, 128);
+            sfxCmpt->playSFX(static_cast<SFXId>(SFX::SFX_0), 255, 128);
             nextViewState = ViewState::INTRO_VIDEO;
             transitionTriggered = true;
         }
@@ -367,7 +370,7 @@ ViewState IntroView::update()
             displayOverlay = true;
             REG_BLDCNT = BLEND_ALPHA | BLEND_SRC_BG3 | BLEND_DST_BG2;
             REG_BLDALPHA = 0 | (16 << 8);
-            ui.showBg(bg[3]);
+            aegis::render::showBg(bg[3]);
         }
 
         // fade in overlay
@@ -381,7 +384,7 @@ ViewState IntroView::update()
         if (frame % 4 == 0)
         {
             waveAngle += 50;
-            int angle = MathManager::getInstance().sin(static_cast<ae::angle16_t>(waveAngle)).raw_value();
+            int angle = aegis::math::sin(static_cast<ae::angle16_t>(waveAngle)).raw_value();
             int rotationSpeed = baseSpeed + ((angle * fluctuation) >> 12);
             currentRotation += rotationSpeed;
             bgSetRotateScale(bg[3], currentRotation, 256, 256);
@@ -412,11 +415,27 @@ ViewState IntroView::update()
 
 void IntroView::cleanup()
 {
-    if (intro != nullptr)
+    if (intro != entt::null)
     {
-        engine.destroyEntity(intro);
+        if (graphics != nullptr)
+        {
+            graphics->destroy();
+        }
+        if (text != nullptr)
+        {
+            text->destroy();
+        }
+        if (musicCmpt != nullptr)
+        {
+            musicCmpt->destroy(registry);
+        }
+        if (sfxCmpt != nullptr)
+        {
+            sfxCmpt->destroy();
+        }
+        registry.destroy(intro);
 
-        intro = nullptr;
+        intro = entt::null;
         graphics = nullptr;
         text = nullptr;
         musicCmpt = nullptr;

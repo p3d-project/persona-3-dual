@@ -1,13 +1,13 @@
 #include "BaseView.hpp"
 #include "core/globals.hpp"
-#include "events/GenericEvents.hpp"
+#include "events/UIEvents.hpp"
 #include <nds.h>
 
 // TODO: recieve and handle etl message Event::SwitchView
 
 void BaseView::cleanup()
 {
-    ae::broadcastEvent(Event::ResetUIResources{});
+    getUISystem().on_receive(Event::ResetUIResources{});
 
     setBrightness(3, -16);
 
