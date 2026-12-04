@@ -7,6 +7,7 @@
 #include "ui/ui.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 #include <nds.h>
 
 namespace p3d
@@ -26,43 +27,146 @@ void updateBattleStatusWidget(entt::registry& registry, BattleContext& ctx, cons
     }
 }
 
-BattleParticipant* firstAliveEnemy(BattleContext& ctx)
+entt::entity spawnCharacterActor(entt::registry& registry,
+                                 const P3D::Battle::BattleDb& db,
+                                 const P3D::Battle::CharacterProfileDef& def)
 {
-    for (auto& e : ctx.enemyActors)
+    const entt::entity e = registry.create();
+    auto& actor = registry.emplace<BattleActor>(e);
+    actor.name = def.name() ? def.name()->c_str() : "";
+    actor.participantType = def.participant_type();
+    actor.maxHp = static_cast<std::int32_t>(def.max_hp());
+    actor.hp = actor.maxHp;
+    actor.maxSp = static_cast<std::int32_t>(def.max_sp());
+    actor.sp = actor.maxSp;
+    actor.lv = def.lv();
+    actor.charDef = &def;
+    actor.activePersonaIndex = 0;
+
+    if (db.weapons() && def.weapon_id())
     {
-        if (e && e->hp > 0)
+        actor.weapon = db.weapons()->LookupByKey(def.weapon_id()->c_str());
+    }
+    if (db.armours() && def.armour_id())
+    {
+        actor.armour = db.armours()->LookupByKey(def.armour_id()->c_str());
+    }
+    if (db.shoes() && def.shoe_id())
+    {
+        actor.shoe = db.shoes()->LookupByKey(def.shoe_id()->c_str());
+    }
+    if (db.skills() && def.base_attack_skill_id())
+    {
+        actor.baseAttackAction = db.skills()->LookupByKey(def.base_attack_skill_id()->c_str());
+    }
+    if (db.personas() && def.persona_ids() && def.persona_ids()->size() > 0)
+    {
+        if (const auto* pid = def.persona_ids()->Get(0))
         {
-            return e.get();
+            if (const auto* persona = db.personas()->LookupByKey(pid->c_str()))
+            {
+                actor.stats = persona->stats();
+            }
+        }
+    }
+    return e;
+}
+
+entt::entity spawnEnemyActor(entt::registry& registry,
+                             const P3D::Battle::BattleDb& db,
+                             const P3D::Battle::EnemyProfileDef& def)
+{
+    const entt::entity e = registry.create();
+    auto& actor = registry.emplace<BattleActor>(e);
+    actor.name = def.name() ? def.name()->c_str() : "";
+    actor.participantType = P3D::Battle::ParticipantType_Enemy;
+    actor.maxHp = static_cast<std::int32_t>(def.max_hp());
+    actor.hp = actor.maxHp;
+    actor.maxSp = static_cast<std::int32_t>(def.max_sp());
+    actor.sp = actor.maxSp;
+    actor.lv = def.lv();
+    actor.stats = def.stats();
+    actor.enemyDef = &def;
+
+    if (db.armours() && def.armour_id())
+    {
+        actor.armour = db.armours()->LookupByKey(def.armour_id()->c_str());
+    }
+    if (db.shoes() && def.shoe_id())
+    {
+        actor.shoe = db.shoes()->LookupByKey(def.shoe_id()->c_str());
+    }
+    if (db.skills() && def.base_attack_skill_id())
+    {
+        actor.baseAttackAction = db.skills()->LookupByKey(def.base_attack_skill_id()->c_str());
+    }
+    return e;
+}
+
+BattleActor* firstAliveEnemy(entt::registry& registry, BattleContext& ctx)
+{
+    for (entt::entity e : ctx.turnOrder)
+    {
+        if (auto* a = registry.try_get<BattleActor>(e); a && a->isEnemy() && a->hp > 0)
+        {
+            return a;
         }
     }
     return nullptr;
 }
 
-BattleParticipant* firstAliveParty(BattleContext& ctx)
+BattleActor* firstAliveParty(entt::registry& registry, BattleContext& ctx)
 {
-    if (ctx.playerActor && ctx.playerActor->hp > 0)
+    for (entt::entity e : ctx.turnOrder)
     {
-        return ctx.playerActor.get();
-    }
-    for (auto& p : ctx.partyActors)
-    {
-        if (p && p->hp > 0)
+        if (auto* a = registry.try_get<BattleActor>(e); a && !a->isEnemy() && a->hp > 0)
         {
-            return p.get();
+            return a;
         }
     }
     return nullptr;
+}
+
+const P3D::Battle::SkillDef* pickEnemySkill(const P3D::Battle::BattleDb& db, const BattleActor& enemy)
+{
+    const std::uint32_t skillCount =
+        (enemy.enemyDef && enemy.enemyDef->skill_ids()) ? enemy.enemyDef->skill_ids()->size() : 0u;
+    const std::uint32_t roll = static_cast<std::uint32_t>(std::rand()) % (skillCount + 1u);
+    if (roll == 0 || !db.skills())
+    {
+        return enemy.baseAttackAction;
+    }
+    const auto* sid = enemy.enemyDef->skill_ids()->Get(roll - 1u);
+    const auto* sk = sid ? db.skills()->LookupByKey(sid->c_str()) : nullptr;
+    return sk ? sk : enemy.baseAttackAction;
+}
+
+const P3D::Battle::SkillDef* firstActivePersonaSkill(const P3D::Battle::BattleDb& db, const BattleActor& actor)
+{
+    if (!actor.charDef || !actor.charDef->persona_ids() || !db.personas() || !db.skills() ||
+        actor.activePersonaIndex >= actor.charDef->persona_ids()->size())
+    {
+        return nullptr;
+    }
+    const auto* pid = actor.charDef->persona_ids()->Get(actor.activePersonaIndex);
+    const auto* persona = pid ? db.personas()->LookupByKey(pid->c_str()) : nullptr;
+    if (!persona || !persona->skill_ids() || persona->skill_ids()->size() == 0)
+    {
+        return nullptr;
+    }
+    const auto* sid = persona->skill_ids()->Get(0);
+    return sid ? db.skills()->LookupByKey(sid->c_str()) : nullptr;
 }
 
 void advanceTurn(entt::registry& registry, BattleContext& ctx)
 {
-    if (!firstAliveEnemy(ctx))
+    if (!firstAliveEnemy(registry, ctx))
     {
         ctx.result.playerDied = false;
         endBattle(registry);
         return;
     }
-    if (!firstAliveParty(ctx))
+    if (!firstAliveParty(registry, ctx))
     {
         ctx.result.playerDied = true;
         endBattle(registry);
@@ -78,11 +182,13 @@ void advanceTurn(entt::registry& registry, BattleContext& ctx)
     for (std::size_t tries = 0; tries < ctx.turnOrder.size(); ++tries)
     {
         ctx.currentTurnIndex = (ctx.currentTurnIndex + 1) % ctx.turnOrder.size();
-        BattleParticipant* cur = ctx.turnOrder[ctx.currentTurnIndex];
-        if (cur && cur->hp > 0)
+        if (auto* cur = registry.try_get<BattleActor>(ctx.turnOrder[ctx.currentTurnIndex]); cur && cur->hp > 0)
         {
-            updateBattleStatusWidget(
-                registry, ctx, cur->name + " HP:" + std::to_string(cur->hp) + "/" + std::to_string(cur->maxHp));
+            cur->guarding = false;
+            updateBattleStatusWidget(registry,
+                                     ctx,
+                                     std::string(cur->name) + " HP:" + std::to_string(cur->hp) + "/" +
+                                         std::to_string(cur->maxHp));
             return;
         }
     }
@@ -95,58 +201,80 @@ bool startBattle(entt::registry& registry,
                  const std::vector<const char*>& enemyIds,
                  BattleStartCondition condition)
 {
-    (void)condition;
+    const auto* db = p3d::db::getBattleDb(registry);
+    if (!db || !db->characters() || !db->enemies())
+    {
+        logMessage(LogSeverity::ERROR, "BattleSystem: battle_db.bin not loaded");
+        return false;
+    }
+
+    endBattle(registry);
+
     auto& ctx = registry.ctx().contains<BattleContext>() ? registry.ctx().get<BattleContext>()
                                                          : registry.ctx().emplace<BattleContext>();
-    ctx.playerActor.reset();
-    ctx.partyActors.clear();
-    ctx.enemyActors.clear();
     ctx.turnOrder.clear();
     ctx.currentTurnIndex = 0;
-    ctx.result = Event::BattleResult{};
+    ctx.result = BattleResult{};
 
-    const auto* playerProf = p3d::db::getCharacterProfile(registry, playerId);
-    if (!playerProf)
+    const auto* playerDef = db->characters()->LookupByKey(playerId);
+    if (!playerDef)
     {
         logMessage(LogSeverity::ERROR, "BattleSystem: missing player profile in battle_db.bin");
         return false;
     }
-
-    CharacterProfile playerCopy = *playerProf;
-    ctx.playerActor = std::make_unique<Player>(playerCopy);
-    ctx.turnOrder.push_back(ctx.playerActor.get());
+    ctx.turnOrder.push_back(spawnCharacterActor(registry, *db, *playerDef));
 
     for (const char* pid : partyIds)
     {
-        if (const auto* prof = p3d::db::getCharacterProfile(registry, pid))
+        if (const auto* def = db->characters()->LookupByKey(pid))
         {
-            CharacterProfile copy = *prof;
-            ctx.partyActors.push_back(std::make_unique<PartyMember>(copy));
-            ctx.turnOrder.push_back(ctx.partyActors.back().get());
+            ctx.turnOrder.push_back(spawnCharacterActor(registry, *db, *def));
         }
     }
 
+    bool anyEnemy = false;
     for (const char* eid : enemyIds)
     {
-        if (const auto* prof = p3d::db::getEnemyProfile(registry, eid))
+        if (const auto* def = db->enemies()->LookupByKey(eid))
         {
-            EnemyProfile copy = *prof;
-            ctx.enemyActors.push_back(std::make_unique<Enemy>(copy));
-            ctx.turnOrder.push_back(ctx.enemyActors.back().get());
+            ctx.turnOrder.push_back(spawnEnemyActor(registry, *db, *def));
+            anyEnemy = true;
         }
     }
 
-    if (ctx.enemyActors.empty())
+    if (!anyEnemy)
     {
+        endBattle(registry);
         logMessage(LogSeverity::ERROR, "BattleSystem: no enemies resolved from battle_db.bin");
         return false;
     }
 
-    // Sort turn order by agility descending
+    // Apply BattleStartCondition agility boost (matching original BattleSystem turn order)
+    for (entt::entity e : ctx.turnOrder)
+    {
+        auto& a = registry.get<BattleActor>(e);
+        const ae::q20_12_t ag{a.stats ? a.stats->ag() : 1};
+        if (condition == BattleStartCondition::PlayerAdvantage && !a.isEnemy())
+        {
+            a.currentTurnOrderAgility = ag * ae::q20_12_t{2};
+        }
+        else if (condition == BattleStartCondition::EnemyAdvantage && a.isEnemy())
+        {
+            a.currentTurnOrderAgility = ag * ae::q20_12_t{2};
+        }
+        else
+        {
+            a.currentTurnOrderAgility = ag;
+        }
+    }
+
     std::sort(ctx.turnOrder.begin(),
               ctx.turnOrder.end(),
-              [](BattleParticipant* a, BattleParticipant* b)
-              { return a->getBattleStats()->ag > b->getBattleStats()->ag; });
+              [&](entt::entity a, entt::entity b)
+              {
+                  return registry.get<BattleActor>(a).currentTurnOrderAgility >
+                         registry.get<BattleActor>(b).currentTurnOrderAgility;
+              });
 
     ctx.active = true;
     aegis::audio::stopAudio(registry);
@@ -170,9 +298,9 @@ bool startBattle(entt::registry& registry,
         }
     }
 
-    BattleParticipant* first = ctx.turnOrder.front();
+    const auto& first = registry.get<BattleActor>(ctx.turnOrder.front());
     updateBattleStatusWidget(
-        registry, ctx, first->name + " HP:" + std::to_string(first->hp) + "/" + std::to_string(first->maxHp));
+        registry, ctx, std::string(first.name) + " HP:" + std::to_string(first.hp) + "/" + std::to_string(first.maxHp));
     return true;
 }
 
@@ -180,11 +308,15 @@ void endBattle(entt::registry& registry)
 {
     if (auto* ctx = registry.ctx().find<BattleContext>())
     {
-        ctx->active = false;
+        for (entt::entity e : ctx->turnOrder)
+        {
+            if (registry.valid(e))
+            {
+                registry.destroy(e);
+            }
+        }
         ctx->turnOrder.clear();
-        ctx->enemyActors.clear();
-        ctx->partyActors.clear();
-        ctx->playerActor.reset();
+        ctx->active = false;
     }
     aegis::audio::stopAudio(registry);
     hideUIScreen(registry, "battle_menu");
@@ -200,32 +332,35 @@ bool isBattleActive(const entt::registry& registry)
 void battleSystem(entt::registry& registry)
 {
     auto* ctx = registry.ctx().find<BattleContext>();
-    if (!ctx || !ctx->active || ctx->turnOrder.empty())
+    const auto* db = p3d::db::getBattleDb(registry);
+    if (!ctx || !ctx->active || !db || ctx->turnOrder.empty())
     {
         return;
     }
 
-    BattleParticipant* actor = ctx->turnOrder[ctx->currentTurnIndex];
+    auto* actor = registry.try_get<BattleActor>(ctx->turnOrder[ctx->currentTurnIndex]);
     if (!actor || actor->hp <= 0)
     {
         advanceTurn(registry, *ctx);
         return;
     }
 
-    // Enemy AI turn
-    if (actor->participantType == ParticipantType::Enemy)
+    if (actor->isEnemy())
     {
-        BattleParticipant* target = firstAliveParty(*ctx);
-        if (target && actor->baseAttackAction)
+        BattleActor* target = firstAliveParty(registry, *ctx);
+        const auto* skill = pickEnemySkill(*db, *actor);
+        if (target && skill)
         {
-            const u32 dmg = BattleCalcs::attack(*actor, *target, *actor->baseAttackAction);
-            target->hp = (target->hp > static_cast<s32>(dmg)) ? (target->hp - static_cast<s32>(dmg)) : 0;
+            const TurnResult res = resolveEnemyAction(*actor, *target, *skill);
+            if (res.oneMore)
+            {
+                return;
+            }
         }
         advanceTurn(registry, *ctx);
         return;
     }
 
-    // Player / Party turn driven by battle_menu UIList
     if ((systemKeysDown & KEY_A) == 0)
     {
         return;
@@ -240,31 +375,31 @@ void battleSystem(entt::registry& registry)
         }
     }
 
-    auto* partyActor = static_cast<PartyMember*>(actor);
-    BattleParticipant* enemyTarget = firstAliveEnemy(*ctx);
+    BattleActor* enemyTarget = firstAliveEnemy(registry, *ctx);
+    TurnResult res{};
 
     switch (selected)
     {
     case 0: // Attack
         if (enemyTarget)
         {
-            ctx->attackAction.resolve(partyActor, enemyTarget);
+            res = resolveAttackAction(*actor, *enemyTarget);
         }
         break;
-    case 1: // Skill (first Persona skill)
-        if (enemyTarget && partyActor->curPersona && partyActor->curPersona->skillCount > 0)
+    case 1: // Skill
+        if (const auto* sk = firstActivePersonaSkill(*db, *actor))
         {
-            ctx->personaAction.resolve(partyActor, enemyTarget, partyActor->curPersona->skills[0]);
+            res = resolvePersonaAction(*actor, enemyTarget, *sk);
         }
         break;
-    case 2: // Switch Persona (for player)
-        if (actor->participantType == ParticipantType::Player)
+    case 2: // Switch Persona
+        if (actor->participantType == P3D::Battle::ParticipantType_Player)
         {
-            ctx->switchPersonaAction.resolve(partyActor, partyActor);
+            resolveSwitchPersona(*actor, *db);
         }
         break;
     case 3: // Guard
-        ctx->guardAction.resolve(partyActor, partyActor);
+        res = resolveGuardAction(*actor);
         break;
     case 4: // Escape
         ctx->result.playerDied = false;
@@ -274,7 +409,10 @@ void battleSystem(entt::registry& registry)
         break;
     }
 
-    advanceTurn(registry, *ctx);
+    if (!res.oneMore)
+    {
+        advanceTurn(registry, *ctx);
+    }
 }
 
 } // namespace p3d
