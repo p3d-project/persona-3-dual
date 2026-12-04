@@ -29,8 +29,8 @@
 #include "battleActions/BattleStartCondition.hpp"
 #include "battleActions/TurnResult.hpp"
 #include "battleActions/enemies/Enemy.hpp"
-#include "battleActions/enemies/EnemyProfileDb.hpp"
-#include "battleActions/party/CharacterProfileDb.hpp"
+#include "battleActions/enemies/EnemyProfile.hpp"
+#include "battleActions/party/CharacterProfile.hpp"
 #include "battleActions/party/PartyMember.hpp"
 #include "battleActions/party/Player.hpp"
 

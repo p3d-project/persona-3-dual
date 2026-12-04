@@ -54,11 +54,20 @@ function(p3d_add_flatbuffer_bin schema_path json_path out_dir out_var)
     set(${out_var} "${${out_var}};${bin_path}" PARENT_SCOPE)
 endfunction()
 
-# 2. Asset DB (assets/db/assets_db.json -> data/db/assets_db.bin)
+# 2. Asset & Battle DBs (assets/db/*.json -> data/db/*.bin)
 if(EXISTS "${CMAKE_SOURCE_DIR}/assets/db/assets_db.json" AND EXISTS "${P3D_FB_SCHEMA_DIR}/assetsDb.fbs")
     p3d_add_flatbuffer_bin(
         "${P3D_FB_SCHEMA_DIR}/assetsDb.fbs"
         "${CMAKE_SOURCE_DIR}/assets/db/assets_db.json"
+        "${CMAKE_SOURCE_DIR}/data/db"
+        P3D_FB_OUTPUTS
+    )
+endif()
+
+if(EXISTS "${CMAKE_SOURCE_DIR}/assets/db/battle_db.json" AND EXISTS "${P3D_FB_SCHEMA_DIR}/battleDb.fbs")
+    p3d_add_flatbuffer_bin(
+        "${P3D_FB_SCHEMA_DIR}/battleDb.fbs"
+        "${CMAKE_SOURCE_DIR}/assets/db/battle_db.json"
         "${CMAKE_SOURCE_DIR}/data/db"
         P3D_FB_OUTPUTS
     )

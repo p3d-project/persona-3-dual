@@ -1,5 +1,7 @@
 #include "BattleCalcs.hpp"
+#include "core/globals.hpp"
 #include "core/logger.hpp"
+#include "data/BattleDb.hpp"
 #include "types/ndsTypes.hpp"
 #include "utils/MathUtils.hpp"
 #include <fpm/math.hpp>
@@ -73,7 +75,9 @@ u32 BattleCalcs::allOutAttack(Player& attacker, BattleParticipant& defender, u32
     BattleStats& attackerStats = *attacker.getBattleStats();
     BattleStats& defenderStats = *defender.getBattleStats();
 
-    ae::q20_12_t affinityMtp = BattleCalcs::getAffinityMtp(*defender.getBattleStats(), SkillDb::allOutAttack);
+    Skill* allOutSkill = p3d::db::getSkill(registry, "all_out_attack");
+    ae::q20_12_t affinityMtp =
+        allOutSkill ? BattleCalcs::getAffinityMtp(*defender.getBattleStats(), *allOutSkill) : ae::q20_12_t{1};
 
     ae::q20_12_t base = fpm::trunc(
         ae::math::sqrt(ae::math::div(ae::q20_12_t{(attacker.weapon.weaponPower / 2) * 15 * attackerStats.st},

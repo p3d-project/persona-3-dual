@@ -1,5 +1,6 @@
 #include "IwatodaiStreetsView.hpp"
 #include "core/globals.hpp"
+#include "data/BattleDb.hpp"
 #include "data/audioDb.hpp"
 #include "events/BattleEvents.hpp"
 #include "events/UIEvents.hpp"
@@ -8,12 +9,24 @@
 
 IwatodaiStreetsView::IwatodaiStreetsView()
 {
-    // Battle setup
-    characterProfiles.push_back(CharacterProfileDb::junpei);
-    characterProfiles.push_back(CharacterProfileDb::yukari);
+    // Battle setup (loaded from FlatBuffers battle_db.bin)
+    if (const auto* junpei = p3d::db::getCharacterProfile(registry, "junpei"))
+    {
+        characterProfiles.push_back(*junpei);
+    }
+    if (const auto* yukari = p3d::db::getCharacterProfile(registry, "yukari"))
+    {
+        characterProfiles.push_back(*yukari);
+    }
 
-    enemyProfiles.push_back(EnemyProfileDb::cowardlyMaya);
-    enemyProfiles.push_back(EnemyProfileDb::mercilessMaya);
+    if (const auto* cowardly = p3d::db::getEnemyProfile(registry, "cowardly_maya"))
+    {
+        enemyProfiles.push_back(*cowardly);
+    }
+    if (const auto* merciless = p3d::db::getEnemyProfile(registry, "merciless_maya"))
+    {
+        enemyProfiles.push_back(*merciless);
+    }
 }
 
 IwatodaiStreetsView::~IwatodaiStreetsView()
@@ -25,9 +38,15 @@ IwatodaiStreetsView::~IwatodaiStreetsView()
 void IwatodaiStreetsView::startBattle()
 {
     // start battle
+    const auto* playerProfile = p3d::db::getCharacterProfile(registry, "player");
+    if (!playerProfile)
+    {
+        return;
+    }
+    CharacterProfile playerCopy = *playerProfile;
     musicCmpt->stopMusic(registry);
     getBattleSystem().setMusicComponent(musicCmpt);
-    Event::ExecuteBattle msg(CharacterProfileDb::player, characterProfiles, enemyProfiles, battleStartCondition);
+    Event::ExecuteBattle msg(playerCopy, characterProfiles, enemyProfiles, battleStartCondition);
     getBattleSystem().on_receive(msg);
 }
 

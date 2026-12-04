@@ -1,0 +1,166 @@
+namespace P3D.Battle;
+
+enum Element : ubyte {
+  Fire = 0,
+  Ice = 1,
+  Wind = 2,
+  Electricity = 3,
+  Light = 4,
+  Dark = 5,
+  Strike = 6,
+  Slash = 7,
+  Pierce = 8,
+  Heal = 9,
+  Almighty = 10
+}
+
+enum Affinity : ubyte {
+  Neutral = 0,
+  Weak = 1,
+  Resist = 2,
+  Null = 3,
+  Absorb = 4,
+  Repel = 5
+}
+
+enum ArmourType : ubyte {
+  None = 0,
+  Male = 1,
+  Female = 2,
+  Unisex = 3,
+  Robot = 4,
+  Dog = 8,
+  Enemy = 16
+}
+
+enum WeaponType : ubyte {
+  OneHandedSword = 0,
+  TwoHandedSword = 1,
+  Bow = 2,
+  Glove = 3,
+  Rapier = 4,
+  Gun = 5,
+  Knive = 6,
+  Axe = 7,
+  Spear = 8
+}
+
+enum SkillType : ubyte {
+  RegularAttack = 0,
+  Attack = 1,
+  Heal = 2,
+  Buff = 3,
+  Debuff = 4,
+  MultiAttack = 5,
+  MultiHeal = 6,
+  MultiBuff = 7,
+  MultiDebuff = 8,
+  AllOutAttack = 9
+}
+
+enum SkillRace : ubyte {
+  Phys = 0,
+  Mag = 1
+}
+
+enum SkillTarget : ubyte {
+  Self = 0,
+  OwnTeam = 1,
+  OppositionTeam = 2
+}
+
+enum ParticipantType : ubyte {
+  Player = 0,
+  Party = 1,
+  Enemy = 2
+}
+
+table ArmourDef {
+  id:string (key);
+  defense:uint32 = 10;
+  armour_type:ArmourType = Unisex;
+}
+
+table WeaponDef {
+  id:string (key);
+  weapon_power:uint32 = 10;
+  hit_rate:uint32 = 90;
+  weapon_type:WeaponType = OneHandedSword;
+}
+
+table ShoeDef {
+  id:string (key);
+  evasion:uint32 = 10;
+  armour_type:ArmourType = Unisex;
+}
+
+table SkillDef {
+  id:string (key);
+  name:string;
+  cost:int32 = 0;
+  element:Element = Slash;
+  hit_rate:uint32 = 90;
+  move_power:uint32 = 15;
+  skill_type:SkillType = Attack;
+  skill_race:SkillRace = Phys;
+  skill_target:SkillTarget = OppositionTeam;
+}
+
+table BattleStatsDef {
+  st:ubyte = 1;
+  ma:ubyte = 1;
+  en:ubyte = 1;
+  ag:ubyte = 1;
+  lu:ubyte = 1;
+  // Indexed by Element (0..10): Fire, Ice, Wind, Electricity, Light, Dark, Strike, Slash, Pierce, Heal, Almighty
+  affinities:[Affinity];
+}
+
+table PersonaDef {
+  id:string (key);
+  name:string;
+  lv:ubyte = 1;
+  stats:BattleStatsDef;
+  skill_ids:[string];
+}
+
+table EnemyProfileDef {
+  id:string (key);
+  name:string;
+  max_hp:uint32 = 50;
+  max_sp:uint32 = 10;
+  lv:ubyte = 1;
+  stats:BattleStatsDef;
+  base_attack_skill_id:string;
+  armour_id:string;
+  shoe_id:string;
+  skill_ids:[string];
+}
+
+table CharacterProfileDef {
+  id:string (key);
+  name:string;
+  max_hp:uint32 = 50;
+  max_sp:uint32 = 30;
+  lv:ubyte = 1;
+  participant_type:ParticipantType = Party;
+  armour_type:ArmourType = Unisex;
+  weapon_type:WeaponType = OneHandedSword;
+  weapon_id:string;
+  base_attack_skill_id:string;
+  armour_id:string;
+  shoe_id:string;
+  persona_ids:[string];
+}
+
+table BattleDb {
+  armours:[ArmourDef];
+  weapons:[WeaponDef];
+  shoes:[ShoeDef];
+  skills:[SkillDef];
+  personas:[PersonaDef];
+  enemies:[EnemyProfileDef];
+  characters:[CharacterProfileDef];
+}
+
+root_type BattleDb;

@@ -26,14 +26,8 @@ extern "C"
 #include "views/VideoView.hpp"
 
 // DBs
-#include "battleActions/armours/ArmourDb.hpp"
-#include "battleActions/enemies/EnemyProfileDb.hpp"
-#include "battleActions/party/CharacterProfileDb.hpp"
-#include "battleActions/personas/PersonaDb.hpp"
-#include "battleActions/shoes/ShoeDb.hpp"
-#include "battleActions/skills/SkillDb.hpp"
-#include "battleActions/weapons/WeaponDb.hpp"
 #include "data/AssetDb.hpp"
+#include "data/BattleDb.hpp"
 
 // Aegis Engine 2 ECS registry & player entity
 entt::registry registry;
@@ -134,17 +128,9 @@ int main(int argc, char* argv[])
 
     clearLog();
 
-    // load data-driven asset DB (audio, sprites, environments) from FAT
+    // load data-driven asset & battle DBs from FAT
     p3d::db::loadAssetsDb(registry, fatBasePath + "db/assets_db.bin");
-
-    // setup db's. DO NOT CHANGE order
-    WeaponDb::initialize();
-    SkillDb::initialize();
-    ArmourDb::initialize();
-    ShoeDb::initialize();
-    PersonaDb::initialize();
-    EnemyProfileDb::initialize();
-    CharacterProfileDb::initialize();
+    p3d::db::loadBattleDb(registry, fatBasePath + "db/battle_db.bin");
 
     // setup globals
     Globals::enableDebugPrint = false;

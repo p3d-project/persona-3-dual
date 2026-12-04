@@ -1,0 +1,150 @@
+{
+  "armours": [
+    { "id": "enemy_armour", "defense": 10, "armour_type": "Enemy"  },
+    { "id": "plain_shirt",  "defense": 24, "armour_type": "Male"   },
+    { "id": "rash_guard",   "defense": 46, "armour_type": "Unisex" }
+  ],
+  "weapons": [
+    { "id": "imitation_katana", "weapon_power": 45, "hit_rate": 92, "weapon_type": "TwoHandedSword" },
+    { "id": "practice_bow",     "weapon_power": 30, "hit_rate": 98, "weapon_type": "Bow"            },
+    { "id": "short_sword",      "weapon_power": 38, "hit_rate": 95, "weapon_type": "OneHandedSword" }
+  ],
+  "shoes": [
+    { "id": "enemy_shoe",  "evasion": 10, "armour_type": "Enemy"  },
+    { "id": "rubber_sole", "evasion": 19, "armour_type": "Unisex" }
+  ],
+  "skills": [
+    { "id": "agi",            "name": "Agi",            "cost": 3,  "element": "Fire",     "hit_rate": 99,  "move_power": 40, "skill_type": "Attack",        "skill_race": "Mag",  "skill_target": "OppositionTeam" },
+    { "id": "all_out_attack", "name": "All_Out_Attack", "cost": 0,  "element": "Almighty", "hit_rate": 90,  "move_power": 15, "skill_type": "AllOutAttack",  "skill_race": "Mag",  "skill_target": "OppositionTeam" },
+    { "id": "bash",           "name": "Bash",           "cost": 10, "element": "Strike",   "hit_rate": 90,  "move_power": 30, "skill_type": "Attack",        "skill_race": "Phys", "skill_target": "OppositionTeam" },
+    { "id": "bufu",           "name": "Bufu",           "cost": 3,  "element": "Ice",      "hit_rate": 99,  "move_power": 40, "skill_type": "Attack",        "skill_race": "Mag",  "skill_target": "OppositionTeam" },
+    { "id": "dia",            "name": "Dia",            "cost": 3,  "element": "Heal",     "hit_rate": 100, "move_power": 50, "skill_type": "Heal",          "skill_race": "Mag",  "skill_target": "OwnTeam"        },
+    { "id": "garu",           "name": "Garu",           "cost": 3,  "element": "Wind",     "hit_rate": 99,  "move_power": 40, "skill_type": "Attack",        "skill_race": "Mag",  "skill_target": "OppositionTeam" },
+    { "id": "magaru",         "name": "Magaru",         "cost": 8,  "element": "Wind",     "hit_rate": 95,  "move_power": 40, "skill_type": "MultiAttack",   "skill_race": "Mag",  "skill_target": "OppositionTeam" },
+    { "id": "pierce_attack",  "name": "Pierce_Attack",  "cost": 0,  "element": "Pierce",   "hit_rate": 90,  "move_power": 15, "skill_type": "RegularAttack", "skill_race": "Phys", "skill_target": "OppositionTeam" },
+    { "id": "power_slash",    "name": "Power_Slash",    "cost": 7,  "element": "Slash",    "hit_rate": 92,  "move_power": 50, "skill_type": "Attack",        "skill_race": "Phys", "skill_target": "OppositionTeam" },
+    { "id": "slash_attack",   "name": "Slash_Attack",   "cost": 0,  "element": "Slash",    "hit_rate": 90,  "move_power": 15, "skill_type": "RegularAttack", "skill_race": "Phys", "skill_target": "OppositionTeam" },
+    { "id": "strike_attack",  "name": "Strike_Attack",  "cost": 0,  "element": "Strike",   "hit_rate": 90,  "move_power": 15, "skill_type": "RegularAttack", "skill_race": "Phys", "skill_target": "OppositionTeam" }
+  ],
+  "personas": [
+    {
+      "id": "forneus",
+      "name": "Forneus",
+      "lv": 7,
+      "stats": {
+        "st": 5, "ma": 6, "en": 7, "ag": 6, "lu": 4,
+        "affinities": ["Weak", "Resist", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral"]
+      },
+      "skill_ids": ["bash", "bufu"]
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes",
+      "lv": 1,
+      "stats": {
+        "st": 3, "ma": 1, "en": 2, "ag": 3, "lu": 1,
+        "affinities": ["Resist", "Neutral", "Weak", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral"]
+      },
+      "skill_ids": ["power_slash"]
+    },
+    {
+      "id": "io",
+      "name": "Io",
+      "lv": 1,
+      "stats": {
+        "st": 2, "ma": 3, "en": 1, "ag": 2, "lu": 2,
+        "affinities": ["Neutral", "Neutral", "Resist", "Weak", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral"]
+      },
+      "skill_ids": ["garu", "dia", "magaru"]
+    },
+    {
+      "id": "orpheus",
+      "name": "Orpheus",
+      "lv": 1,
+      "stats": {
+        "st": 2, "ma": 2, "en": 2, "ag": 3, "lu": 2,
+        "affinities": ["Neutral", "Neutral", "Neutral", "Weak", "Neutral", "Weak", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral"]
+      },
+      "skill_ids": ["agi", "bash"]
+    }
+  ],
+  "enemies": [
+    {
+      "id": "cowardly_maya",
+      "name": "Cowardly Maya",
+      "max_hp": 83,
+      "max_sp": 20,
+      "lv": 2,
+      "stats": {
+        "st": 2, "ma": 3, "en": 3, "ag": 2, "lu": 2,
+        "affinities": ["Weak", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Neutral", "Weak", "Neutral", "Neutral", "Neutral"]
+      },
+      "base_attack_skill_id": "strike_attack",
+      "armour_id": "enemy_armour",
+      "shoe_id": "enemy_shoe",
+      "skill_ids": ["bufu"]
+    },
+    {
+      "id": "merciless_maya",
+      "name": "Merciless Maya",
+      "max_hp": 83,
+      "max_sp": 15,
+      "lv": 2,
+      "stats": {
+        "st": 2, "ma": 4, "en": 3, "ag": 2, "lu": 2,
+        "affinities": ["Resist", "Weak", "Neutral", "Null", "Neutral", "Neutral", "Neutral", "Weak", "Neutral", "Neutral", "Neutral"]
+      },
+      "base_attack_skill_id": "strike_attack",
+      "armour_id": "enemy_armour",
+      "shoe_id": "enemy_shoe",
+      "skill_ids": ["agi"]
+    }
+  ],
+  "characters": [
+    {
+      "id": "junpei",
+      "name": "Junpei",
+      "max_hp": 70,
+      "max_sp": 36,
+      "lv": 1,
+      "participant_type": "Party",
+      "armour_type": "Male",
+      "weapon_type": "TwoHandedSword",
+      "weapon_id": "imitation_katana",
+      "base_attack_skill_id": "slash_attack",
+      "armour_id": "rash_guard",
+      "shoe_id": "rubber_sole",
+      "persona_ids": ["hermes"]
+    },
+    {
+      "id": "player",
+      "name": "Player",
+      "max_hp": 72,
+      "max_sp": 50,
+      "lv": 2,
+      "participant_type": "Player",
+      "armour_type": "Male",
+      "weapon_type": "OneHandedSword",
+      "weapon_id": "short_sword",
+      "base_attack_skill_id": "slash_attack",
+      "armour_id": "plain_shirt",
+      "shoe_id": "rubber_sole",
+      "persona_ids": ["orpheus", "forneus"]
+    },
+    {
+      "id": "yukari",
+      "name": "Yukari",
+      "max_hp": 51,
+      "max_sp": 45,
+      "lv": 1,
+      "participant_type": "Party",
+      "armour_type": "Female",
+      "weapon_type": "Bow",
+      "weapon_id": "practice_bow",
+      "base_attack_skill_id": "pierce_attack",
+      "armour_id": "rash_guard",
+      "shoe_id": "rubber_sole",
+      "persona_ids": ["io"]
+    }
+  ]
+}

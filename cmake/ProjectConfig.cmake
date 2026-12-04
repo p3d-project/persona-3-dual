@@ -69,6 +69,7 @@ else()
     set(P3D_GAME_LIBRARY_SOURCES
         ${CMAKE_SOURCE_DIR}/source/battleActions/skills/BattleCalcsCoreTestExample.cpp
         ${CMAKE_SOURCE_DIR}/source/data/AssetDb.cpp
+        ${CMAKE_SOURCE_DIR}/source/data/BattleDb.cpp
     )
 endif()
 

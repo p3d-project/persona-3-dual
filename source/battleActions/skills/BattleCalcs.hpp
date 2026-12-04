@@ -4,7 +4,7 @@
 #include "../enemies/Enemy.hpp"
 #include "../party/Player.hpp"
 #include "../shoes/Shoe.hpp"
-#include "../skills/SkillDb.hpp"
+#include "../skills/Skill.hpp"
 #include "Skill.hpp"
 #include <algorithm>
 #include <cmath>

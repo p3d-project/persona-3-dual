@@ -1,4 +1,5 @@
 #include "data/AssetDb.hpp"
+#include "data/BattleDb.hpp"
 #include "data/audioDb.hpp"
 #include "data/spriteDb.hpp"
 #include "dialogueTypes_generated.h"
@@ -91,4 +92,48 @@ TEST(DataDbTest, DemoDialogueGraphLoadsWithControlCodesAndBranches)
     EXPECT_EQ(node6->choices()->Get(0)->next_node(), 7);
     EXPECT_EQ(node6->choices()->Get(1)->next_node(), 12);
     EXPECT_EQ(node6->choices()->Get(2)->next_node(), 15);
+}
+
+TEST(DataDbTest, BattleDbLoadsAndResolvesAllTables)
+{
+    entt::registry reg;
+    const std::string path = std::string(P3D_DATA_DIR) + "/db/battle_db.bin";
+    ASSERT_TRUE(p3d::db::loadBattleDb(reg, path));
+
+    const auto* db = p3d::db::getBattleDb(reg);
+    ASSERT_NE(db, nullptr);
+    ASSERT_EQ(db->armours()->size(), 3u);
+    ASSERT_EQ(db->weapons()->size(), 3u);
+    ASSERT_EQ(db->shoes()->size(), 2u);
+    ASSERT_EQ(db->skills()->size(), 11u);
+    ASSERT_EQ(db->personas()->size(), 4u);
+    ASSERT_EQ(db->enemies()->size(), 2u);
+    ASSERT_EQ(db->characters()->size(), 3u);
+
+    const auto* agi = db->skills()->LookupByKey("agi");
+    ASSERT_NE(agi, nullptr);
+    EXPECT_STREQ(agi->name()->c_str(), "Agi");
+    EXPECT_EQ(agi->cost(), 3);
+    EXPECT_EQ(agi->move_power(), 40u);
+    EXPECT_EQ(agi->element(), P3D::Battle::Element_Fire);
+
+    const auto* orpheus = db->personas()->LookupByKey("orpheus");
+    ASSERT_NE(orpheus, nullptr);
+    EXPECT_STREQ(orpheus->name()->c_str(), "Orpheus");
+    ASSERT_EQ(orpheus->skill_ids()->size(), 2u);
+    EXPECT_STREQ(orpheus->skill_ids()->Get(0)->c_str(), "agi");
+    EXPECT_EQ(orpheus->stats()->affinities()->Get(static_cast<int>(P3D::Battle::Element_Electricity)),
+              P3D::Battle::Affinity_Weak);
+
+    const auto* player = db->characters()->LookupByKey("player");
+    ASSERT_NE(player, nullptr);
+    EXPECT_EQ(player->max_hp(), 72u);
+    EXPECT_STREQ(player->weapon_id()->c_str(), "short_sword");
+    ASSERT_EQ(player->persona_ids()->size(), 2u);
+
+    const auto* maya = db->enemies()->LookupByKey("merciless_maya");
+    ASSERT_NE(maya, nullptr);
+    EXPECT_EQ(maya->max_hp(), 83u);
+    EXPECT_EQ(maya->stats()->affinities()->Get(static_cast<int>(P3D::Battle::Element_Electricity)),
+              P3D::Battle::Affinity_Null);
 }

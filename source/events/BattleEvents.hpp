@@ -8,8 +8,8 @@
 #pragma once
 
 #include "battleActions/BattleStartCondition.hpp"
-#include "battleActions/enemies/EnemyProfileDb.hpp"
-#include "battleActions/party/CharacterProfileDb.hpp"
+#include "battleActions/enemies/EnemyProfile.hpp"
+#include "battleActions/party/CharacterProfile.hpp"
 
 #include <etl/vector.h>
 
