@@ -1,8 +1,6 @@
 #include "ModelComponent.hpp"
 #include "core/logger.hpp"
 
-constexpr ae::q20_12_t Q20_12_ONE = ae::q20_12_t{1};
-
 void ModelComponent::update(ae::q20_12_t dt)
 {
     drawModel();
@@ -384,32 +382,4 @@ void ModelComponent::drawModelAnimated()
         drawNodeRecursive(rootIndex);
     }
     render.popMatrix();
-}
-
-void ModelComponent::drawNodeRecursive(uint8_t nodeIndex)
-{
-    const auto& node = model->nodes[nodeIndex];
-    render.pushMatrix();
-    animator->applyTransformationForNode(nodeIndex);
-    render.renderModelNode(node, model->textures);
-    for (uint8_t childIndex : node.children)
-    {
-        drawNodeRecursive(childIndex);
-    }
-    render.popMatrix();
-}
-
-void ModelComponent::drawModelAnimated()
-{
-    if (!model)
-    {
-        return;
-    }
-    render.setMatrixModeModelView(); // idk why this is necessary but without it it doesn't render
-    render.scaleMatrix(ae::q20_12_t{0.1});
-    for (uint8_t rootIndex : model->roots)
-    {
-        drawNodeRecursive(rootIndex);
-    }
-    render.scaleMatrix(Q20_12_ONE);
 }
