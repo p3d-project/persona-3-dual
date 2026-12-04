@@ -1,8 +1,6 @@
 #include "ModelComponent.hpp"
 #include "core/logger.hpp"
 
-constexpr ae::q20_12_t Q20_12_ONE = ae::q20_12_t{1};
-
 void ModelComponent::update(ae::q20_12_t dt)
 {
     drawModel();
@@ -138,6 +136,12 @@ inline void ModelComponent::buildNodeHierarchy(MDL3Model& model)
 
 bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
 {
+    if (active)
+    {
+        logMessage(LogSeverity::WARNING, "Mesh loading aborted. A mesh has already been loaded");
+        return false;
+    }
+
     if (meshFilePath == nullptr)
     {
         logMessage(LogSeverity::WARNING, "Called with null meshFilePath");
@@ -353,10 +357,11 @@ void ModelComponent::drawModelAnimated()
         return;
     }
     render.setMatrixModeModelView(); // GL_MODELVIEW is required to render the model
+    render.pushMatrix();
     render.scaleMatrix(ae::q20_12_t{0.1});
     for (uint8_t rootIndex : model->roots)
     {
         drawNodeRecursive(rootIndex);
     }
-    render.scaleMatrix(Q20_12_ONE);
+    render.popMatrix();
 }

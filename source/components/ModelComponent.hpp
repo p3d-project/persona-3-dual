@@ -62,7 +62,7 @@ class ModelComponent : public ae::Component
     std::unique_ptr<ModelAnimatorComponent> animator;
 
     RenderManager& render = RenderManager::getInstance();
-    bool isAnimated;
+    bool isAnimated = false;
 
     /**
      * @brief Loads a texture header from the file buffer into memory.

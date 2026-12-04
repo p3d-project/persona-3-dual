@@ -45,6 +45,10 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
         return false;
     }
 
+    size_t currentSize = 0;
+    auto alignUp = [](size_t val, size_t align) -> size_t
+    { return (align <= 1) ? val : ((val + align - 1) & ~(align - 1)); };
+
     animArenaBuffer = std::make_unique<uint8_t[]>(ARENA_SIZE);
     animArena = std::make_unique<AnimArena>(animArenaBuffer.get(), ARENA_SIZE);
     std::pmr::memory_resource* resource = &animArena->resource;
@@ -96,6 +100,17 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
                                std::to_string(t));
                 return false;
             }
+
+            if (posKeyCount > 0)
+            {
+                currentSize = alignUp(currentSize, alignof(PositionKey));
+                currentSize += static_cast<size_t>(posKeyCount) * sizeof(PositionKey);
+                if (currentSize > ARENA_SIZE)
+                {
+                    logMessage(LogSeverity::ERROR, "Animation data exceeds reserved memory size");
+                    return false;
+                }
+            }
             track.translations.resize(posKeyCount);
             for (uint32_t k = 0; k < posKeyCount; k++)
             {
@@ -121,7 +136,17 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
                                std::to_string(t));
                 return false;
             }
-            //printf("Anim %d, Track %d: %d poskeys, %d rotkeys\n", i, t, posKeyCount, rotKeyCount);
+
+            if (rotKeyCount > 0)
+            {
+                currentSize = alignUp(currentSize, alignof(QuaternionKey));
+                currentSize += static_cast<size_t>(rotKeyCount) * sizeof(QuaternionKey);
+                if (currentSize > ARENA_SIZE)
+                {
+                    logMessage(LogSeverity::ERROR, "Animation data exceeds reserved memory size");
+                    return false;
+                }
+            }
             track.rotations.resize(rotKeyCount);
             for (uint32_t k = 0; k < rotKeyCount; k++)
             {
@@ -197,9 +222,12 @@ inline const NodeTrack* ModelAnimatorComponent::findNodeTrack(const Animation_N*
     {
         return nullptr;
     }
-    if (nodeIndex >= 0 && static_cast<size_t>(nodeIndex) < anim->tracks.size())
+    for (const NodeTrack& track : anim->tracks)
     {
-        return &anim->tracks[nodeIndex];
+        if (track.nodeIndex == nodeIndex)
+        {
+            return &track;
+        }
     }
     return nullptr;
 }
