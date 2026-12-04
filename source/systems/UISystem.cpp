@@ -36,7 +36,7 @@ void UISystem::update(ae::q20_12_t dt)
         if (!activeMenu->alertMessagePrinted)
         {
             text->clearScreen();
-            text->drawText(activeMenu->alertText, 0, 0, TextColor::White);
+            text->drawText(activeMenu->alertText, 0, 0, TextColor::WHITE);
             activeMenu->alertMessagePrinted = true;
         }
         else if (systemKeysDown & (KEY_A | KEY_B))
@@ -138,7 +138,7 @@ void UISystem::update(ae::q20_12_t dt)
         if (activeMenu->isActive && activeMenu->isAlertActive())
         {
             renderUIText = false;
-            text->drawText(activeMenu->alertText, 0, 0, TextColor::White);
+            text->drawText(activeMenu->alertText, 0, 0, TextColor::WHITE);
             activeMenu->alertMessagePrinted = true;
             return;
         }
