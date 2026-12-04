@@ -1,10 +1,17 @@
 #include <memory>
 #include <string>
 
+#include "core/globals.hpp"
 #include "core/logger.hpp"
+#include "core/timer.hpp"
 #include <fat.h>
 #include <maxmod9.h>
 #include <nds.h>
+
+extern "C"
+{
+#include "soundbank_bin.h"
+}
 
 // states
 #include "views/BaseView.hpp"
@@ -27,9 +34,9 @@
 #include "battleActions/skills/SkillDb.hpp"
 #include "battleActions/weapons/WeaponDb.hpp"
 
-// game engine
-GameEngine engine;
-ae::Entity* player;
+// Aegis Engine 2 ECS registry & player entity
+entt::registry registry;
+entt::entity player = entt::null;
 
 // variables
 volatile int32_t frame = 0;
@@ -88,12 +95,6 @@ void ndsPollInputCallback()
     systemKeysHeld = keysHeld();
 }
 
-// TODO: add doxyen docs
-void ndsComputeCallback()
-{
-    //...
-}
-
 int main(int argc, char* argv[])
 {
     irqSet(IRQ_VBLANK, vblank);
@@ -125,6 +126,11 @@ int main(int argc, char* argv[])
         }
     }
 
+    setLogBasePath(fatBasePath);
+    setLogFrameSource(&frame);
+    setTimerFrameSource(&frame);
+    aegis::io::setBasePath(fatBasePath);
+
     clearLog();
 
     // setup db's. DO NOT CHANGE order
@@ -146,48 +152,79 @@ int main(int argc, char* argv[])
     TIMER0_CR = TIMER_ENABLE | TIMER_DIV_1;
     srand(TIMER0_DATA);
 
-    // set platform hooks
-    engine.setComputeCallback(&ndsComputeCallback);
-    engine.setComputeEnabled(true);
-    engine.setPollInputCallback(&ndsPollInputCallback);
-    engine.setPollingEnabled(true);
-
-    // register singletons
-    engine.registerSystem(&BattleSystem::getInstance());
-    engine.registerSystem(&CameraSystem::getInstance());
-    engine.registerSystem(&SaveSystem::getInstance());
-    engine.registerSystem(&TextSystem::getInstance());
-    engine.registerSystem(&UISystem::getInstance());
-
-    engine.registerManager(&MathManager::getInstance());
-    engine.registerManager(&IOManager::getInstance());
-    engine.registerManager(&TextManager::getInstance());
-    engine.registerManager(&UIManager::getInstance());
-    engine.registerManager(&AudioManager::getInstance());
-
-    // initialize engine
-    engine.initAll();
-    logMessage(LogSeverity::DEBUG, "Engine systems and managers initialized successfully");
+    // initialize engine systems
+    aegis::audio::init(registry, (mm_addr)soundbank_bin);
+    getBattleSystem().init();
+    getCameraSystem().init();
+    getUISystem().init();
+    logMessage(LogSeverity::DEBUG, "Engine systems initialized successfully");
 
     // set up initial game state
     // create entity
-    player = engine.createEntity();
+    player = registry.create();
 
     // load save data
-    ae::broadcastEvent(Event::ReadSave{});
+    aegis::save::readSave(&saveData, gameVersion);
 
     // Default is DisclaimerView
     switchView(new DisclaimerView(), "DisclaimerView");
 
     // TODO: set to constant tied to VBlank
-    const ae::q20_12_t dt = MathManager::getInstance().div(ae::q20_12_t{1}, ae::q20_12_t{60});
+    const ae::q20_12_t dt = ae::math::div(ae::q20_12_t{1}, ae::q20_12_t{60});
 
     while (1)
     {
         swiWaitForVBlank();
 
-        // Poll Input -> Update Systems -> Update Components -> Process Managers -> Compute
-        engine.tick(dt);
+        // Poll Input -> Update Systems -> Update Components
+        ndsPollInputCallback();
+
+        audioSystem(registry);
+        cameraSystem(registry);
+        if (getBattleSystem().active)
+        {
+            getBattleSystem().update(dt);
+        }
+        if (getUISystem().active)
+        {
+            getUISystem().update(dt);
+        }
+
+        for (auto [entity, text] : registry.view<TextComponent>().each())
+        {
+            if (text.active)
+            {
+                text.update(dt);
+            }
+        }
+        for (auto [entity, model] : registry.view<ModelComponent>().each())
+        {
+            if (model.active)
+            {
+                model.update(dt);
+            }
+        }
+        for (auto [entity, anim] : registry.view<UIAnimationComponent>().each())
+        {
+            if (anim.active)
+            {
+                anim.update(dt);
+            }
+        }
+        for (auto [entity, dialogue] : registry.view<DialogueComponent>().each())
+        {
+            if (dialogue.active)
+            {
+                dialogue.update(dt);
+            }
+        }
+        for (auto [entity, movement] : registry.view<MovementComponent>().each())
+        {
+            if (movement.active)
+            {
+                movement.update(dt, systemKeysHeld, &getCameraSystem(), Globals::enableCharacterAnim);
+            }
+        }
 
         // check state of currentView
         if (currentView != nullptr)
@@ -283,7 +320,10 @@ int main(int argc, char* argv[])
         oamUpdate(&oamMain);
     }
 
-    engine.shutdownAll();
+    getBattleSystem().shutdown();
+    getCameraSystem().shutdown();
+    getUISystem().shutdown();
+    aegis::audio::shutdown(registry);
 
     return 0;
 }

@@ -123,6 +123,9 @@ endif()
 
 add_executable(p3d_arm9_elf ${P3D_MAIN_CPP} ${P3D_LINK_EXTRA_OBJECTS})
 target_link_libraries(p3d_arm9_elf PRIVATE p3d_game)
+if(TARGET aegis::engine)
+    target_link_libraries(p3d_arm9_elf PRIVATE aegis::engine)
+endif()
 set_target_properties(p3d_arm9_elf PROPERTIES
     OUTPUT_NAME ${P3D_NAME}
     SUFFIX .elf

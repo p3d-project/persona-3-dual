@@ -4,28 +4,33 @@
  */
 
 #pragma once
+#include <entt/entt.hpp>
 #include <string>
 
 #include "components/DialogueComponent.hpp"
 #include "components/GraphicsComponent.hpp"
 #include "components/ModelComponent.hpp"
 #include "components/MovementComponent.hpp"
+#include "components/MusicComponent.hpp"
+#include "components/SFXComponent.hpp"
 #include "components/TextComponent.hpp"
+#include "components/UIAnimationComponent.hpp"
 
-#include "managers/AudioManager.hpp"
-#include "managers/IOManager.hpp"
-#include "managers/MathManager.hpp"
-#include "managers/RenderManager.hpp"
-
+#include "systems/AudioSystem.hpp"
 #include "systems/BattleSystem.hpp"
 #include "systems/CameraSystem.hpp"
 #include "systems/SaveSystem.hpp"
+#include "systems/TextSystem.hpp"
 #include "systems/UISystem.hpp"
 
-#include "types/SaveTypes.hpp"
+#include "types/P3DAudioTypes.hpp"
+#include "types/P3DSaveTypes.hpp"
 #include "types/StateTypes.hpp"
 
-#include <aegis/engine.hpp>
+#include "utils/IOUtils.hpp"
+#include "utils/MathUtils.hpp"
+#include "utils/RenderUtils.hpp"
+#include "utils/TextUtils.hpp"
 
 // variables
 extern volatile int32_t frame;
@@ -45,35 +50,23 @@ class Globals
     static bool isPauseMenuActive;
 };
 
-// aegis engine
-namespace GameEngineConfig
+// Aegis Engine 2 ECS registry & player entity
+extern entt::registry registry;
+extern entt::entity player;
+
+inline CameraSystem& getCameraSystem()
 {
-using LargestMessage = etl::largest_type<Event::BattleResult,
-                                         Event::ExecuteBattle,
-                                         Event::SetCharacterPosition,
-                                         Event::CameraPosition,
-                                         Event::ConfigureCamera,
-                                         Event::SetCameraMode,
-                                         Event::SetCameraPath,
-                                         MovementComponent,
-                                         DialogueComponent,
-                                         Event::ReadSave,
-                                         Event::WriteSave,
-                                         GraphicsComponent,
-                                         TextComponent,
-                                         ModelComponent,
-                                         Event::ConfigureUIScreen,
-                                         Event::ShowScreen,
-                                         Event::HideAllScreens,
-                                         Event::ConfigureUIMenu,
-                                         Event::HideAllMenus,
-                                         Event::RenderUIText,
-                                         Event::ResetUIResources>;
-constexpr std::size_t kLargestComponentSize = sizeof(typename LargestMessage::type);
-constexpr std::size_t kLargestComponentAlign = alignof(typename LargestMessage::type);
-} // namespace GameEngineConfig
+    return registry.ctx().contains<CameraSystem>() ? registry.ctx().get<CameraSystem>()
+                                                   : registry.ctx().emplace<CameraSystem>();
+}
 
-using GameEngine = ae::Engine<GameEngineConfig::kLargestComponentSize, GameEngineConfig::kLargestComponentAlign>;
+inline BattleSystem& getBattleSystem()
+{
+    return registry.ctx().contains<BattleSystem>() ? registry.ctx().get<BattleSystem>()
+                                                   : registry.ctx().emplace<BattleSystem>();
+}
 
-extern GameEngine engine;
-extern ae::Entity* player;
+inline UISystem& getUISystem()
+{
+    return registry.ctx().contains<UISystem>() ? registry.ctx().get<UISystem>() : registry.ctx().emplace<UISystem>();
+}

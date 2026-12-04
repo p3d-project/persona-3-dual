@@ -1,5 +1,7 @@
 #pragma once
 
+#include <etl/vector.h>
+
 #include "components/TextComponent.hpp"
 #include "types/GraphicsTypes.hpp"
 #include <etl/span.h>
