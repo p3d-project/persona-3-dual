@@ -5,8 +5,6 @@
 #include "types/P3DTileTypes.hpp"
 
 #include "data/audioDb.hpp"
-#include "data/environmentDb.hpp"
-#include "demo/demo_dialogue.hpp"
 #include "maps/iwatodai_dorm_floor_1.hpp"
 
 IwatodaiDormView::IwatodaiDormView()
@@ -66,8 +64,8 @@ void IwatodaiDormView::setupMovement()
                        IWATODAI_DORM_FLOOR_1_MAP_HEIGHT,
                        &iwatodai_dorm_floor_1_map[0][0],
                        tileSize,
-                       dbEntry->worldOffsetX,
-                       dbEntry->worldOffsetZ,
+                       ae::q20_12_t::from_raw_value(envConfig->world_offset_x()),
+                       ae::q20_12_t::from_raw_value(envConfig->world_offset_z()),
                        characterSize,
                        speed,
                        height,
@@ -128,8 +126,16 @@ ViewState IwatodaiDormView::onTileCheck(TileType tile, u32 pressed)
 
 void IwatodaiDormView::setupDialogue()
 {
-    dialogueFirstLine = demo_dialogue_init();
-    dialogue->configureDialogue(DialogueConfig(&demo_dialogue_spritePayloads, textSub, textSubAlt, dialogueScreen));
+    if (dialogueGraph.load(fatBasePath + "dialogue/demo_dialogue.bin"))
+    {
+        dialogueFirstLine = dialogueGraph.startNode;
+        dialogue->configureDialogue(DialogueConfig(&dialogueGraph.bustPayloads, textSub, textSubAlt, dialogueScreen));
+    }
+}
+
+void IwatodaiDormView::cleanupHook()
+{
+    dialogueGraph.clear();
 }
 
 void IwatodaiDormView::setupText()

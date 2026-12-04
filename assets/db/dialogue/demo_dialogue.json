@@ -1,0 +1,84 @@
+{
+  "name": "demo_dialogue",
+  "start_node": 0,
+  "busts": [
+    {
+      "id": 0,
+      "name": "yukari_neutral",
+      "sprites": [
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 0 },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 1 },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 3 },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 128, "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 4 },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 128, "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 5 },
+        { "sprite_size": 32, "color_format": 16, "x": 155, "y": 46,  "priority": 0, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 6 },
+        { "sprite_size": 32, "color_format": 16, "x": 153, "y": 59,  "priority": 0, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 7 },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 2 }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "akihiko_neutral",
+      "sprites": [
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 0 },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 1 },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 3 },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 128, "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 4 },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 128, "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 5 },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 2 },
+        { "sprite_size": 32, "color_format": 16, "x": 165, "y": 54,  "priority": 0, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 8 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "aigis_neutral",
+      "sprites": [
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 0 },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 1 },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 3 },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 128, "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 4 },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 128, "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 5 },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 2 }
+      ]
+    }
+  ],
+  "nodes": [
+    { "id": 0,  "speaker": "Aigis",   "text": "Yukari, the{color:7} east path{color:reset} is closed after sundown. It's the second time I have stated this.", "bust_id": 2, "prev_node": -1, "next_node": 1,  "choices": [] },
+    { "id": 1,  "speaker": "Yukari",  "text": "I know, I know - I just left my bag on the bench. Thirty seconds, tops.",                                   "bust_id": 0, "prev_node": 0,  "next_node": 2,  "choices": [] },
+    { "id": 2,  "speaker": "Aigis",   "text": "I am not authorized to make exceptions. Please retrieve it after sunrise.",                               "bust_id": 2, "prev_node": 1,  "next_node": 3,  "choices": [] },
+    { "id": 3,  "speaker": "Akihiko", "text": "What's the holdup?",                                                                                      "bust_id": 1, "prev_node": 2,  "next_node": 4,  "choices": [] },
+    { "id": 4,  "speaker": "Yukari",  "text": "Aigis has decided my bag is a security threat.",                                                          "bust_id": 0, "prev_node": 3,  "next_node": 5,  "choices": [] },
+    { "id": 5,  "speaker": "Aigis",   "text": "That is not accurate. The bag itself is not the concern. The curfew is.",                                 "bust_id": 2, "prev_node": 4,  "next_node": 6,  "choices": [] },
+    { "id": 6,  "speaker": "Akihiko", "text": "Nobody's arguing. Let's just sort this out.",                                                             "bust_id": 1, "prev_node": 5,  "next_node": -1, "choices": [
+      { "label": "Vouch for Yukari",    "selected": false, "next_node": 7  },
+      { "label": "Side with Aigis",     "selected": false, "next_node": 12 },
+      { "label": "Ask what's outside",  "selected": false, "next_node": 15 }
+    ] },
+    { "id": 7,  "speaker": "Akihiko", "text": "Come on, it's a bag, not a break-in. Let her grab it.",                                                   "bust_id": 1, "prev_node": 6,  "next_node": 8,  "choices": [] },
+    { "id": 8,  "speaker": "Aigis",   "text": "...Processing.",                                                                                          "bust_id": 2, "prev_node": 7,  "next_node": 9,  "choices": [] },
+    { "id": 9,  "speaker": "Aigis",   "text": "Acceptable. Two minutes. Sanada, you will accompany her, since you vouched for this.",                    "bust_id": 2, "prev_node": 8,  "next_node": 10, "choices": [] },
+    { "id": 10, "speaker": "Yukari",  "text": "Fine by me. Thanks, Aigis.",                                                                              "bust_id": 0, "prev_node": 9,  "next_node": 11, "choices": [] },
+    { "id": 11, "speaker": "Akihiko", "text": "...Guess I'm coming along, then.",                                                                        "bust_id": 1, "prev_node": 10, "next_node": -1, "choices": [] },
+    { "id": 12, "speaker": "Akihiko", "text": "She's right. It can wait till morning, Yukari.",                                                          "bust_id": 1, "prev_node": 6,  "next_node": 13, "choices": [] },
+    { "id": 13, "speaker": "Yukari",  "text": "Unbelievable. Both of you, actually.",                                                                    "bust_id": 0, "prev_node": 12, "next_node": 14, "choices": [] },
+    { "id": 14, "speaker": "Yukari",  "text": "Don't expect me to remember this favorably.",                                                             "bust_id": 0, "prev_node": 13, "next_node": -1, "choices": [] },
+    { "id": 15, "speaker": "Akihiko", "text": "Out of curiosity - what's actually out there after dark?",                                                "bust_id": 1, "prev_node": 6,  "next_node": 16, "choices": [] },
+    { "id": 16, "speaker": "Aigis",   "text": "That information is outside the scope of what I am permitted to disclose.",                               "bust_id": 2, "prev_node": 15, "next_node": 17, "choices": [] },
+    { "id": 17, "speaker": "Aigis",   "text": "What I can say is this: my directive is to ensure no one is on that path after sundown.",                 "bust_id": 2, "prev_node": 16, "next_node": 18, "choices": [] },
+    { "id": 18, "speaker": "Yukari",  "text": "I-it's not like it's haunted or anything. It's just a rule.",                                             "bust_id": 0, "prev_node": 17, "next_node": 19, "choices": [] },
+    { "id": 19, "speaker": "Akihiko", "text": "Alright. So what do we do about the bag.",                                                                "bust_id": 1, "prev_node": 18, "next_node": -1, "choices": [
+      { "label": "Offer to walk her",    "selected": false, "next_node": 20 },
+      { "label": "Tell her it can wait", "selected": false, "next_node": 23 },
+      { "label": "Follow the rule",      "selected": false, "next_node": 26 }
+    ] },
+    { "id": 20, "speaker": "Aigis",   "text": "...Acceptable. I will permit this. Return within five minutes, or I will come retrieve you both.",        "bust_id": 2, "prev_node": 19, "next_node": 21, "choices": [] },
+    { "id": 21, "speaker": "Yukari",  "text": "Thanks, Akihiko. Didn't expect that from you.",                                                           "bust_id": 0, "prev_node": 20, "next_node": 22, "choices": [] },
+    { "id": 22, "speaker": "Akihiko", "text": "Don't mention it. Let's move before she changes her mind.",                                               "bust_id": 1, "prev_node": 21, "next_node": -1, "choices": [] },
+    { "id": 23, "speaker": "Yukari",  "text": "...Fine. It's just a bag.",                                                                               "bust_id": 0, "prev_node": 19, "next_node": 24, "choices": [] },
+    { "id": 24, "speaker": "Aigis",   "text": "A reasonable decision. Sanada's judgment is noted favorably.",                                            "bust_id": 2, "prev_node": 23, "next_node": 25, "choices": [] },
+    { "id": 25, "speaker": "Yukari",  "text": "Don't get used to it.",                                                                                   "bust_id": 0, "prev_node": 24, "next_node": -1, "choices": [] },
+    { "id": 26, "speaker": "Yukari",  "text": "Oh, come on. Not you too.",                                                                               "bust_id": 0, "prev_node": 19, "next_node": 27, "choices": [] },
+    { "id": 27, "speaker": "Aigis",   "text": "Agreement noted. My assessment of Sanada has improved.",                                                  "bust_id": 2, "prev_node": 26, "next_node": 28, "choices": [] },
+    { "id": 28, "speaker": "Yukari",  "text": "I'm going to bed. Alone. On purpose.",                                                                    "bust_id": 0, "prev_node": 27, "next_node": -1, "choices": [] }
+  ]
+}

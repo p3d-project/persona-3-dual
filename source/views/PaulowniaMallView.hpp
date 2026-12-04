@@ -3,7 +3,7 @@
 
 #include "views/EnvironmentView.hpp"
 
-#include "data/environmentDb.hpp"
+#include "core/globals.hpp"
 #include "maps/paulownia_mall.hpp"
 
 class PaulowniaMallView : public EnvironmentView
@@ -12,9 +12,9 @@ class PaulowniaMallView : public EnvironmentView
     PaulowniaMallView();
 
   protected:
-    const EnvironmentDbEntry* getEnvironmentDbEntry() override
+    const Types::EnvironmentConfig* getEnvironmentConfig() override
     {
-        return g_environmentDb[2];
+        return p3d::db::getEnvironmentConfig(registry, "paulownia_mall");
     }
     ae::q20_12_t getCameraYOffset() const override
     {

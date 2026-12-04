@@ -3,7 +3,6 @@ add_library(p3d_game STATIC ${P3D_GAME_LIBRARY_SOURCES})
 if(P3D_BUILD_NDS)
     set(P3D_GENERATED_GAME_SOURCES
         ${P3D_GENERATED_DIALOGUE_SOURCES}
-        ${CMAKE_SOURCE_DIR}/source/data/environmentDb.cpp
     )
 
     if(P3D_GENERATED_GAME_SOURCES)

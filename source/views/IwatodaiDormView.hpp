@@ -1,4 +1,6 @@
 #pragma once
+#include "core/globals.hpp"
+#include "data/DialogueLoader.hpp"
 #include "views/EnvironmentView.hpp"
 
 class IwatodaiDormView : public EnvironmentView
@@ -7,9 +9,9 @@ class IwatodaiDormView : public EnvironmentView
     IwatodaiDormView();
 
   protected:
-    const EnvironmentDbEntry* getEnvironmentDbEntry() override
+    const Types::EnvironmentConfig* getEnvironmentConfig() override
     {
-        return g_environmentDb[0];
+        return p3d::db::getEnvironmentConfig(registry, "iwatodai_dorm_floor_1");
     }
     void setupMovement() override;
     void setupMusic() override;
@@ -18,8 +20,10 @@ class IwatodaiDormView : public EnvironmentView
     void setupCamera() override;
     void setupText() override;
     void setupUI() override;
+    void cleanupHook() override;
 
   private:
+    p3d::db::DialogueGraphInstance dialogueGraph;
     // movement and camera
     const Point2D<ae::q20_12_t> characterSize{ae::q20_12_t{0.1}, ae::q20_12_t{0.1}};
     const ae::q20_12_t speed{0.03};

@@ -1,7 +1,7 @@
 #pragma once
 #include "views/EnvironmentView.hpp"
 
-#include "data/environmentDb.hpp"
+#include "core/globals.hpp"
 #include "maps/iwatodai_streets.hpp"
 
 #include "battleActions/BattleParticipant.hpp"
@@ -22,9 +22,9 @@ class IwatodaiStreetsView : public EnvironmentView
     ~IwatodaiStreetsView();
 
   protected:
-    const EnvironmentDbEntry* getEnvironmentDbEntry() override
+    const Types::EnvironmentConfig* getEnvironmentConfig() override
     {
-        return g_environmentDb[1];
+        return p3d::db::getEnvironmentConfig(registry, "iwatodai_streets");
     }
 
     void setupMovement() override;

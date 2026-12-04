@@ -33,6 +33,7 @@ extern "C"
 #include "battleActions/shoes/ShoeDb.hpp"
 #include "battleActions/skills/SkillDb.hpp"
 #include "battleActions/weapons/WeaponDb.hpp"
+#include "data/AssetDb.hpp"
 
 // Aegis Engine 2 ECS registry & player entity
 entt::registry registry;
@@ -132,6 +133,9 @@ int main(int argc, char* argv[])
     aegis::io::setBasePath(fatBasePath);
 
     clearLog();
+
+    // load data-driven asset DB (audio, sprites, environments) from FAT
+    p3d::db::loadAssetsDb(registry, fatBasePath + "db/assets_db.bin");
 
     // setup db's. DO NOT CHANGE order
     WeaponDb::initialize();

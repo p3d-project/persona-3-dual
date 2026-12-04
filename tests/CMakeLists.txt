@@ -19,6 +19,11 @@ target_include_directories(p3d_tests
     ${CMAKE_SOURCE_DIR}/source
 )
 
+target_compile_definitions(p3d_tests
+    PRIVATE
+    P3D_DATA_DIR="${CMAKE_SOURCE_DIR}/data"
+)
+
 target_link_libraries(p3d_tests
     PRIVATE
     p3d_game

@@ -1,7 +1,7 @@
 #pragma once
 #include "views/EnvironmentView.hpp"
 
-#include "data/environmentDb.hpp"
+#include "core/globals.hpp"
 #include "maps/station.hpp"
 
 class StationView : public EnvironmentView
@@ -10,9 +10,9 @@ class StationView : public EnvironmentView
     StationView();
 
   protected:
-    const EnvironmentDbEntry* getEnvironmentDbEntry() override
+    const Types::EnvironmentConfig* getEnvironmentConfig() override
     {
-        return g_environmentDb[3];
+        return p3d::db::getEnvironmentConfig(registry, "station");
     }
     void setupMovement() override;
     void setupMusic() override;

@@ -21,6 +21,10 @@ persona-3-dual.lst
 !/source/models/.gitkeep
 
 # data
+/data/db/*
+!/data/db/.gitkeep
+/data/dialogue/*
+!/data/dialogue/.gitkeep
 /data/environments/*
 !/data/environments/.gitkeep
 /source/data/environmentDb.cpp

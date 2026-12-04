@@ -19,6 +19,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(cmake/ProjectConfig.cmake)
 include(cmake/LibraryTargets.cmake)
+include(cmake/FlatBuffers.cmake)
 
 if(P3D_ENABLE_ASSETS)
     include(cmake/Assets.cmake)

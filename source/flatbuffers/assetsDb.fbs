@@ -1,0 +1,27 @@
+include "types/environmentTypes.fbs";
+
+namespace P3D;
+
+table AudioEntry {
+  key:uint32 (key);       // (type << 16) | id
+  type:uint16;
+  id:uint16;
+  filename:string;
+  loop_start_raw:int32 = 0;      // Q20.12 raw value
+  loop_end_raw:int32 = -4096;    // Q20.12 raw value (-1.0)
+}
+
+table SpriteEntry {
+  key:uint32 (key);       // (type << 16) | id
+  type:uint16;
+  id:uint16;
+  filename:string;
+}
+
+table AssetsDb {
+  audio:[AudioEntry];
+  sprites:[SpriteEntry];
+  environments:[Types.EnvironmentConfig];
+}
+
+root_type AssetsDb;

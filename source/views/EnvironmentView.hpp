@@ -6,7 +6,7 @@
 #include "views/BaseView.hpp"
 
 // environments/data
-#include "data/environmentDb.hpp"
+#include "data/AssetDb.hpp"
 #include "environment/Environment.hpp"
 // components
 #include "components/DialogueComponent.hpp"
@@ -85,7 +85,7 @@ class EnvironmentView : public BaseView
         return ae::q20_12_t{0.1};
     } // default
 
-    virtual const EnvironmentDbEntry* getEnvironmentDbEntry() = 0;
+    virtual const Types::EnvironmentConfig* getEnvironmentConfig() = 0;
 
     virtual void setupText() = 0;
 
@@ -196,7 +196,7 @@ class EnvironmentView : public BaseView
     // -------------------------------------------------
     // Environment
     Environment env;
-    const EnvironmentDbEntry* dbEntry = nullptr;
+    const Types::EnvironmentConfig* envConfig = nullptr;
 
     // -------------------------------------------------
     // Text

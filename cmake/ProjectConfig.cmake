@@ -66,7 +66,10 @@ if(P3D_BUILD_NDS)
         add_subdirectory(${CMAKE_SOURCE_DIR}/libs/p3d-qoa)
     endif()
 else()
-    set(P3D_GAME_LIBRARY_SOURCES ${CMAKE_SOURCE_DIR}/source/battleActions/skills/BattleCalcsCoreTestExample.cpp)
+    set(P3D_GAME_LIBRARY_SOURCES
+        ${CMAKE_SOURCE_DIR}/source/battleActions/skills/BattleCalcsCoreTestExample.cpp
+        ${CMAKE_SOURCE_DIR}/source/data/AssetDb.cpp
+    )
 endif()
 
 if(P3D_GAME_LIBRARY_SOURCES STREQUAL "")

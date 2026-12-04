@@ -1,8 +1,9 @@
 #include "EnvironmentView.hpp"
 #include "core/globals.hpp"
 #include "core/logger.hpp"
-#include "models/makoto.hpp"
+#include "modelMeta_generated.h"
 #include "systems/BattleSystem.hpp"
+#include "utils/FlatBufferLoader.hpp"
 
 #include <nds.h>
 #include <string>
@@ -45,31 +46,43 @@ const unsigned int* EnvironmentView::loadBitmap(const std::string& path, Graphic
 
 void EnvironmentView::setupModel()
 {
-    GraphicAsset modelTextures[MODEL_MAKOTO_TEX_COUNT] = {};
-    const unsigned int* bitmapsMakoto[MODEL_MAKOTO_TEX_COUNT] = {nullptr};
-
     const std::string basePath = fatBasePath + "models/makoto/";
 
-    // load textures
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_0] =
-        loadBitmap(basePath + "makoto_texture_0", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_0]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_1] =
-        loadBitmap(basePath + "makoto_texture_1", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_1]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_2] =
-        loadBitmap(basePath + "makoto_texture_2", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_2]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_3] =
-        loadBitmap(basePath + "makoto_texture_3", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_3]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_4] =
-        loadBitmap(basePath + "makoto_texture_4", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_4]);
+    std::vector<std::uint8_t> metaBuffer;
+    const auto* meta = aegis::io::loadFlatBuffer<Types::ModelMeta>(
+        basePath + "makoto.meta.bin", Types::VerifyModelMetaBuffer, metaBuffer);
+    if (!meta || !meta->textures())
+    {
+        logMessage(LogSeverity::ERROR, "Failed to load model metadata: " + basePath + "makoto.meta.bin");
+        return;
+    }
 
-    makoto_loadTextures(*animationCtrl, (const unsigned int**)bitmapsMakoto);
+    const std::size_t texCount = meta->textures()->size();
+    std::vector<GraphicAsset> modelTextures(texCount);
+    std::vector<const unsigned int*> bitmaps(texCount, nullptr);
 
-    // unload texture graphics
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_0]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_1]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_2]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_3]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_4]);
+    for (std::size_t i = 0; i < texCount; ++i)
+    {
+        const auto* slot = meta->textures()->Get(static_cast<flatbuffers::uoffset_t>(i));
+        if (slot && slot->name())
+        {
+            bitmaps[i] = loadBitmap(basePath + slot->name()->str(), modelTextures[i]);
+        }
+    }
+
+    animationCtrl->loadTexturesFromMeta(meta, bitmaps.data());
+
+    for (std::size_t i = 0; i < texCount; ++i)
+    {
+        graphics->unloadGraphic(modelTextures[i]);
+    }
+
+    if (movement)
+    {
+        const int walkIdx = AnimationController::getClipIndex(meta, "PLAYER_ROOT_MODEL_MOTION_0002");
+        const int idleIdx = AnimationController::getClipIndex(meta, "PLAYER_ROOT_MODEL_MOTION");
+        movement->setAnimationIndices(walkIdx >= 0 ? walkIdx : 3, idleIdx >= 0 ? idleIdx : 0);
+    }
 }
 
 // -------------------------------------------------
@@ -80,21 +93,26 @@ void EnvironmentView::setupEnvironment()
     GraphicAsset envTextures[MAX_ENVIRONMENT_TEXTURES] = {};
     std::array<const unsigned int*, MAX_ENVIRONMENT_TEXTURES> bitmapsEnv = {nullptr};
 
-    const std::string basePath = fatBasePath + "environments/" + dbEntry->name + "/";
+    const std::string envName = (envConfig && envConfig->name()) ? envConfig->name()->str() : "";
+    const std::string basePath = fatBasePath + "environments/" + envName + "/";
+    const int textureCount = (envConfig && envConfig->textures()) ? static_cast<int>(envConfig->textures()->size()) : 0;
 
-    for (int i = 0; i < dbEntry->textureCount; ++i)
+    for (int i = 0; i < textureCount && i < MAX_ENVIRONMENT_TEXTURES; ++i)
     {
-        bitmapsEnv[i] = loadBitmap(basePath + gritBaseName(dbEntry->textures[i].name), envTextures[i]);
+        const auto* tex = envConfig->textures()->Get(static_cast<flatbuffers::uoffset_t>(i));
+        if (tex && tex->name())
+        {
+            bitmapsEnv[i] = loadBitmap(basePath + gritBaseName(tex->name()->c_str()), envTextures[i]);
+        }
     }
 
-    if (!env.load(dbEntry, bitmapsEnv))
+    if (!env.load(envConfig, bitmapsEnv))
     {
-        logMessage(LogSeverity::ERROR, "Failed to load environment " + std::string(dbEntry->name));
-        textSub->drawText(
-            "EnvironmentView: failed to load environment " + std::string(dbEntry->name), 0, 0, TextColor::Red);
+        logMessage(LogSeverity::ERROR, "Failed to load environment " + envName);
+        textSub->drawText("EnvironmentView: failed to load environment " + envName, 0, 0, TextColor::Red);
     }
 
-    for (int i = 0; i < dbEntry->textureCount; ++i)
+    for (int i = 0; i < textureCount && i < MAX_ENVIRONMENT_TEXTURES; ++i)
     {
         graphics->unloadGraphic(envTextures[i]);
     }
@@ -176,10 +194,10 @@ void EnvironmentView::init()
     // glFogColor(30, 25, 16, 31);  // evening orange
     // glFogColor(16, 17, 19, 31);  // rainy gray
 
-    dbEntry = getEnvironmentDbEntry();
-    if (!dbEntry)
+    envConfig = getEnvironmentConfig();
+    if (!envConfig)
     {
-        logMessage(LogSeverity::ERROR, "No EnvironmentDbEntry for this room");
+        logMessage(LogSeverity::ERROR, "No EnvironmentConfig for this room");
         return;
     }
 
@@ -201,8 +219,6 @@ void EnvironmentView::init()
 
     // setup MovementComponent on player entity (room-specific map/tuning, generic call site)
     setupMovement();
-    movement->setAnimationIndices((int)MODEL_MAKOTO_PLAYER_ROOT_MODEL_MOTION_0002,
-                                  (int)MODEL_MAKOTO_PLAYER_ROOT_MODEL_MOTION);
     movement->start();
 
     setupCamera();
@@ -260,7 +276,9 @@ void EnvironmentView::init()
 
     lineSpacing = textSub->getLineSpacing();
 
-    logMessage(LogSeverity::DEBUG, "EnvironmentView initialized for: " + std::string(dbEntry->name));
+    logMessage(LogSeverity::DEBUG,
+               "EnvironmentView initialized for: " +
+                   ((envConfig && envConfig->name()) ? envConfig->name()->str() : ""));
 }
 
 ViewState EnvironmentView::update()
@@ -496,8 +514,10 @@ ViewState EnvironmentView::update()
                 debugText += buf;
                 std::sprintf(buf,
                              "tile(x,z): %d, %d\n",
-                             (int)(aegis::math::div(charPos.x + dbEntry->worldOffsetX, tileSize)),
-                             (int)(aegis::math::div(charPos.z + dbEntry->worldOffsetZ, tileSize)));
+                             (int)(aegis::math::div(
+                                 charPos.x + ae::q20_12_t::from_raw_value(envConfig->world_offset_x()), tileSize)),
+                             (int)(aegis::math::div(
+                                 charPos.z + ae::q20_12_t::from_raw_value(envConfig->world_offset_z()), tileSize)));
                 debugText += buf;
                 std::sprintf(buf, "translate(x,z): %d, %d\n", (int)(charPos.x * 100), (int)(charPos.z * 100));
                 debugText += buf;
@@ -616,7 +636,7 @@ void EnvironmentView::cleanup()
     battleMenuCmpt = nullptr;
     pauseMenuCmpt = nullptr;
 
-    dbEntry = nullptr;
+    envConfig = nullptr;
 
     dialogueFirstLine = nullptr;
 
