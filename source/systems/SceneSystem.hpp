@@ -9,6 +9,7 @@
 #include "controllers/VideoController.hpp"
 #include "core/timer.hpp"
 #include "environment/Environment.hpp"
+#include "mapTypes_generated.h"
 #include "p3dScene_generated.h"
 
 #include <cstdint>
@@ -31,6 +32,8 @@ struct SceneContext
 
     Environment env;
     const Types::EnvironmentConfig* envConfig = nullptr;
+    std::vector<std::uint8_t> mapBuffer;
+    const Types::CollisionMap* collisionMap = nullptr;
     std::vector<StairSegment> stairsStorage;
     std::vector<HeightRegion> landingsStorage;
 

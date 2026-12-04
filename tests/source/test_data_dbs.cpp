@@ -3,6 +3,7 @@
 #include "data/audioDb.hpp"
 #include "data/spriteDb.hpp"
 #include "dialogueTypes_generated.h"
+#include "mapTypes_generated.h"
 #include "modelMeta_generated.h"
 #include "p3dScene_generated.h"
 #include "ui/ui.hpp"
@@ -193,4 +194,33 @@ TEST(DataDbTest, AllElevenDataDrivenScenesLoadAndVerify)
     ASSERT_EQ(dorm->overworld()->stairs()->size(), 3u);
     ASSERT_EQ(dorm->overworld()->landings()->size(), 1u);
     ASSERT_EQ(dorm->overworld()->triggers()->size(), 3u);
+}
+
+TEST(DataDbTest, AllFourCollisionMapsLoadZeroCopyFromFlatBuffers)
+{
+    struct ExpectedMap
+    {
+        const char* name;
+        std::uint16_t width;
+        std::uint16_t height;
+    };
+    const ExpectedMap expected[] = {
+        {"iwatodai_dorm_floor_1", 72, 112},
+        {"iwatodai_streets", 160, 90},
+        {"paulownia_mall", 192, 139},
+        {"station", 41, 96},
+    };
+
+    for (const auto& m : expected)
+    {
+        std::vector<std::uint8_t> buf;
+        const std::string path = std::string(P3D_DATA_DIR) + "/maps/" + m.name + ".bin";
+        const auto* cmap = aegis::io::loadFlatBuffer<Types::CollisionMap>(path, Types::VerifyCollisionMapBuffer, buf);
+        ASSERT_NE(cmap, nullptr) << "Failed to load collision map: " << path;
+        EXPECT_STREQ(cmap->name()->c_str(), m.name);
+        EXPECT_EQ(cmap->width(), m.width);
+        EXPECT_EQ(cmap->height(), m.height);
+        ASSERT_NE(cmap->tiles(), nullptr);
+        EXPECT_EQ(cmap->tiles()->size(), static_cast<flatbuffers::uoffset_t>(m.width * m.height));
+    }
 }

@@ -178,44 +178,32 @@ if(P3D_RUN_MODELS)
 
         set(model_out_dir "${DATA_DIR}/models/${model_name}")
         set(model_bin "${model_out_dir}/${model_name}.bin")
-        set(model_h_tmp "${model_out_dir}/${model_name}.hpp")
-        set(model_h_dst "${SOURCE_DIR}/models/${model_name}.hpp")
+        set(model_meta_tmp "${model_out_dir}/${model_name}.meta.json")
+        set(model_meta_dst "${ASSETS_DIR}/db/models/${model_name}.meta.json")
 
         file(MAKE_DIRECTORY "${model_out_dir}")
-        file(MAKE_DIRECTORY "${SOURCE_DIR}/models")
+        file(MAKE_DIRECTORY "${ASSETS_DIR}/db/models")
 
         p3d_run(
             WORKING_DIRECTORY "${P3D_SOURCE_DIR}"
             COMMAND "${P3D_PYTHON_EXECUTABLE}" "${TOOLS_DIR}/build_asset.py" "${model_json}" "${model_bin}"
         )
 
-        if(EXISTS "${model_h_tmp}")
-            file(RENAME "${model_h_tmp}" "${model_h_dst}")
+        if(EXISTS "${model_meta_tmp}")
+            file(RENAME "${model_meta_tmp}" "${model_meta_dst}")
         endif()
-
-        file(TOUCH "${model_h_dst}")
     endforeach()
 endif()
 
 p3d_group_enabled(maps P3D_RUN_MAPS)
 
 if(P3D_RUN_MAPS)
-    file(GLOB LEGACY_MAP_HEADERS
-        "${SOURCE_DIR}/maps/*.h"
-        "${SOURCE_DIR}/maps/*.hh"
-        "${SOURCE_DIR}/maps/*.hxx"
-    )
-
-    if(LEGACY_MAP_HEADERS)
-        file(REMOVE ${LEGACY_MAP_HEADERS})
-    endif()
-
     file(GLOB JMAP_FILES "${ASSETS_DIR}/maps/*.jmap")
 
     foreach(jmap IN LISTS JMAP_FILES)
         get_filename_component(stem "${jmap}" NAME_WE)
-        set(jmap_out "${SOURCE_DIR}/maps/${stem}.hpp")
-        file(MAKE_DIRECTORY "${SOURCE_DIR}/maps")
+        set(jmap_out "${ASSETS_DIR}/db/maps/${stem}.json")
+        file(MAKE_DIRECTORY "${ASSETS_DIR}/db/maps")
         p3d_run(
             WORKING_DIRECTORY "${P3D_SOURCE_DIR}"
             COMMAND "${P3D_PYTHON_EXECUTABLE}" "${TOOLS_DIR}/build_asset.py" "${jmap}" "${jmap_out}"

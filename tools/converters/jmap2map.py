@@ -86,6 +86,22 @@ def validate(rows, path_obj):
     return len(rows), width
 
 
+def to_json(rows, height, width, stem):
+    flat_tiles = [v for row in rows for v in row]
+    return (
+        json.dumps(
+            {
+                "name": stem,
+                "width": width,
+                "height": height,
+                "tiles": flat_tiles,
+            },
+            separators=(",", ":"),
+        )
+        + "\n"
+    )
+
+
 def to_header(rows, height, width, stem):
     guard = re.sub(r"[^A-Z0-9]", "_", stem.upper()) + "_H"
     define_prefix = re.sub(r"[^A-Z0-9]", "_", stem.upper())
@@ -138,9 +154,9 @@ def convert(input_file: str, output_file: str, config: dict) -> None:
     jmap_path = Path(input_file)
     out_path = Path(output_file)
 
-    # Always generate .hpp for this project’s map headers.
+    # Emit FlatBuffers-ready JSON by default (.json); keep .hpp if explicitly requested.
     if out_path.is_dir() or (not out_path.suffix):
-        out_path = out_path / (jmap_path.stem + ".hpp")
+        out_path = out_path / (jmap_path.stem + ".json")
     elif out_path.suffix.lower() in {".h", ".hh", ".hxx"}:
         out_path = out_path.with_suffix(".hpp")
 
@@ -148,11 +164,14 @@ def convert(input_file: str, output_file: str, config: dict) -> None:
 
     rows = parse_jmap(jmap_path, tile_map)
     height, width = validate(rows, jmap_path)
-    header = to_header(rows, height, width, stem)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(header)
-    _format_cpp_h_files([str(out_path)])
+    if out_path.suffix.lower() == ".json":
+        out_path.write_text(to_json(rows, height, width, stem))
+    else:
+        header = to_header(rows, height, width, stem)
+        out_path.write_text(header)
+        _format_cpp_h_files([str(out_path)])
 
     print(f"Written: {out_path.name} / ({width}x{height})")
 

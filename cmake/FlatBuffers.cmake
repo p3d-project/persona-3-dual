@@ -119,6 +119,17 @@ foreach(scene_json IN LISTS P3D_SCENE_JSONS)
     )
 endforeach()
 
+# 7. Collision maps (assets/db/maps/*.json -> data/maps/*.bin)
+file(GLOB P3D_MAP_JSONS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/db/maps/*.json")
+foreach(map_json IN LISTS P3D_MAP_JSONS)
+    p3d_add_flatbuffer_bin(
+        "${AE_FLATBUFFERS_SCHEMA_DIR}/types/mapTypes.fbs"
+        "${map_json}"
+        "${CMAKE_SOURCE_DIR}/data/maps"
+        P3D_FB_OUTPUTS
+    )
+endforeach()
+
 add_custom_target(p3d_flatbuffers_gen ALL DEPENDS ${P3D_FB_OUTPUTS})
 
 target_include_directories(p3d_game PUBLIC "${P3D_FB_HDR_DIR}")

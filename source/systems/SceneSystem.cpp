@@ -3,10 +3,6 @@
 #include "core/logger.hpp"
 #include "data/AssetDb.hpp"
 #include "data/audioDb.hpp"
-#include "maps/iwatodai_dorm_floor_1.hpp"
-#include "maps/iwatodai_streets.hpp"
-#include "maps/paulownia_mall.hpp"
-#include "maps/station.hpp"
 #include "modelMeta_generated.h"
 #include "systems/AudioSystem.hpp"
 #include "systems/BattleSystem.hpp"
@@ -23,34 +19,6 @@ namespace p3d
 {
 namespace
 {
-struct MapBinding
-{
-    int width = 0;
-    int height = 0;
-    const uint16_t* tiles = nullptr;
-};
-
-MapBinding resolveCollisionMap(const std::string& mapId)
-{
-    if (mapId == "iwatodai_dorm_floor_1")
-    {
-        return {IWATODAI_DORM_FLOOR_1_MAP_WIDTH, IWATODAI_DORM_FLOOR_1_MAP_HEIGHT, &iwatodai_dorm_floor_1_map[0][0]};
-    }
-    if (mapId == "iwatodai_streets")
-    {
-        return {IWATODAI_STREETS_MAP_WIDTH, IWATODAI_STREETS_MAP_HEIGHT, &iwatodai_streets_map[0][0]};
-    }
-    if (mapId == "paulownia_mall")
-    {
-        return {PAULOWNIA_MALL_MAP_WIDTH, PAULOWNIA_MALL_MAP_HEIGHT, &paulownia_mall_map[0][0]};
-    }
-    if (mapId == "station")
-    {
-        return {STATION_MAP_WIDTH, STATION_MAP_HEIGHT, &station_map[0][0]};
-    }
-    return {};
-}
-
 std::string gritBaseName(const char* compiledFileName)
 {
     std::string name(compiledFileName ? compiledFileName : "");
@@ -181,19 +149,26 @@ void setupOverworld(entt::registry& registry, SceneContext& ctx, const P3D::Scen
         }
     }
 
-    // 2. MovementComponent on player entity
+    // 2. MovementComponent on player entity (collision map loaded zero-copy from fat:/data/maps/<map_id>.bin)
     auto& movement = registry.emplace_or_replace<MovementComponent>(player);
     movement.init();
-    const MapBinding map = resolveCollisionMap(cfg->map_id() ? cfg->map_id()->str() : "");
+    const std::string mapId = cfg->map_id() ? cfg->map_id()->str() : "";
+    ctx.collisionMap = aegis::io::loadFlatBuffer<Types::CollisionMap>(
+        fatBasePath + "maps/" + mapId + ".bin", Types::VerifyCollisionMapBuffer, ctx.mapBuffer);
+    const int mapW = ctx.collisionMap ? static_cast<int>(ctx.collisionMap->width()) : 0;
+    const int mapH = ctx.collisionMap ? static_cast<int>(ctx.collisionMap->height()) : 0;
+    const uint16_t* mapTiles =
+        (ctx.collisionMap && ctx.collisionMap->tiles()) ? ctx.collisionMap->tiles()->data() : nullptr;
+
     const ae::q20_12_t tileSize{0.062500};
     const ae::q20_12_t worldOffX =
         ctx.envConfig ? ae::q20_12_t::from_raw_value(ctx.envConfig->world_offset_x()) : ae::q20_12_t{0};
     const ae::q20_12_t worldOffZ =
         ctx.envConfig ? ae::q20_12_t::from_raw_value(ctx.envConfig->world_offset_z()) : ae::q20_12_t{0};
 
-    MovementConfig mcfg(map.width,
-                        map.height,
-                        const_cast<uint16_t*>(map.tiles),
+    MovementConfig mcfg(mapW,
+                        mapH,
+                        mapTiles,
                         tileSize,
                         worldOffX,
                         worldOffZ,
@@ -456,6 +431,8 @@ void unloadP3DScene(entt::registry& registry)
     AnimationController::getInstance()->stop();
     ctx->env.cleanup();
     ctx->envConfig = nullptr;
+    ctx->collisionMap = nullptr;
+    ctx->mapBuffer.clear();
 
     if (registry.valid(player) && registry.all_of<MovementComponent>(player))
     {
