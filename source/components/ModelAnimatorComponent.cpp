@@ -1,8 +1,7 @@
 #include "ModelAnimatorComponent.hpp"
 #include "core/logger.hpp"
 
-constexpr int8_t REFRESH_RATE = 60 / 30; // equal to 2
-constexpr size_t ARENA_SIZE = 419192;    // Number fetched from a python test file
+constexpr size_t ARENA_SIZE = 419192; // Number fetched from a python test file
 
 void ModelAnimatorComponent::destroy()
 {
@@ -19,7 +18,7 @@ void ModelAnimatorComponent::destroy()
 
 void ModelAnimatorComponent::update(ae::q20_12_t /*dt*/)
 {
-    if (frame % REFRESH_RATE != 0)
+    if (frame % currentAnimFrameDuration != 0)
     {
         return;
     }
@@ -142,6 +141,7 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
             }
         }
     }
+    currentAnimFrameDuration = 60 / animations[0].fps;
     return true;
 }
 
@@ -187,6 +187,7 @@ void ModelAnimatorComponent::switchAnimation(uint8_t animIndex, bool loop)
         currentAnimationIndex = animIndex;
         currentFrame = 0;
         loopAnimation = loop;
+        currentAnimFrameDuration = 60 / animations[animIndex].fps; // Calculate frame duration based on FPS
     }
 }
 
