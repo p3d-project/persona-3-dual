@@ -78,6 +78,8 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
         }
         if (trackCount > MAX_NODE_TRACKS)
         {
+            logMessage(LogSeverity::ERROR,
+                       "Animation " + std::to_string(i) + " has too many tracks: " + std::to_string(trackCount));
             return false;
         }
 
