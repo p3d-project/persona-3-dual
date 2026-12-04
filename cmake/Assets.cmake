@@ -180,7 +180,7 @@ foreach(model_dir IN LISTS P3D_ASSET_MODEL_DIRS)
 endforeach()
 
 file(GLOB P3D_ASSET_MODEL_GLBS_NEW LIST_DIRECTORIES true "${CMAKE_SOURCE_DIR}/assets/models/*.glb")
-foreach(model_glb in LISTS P3D_ASSET_MODEL_GLBS_NEW)
+foreach(model_glb IN LISTS P3D_ASSET_MODEL_GLBS_NEW)
     get_filename_component(model_name "${model_glb}" NAME_WE)
     list(APPEND P3D_ADDITIONAL_CLEAN
         "${CMAKE_SOURCE_DIR}/data/models/${model_name}.mdl3"
