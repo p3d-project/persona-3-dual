@@ -178,12 +178,14 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
     {
         fclose(f);
         model.reset();
+        logMessage(LogSeverity::ERROR, "Mesh file has no animations but animated mesh was requested: " + *meshFilePath);
         return false; // Requested animated mesh, but file has no animations
     }
     else if (!animated && rawHeader.animCount > 0)
     {
         fclose(f);
         model.reset();
+        logMessage(LogSeverity::ERROR, "Mesh file has animations but static mesh was requested: " + *meshFilePath);
         return false; // Requested static mesh, but file has animations
     }
 
@@ -195,6 +197,7 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
         {
             fclose(f);
             model.reset();
+            logMessage(LogSeverity::ERROR, "Failed to read texture header from: " + *meshFilePath);
             return false;
         }
     }
@@ -209,6 +212,7 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
         {
             fclose(f);
             model.reset();
+            logMessage(LogSeverity::ERROR, "Failed to read node header from: " + *meshFilePath);
             return false;
         }
 
@@ -222,6 +226,7 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
             {
                 fclose(f);
                 model.reset();
+                logMessage(LogSeverity::ERROR, "Failed to read sub-list header from: " + *meshFilePath);
                 return false;
             }
 
@@ -231,8 +236,11 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
                 sl.displayList[0] = sl.dlSize;
                 if (fread(&sl.displayList[1], sizeof(std::uint32_t), sl.dlSize, f) != static_cast<size_t>(sl.dlSize))
                 {
-                    std::fclose(f);
+                    fclose(f);
                     model.reset();
+                    logMessage(LogSeverity::ERROR,
+                               "Failed to read node " + std::to_string(i) + "'s sublist " + std::to_string(j) +
+                                   " from: " + *meshFilePath);
                     return false;
                 }
             }
@@ -267,6 +275,7 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
         {
             fclose(f);
             model.reset();
+            logMessage(LogSeverity::ERROR, "Failed to read texture " + std::to_string(i) + " from: " + *meshFilePath);
             return false;
         }
     }
