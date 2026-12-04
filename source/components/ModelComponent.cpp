@@ -198,6 +198,24 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
         return false;
     }
 
+    if (model->texCount > MAX_TEXTURE_COUNT)
+    {
+        fclose(f);
+        model.reset();
+        logMessage(LogSeverity::ERROR,
+                   "Mesh file has too many textures: " + std::to_string(model->texCount) + " in: " + *meshFilePath);
+        return false;
+    }
+
+    if (model->nodeCount > MAX_NODES)
+    {
+        fclose(f);
+        model.reset();
+        logMessage(LogSeverity::ERROR,
+                   "Mesh file has too many nodes: " + std::to_string(model->nodeCount) + " in: " + *meshFilePath);
+        return false;
+    }
+
     if (animated && rawHeader.animCount == 0)
     {
         fclose(f);
