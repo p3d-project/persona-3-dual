@@ -45,7 +45,7 @@ ae::q20_12_t PartyMember::calculateBaseDamage(BattleParticipant& defender, Skill
     ae::q20_12_t affinityMtp = BattleCalcs::getAffinityMtp(*defStats, skill);
     u32 movePower = (skill.skillType == SkillType::RegularAttack) ? (weapon.weaponPower / 2) : skill.movePower;
 
-    return fpm::floor(math.sqrt(math.div(ae::q20_12_t{movePower * 15 * atk}, ae::q20_12_t{defStats->en})) *
+    return fpm::floor(ae::math::sqrt(ae::math::div(ae::q20_12_t{movePower * 15 * atk}, ae::q20_12_t{defStats->en})) *
                       ae::q20_12_t{2} * levelDifference * affinityMtp);
 }
 

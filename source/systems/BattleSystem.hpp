@@ -7,10 +7,8 @@
 #pragma once
 
 #include "components/TextComponent.hpp"
-#include "core/routerIDs.hpp"
 #include "events/BattleEvents.hpp"
-#include "events/GenericEvents.hpp"
-#include <aegis/system.hpp>
+#include "types/types.hpp"
 
 #include "components/MusicComponent.hpp"
 #include "components/menus/BattleMenu.hpp"
@@ -37,10 +35,18 @@
 #include "battleActions/party/Player.hpp"
 
 // TODO: check for dead code/unfeasible paths
-class BattleSystem : public ae::SystemRouter<BattleSystem, Event::ExecuteBattle>, public ae::Singleton<BattleSystem>
+class BattleSystem
 {
   public:
-    void init() override;
+    BattleSystem() = default;
+    bool active = false;
+
+    bool isActive() const
+    {
+        return active;
+    }
+
+    void init();
 
     /**
      * @brief Core update loop that processes the battle state machine and turn resolution.
@@ -60,9 +66,9 @@ class BattleSystem : public ae::SystemRouter<BattleSystem, Event::ExecuteBattle>
      *
      * @param dt Fixed-point delta time passed from the aegis engine loop (currently unused).
      */
-    void update(ae::q20_12_t /*dt*/) override;
+    void update(ae::q20_12_t /*dt*/);
 
-    void shutdown() override;
+    void shutdown();
 
     // TODO: replace with ae dependancy injection
     void setMusicComponent(MusicComponent* music);
@@ -85,24 +91,7 @@ class BattleSystem : public ae::SystemRouter<BattleSystem, Event::ExecuteBattle>
      */
     void on_receive(const Event::ExecuteBattle& msg);
 
-    /**
-     * @brief Fallback handler for unhandled ETL messages.
-     *
-     * @details Required by the ETL message router interface. Safely ignores
-     * any messages routed to the BattleSystem that do not have a specific handler.
-     *
-     * @param msg The unhandled incoming message (unused).
-     */
-    void on_receive_unknown(const etl::imessage& msg)
-    {
-    }
-
   private:
-    friend class Singleton<BattleSystem>;
-    BattleSystem() : SystemRouter(kBattleSystemRouterID)
-    {
-    }
-
     static constexpr u32 ACTION_ATTACK = 0;
     static constexpr u32 ACTION_GUARD = 1;
     static constexpr u32 ACTION_PERSONA = 2;

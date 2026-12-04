@@ -4,10 +4,10 @@
 #include "ParticipantType.hpp"
 #include "armours/Armour.hpp"
 #include "events/BattleEvents.hpp"
-#include "managers/MathManager.hpp"
 #include "shoes/Shoe.hpp"
 #include "skills/Skill.hpp"
 #include "types/ndsTypes.hpp"
+#include "utils/MathUtils.hpp"
 #include <nds.h>
 #include <vector>
 

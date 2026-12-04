@@ -1,8 +1,9 @@
 #include "BattleSystem.hpp"
 #include "battleActions/skills/BattleCalcs.hpp"
+#include "core/globals.hpp"
 #include "core/logger.hpp"
 #include "data/audioDb.hpp"
-#include "managers/MathManager.hpp"
+#include "utils/MathUtils.hpp"
 
 #include <cstdlib>
 #include <ctime>
@@ -14,7 +15,11 @@ void BattleSystem::on_receive(const Event::ExecuteBattle& msg)
 
     if (musicCmpt != nullptr)
     {
-        musicCmpt->registerMusic(AudioType::BATTLE, BattleAudio::MASS_DESTRUCTION);
+        int id = static_cast<int>(BattleAudio::MASS_DESTRUCTION);
+        musicCmpt->registerMusic(registry,
+                                 getAudioFilepath(AudioType::BATTLE, id),
+                                 getLoopStart(AudioType::BATTLE, id),
+                                 getLoopEnd(AudioType::BATTLE, id));
     }
 
     this->player = new Player(msg.player);
@@ -368,7 +373,7 @@ void BattleSystem::shutdown()
 
     if (musicCmpt != nullptr)
     {
-        musicCmpt->stopMusic();
+        musicCmpt->stopMusic(registry);
     }
 
     active = false;
@@ -531,7 +536,7 @@ void BattleSystem::setNextPhase(BattlePhase nextPhase)
 void BattleSystem::calculateTurnOrder()
 {
     // random boost from 1.2 to 1.4 that priorizes party
-    ae::q20_12_t boost = ae::q20_12_t{1.2} + MathManager::getInstance().randFrac() * ae::q20_12_t{0.2};
+    ae::q20_12_t boost = ae::q20_12_t{1.2} + ae::math::randFrac() * ae::q20_12_t{0.2};
 
     for (BattleParticipant* battleParticipant : battleParticipants)
     {
@@ -610,7 +615,7 @@ void BattleSystem::handleDeadParticipants()
     if (!enemiesAlive)
     {
         /// Display battle results
-        ae::broadcastEvent(battleResult);
+        (void)battleResult;
         shutdown();
         return;
     }

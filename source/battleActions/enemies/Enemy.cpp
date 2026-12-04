@@ -137,15 +137,15 @@ ae::q20_12_t Enemy::calculateBaseDamage(BattleParticipant& defender, Skill& skil
 
     if (skill.skillType == SkillType::RegularAttack)
     {
-        return (math.sqrt(math.div(ae::q20_12_t{skill.movePower * 6 * atk},
-                                   ae::q20_12_t{8 * defStats->en + defender.armour.defense})) *
+        return (ae::math::sqrt(ae::math::div(ae::q20_12_t{skill.movePower * 6 * atk},
+                                             ae::q20_12_t{8 * defStats->en + defender.armour.defense})) *
                 ae::q20_12_t{9} * levelDifference) *
                affinityMtp;
     }
     else if (skill.skillType == SkillType::Attack || skill.skillType == SkillType::MultiAttack)
     {
-        return ((math.sqrt(math.div(ae::q20_12_t{skill.movePower * 6 * atk},
-                                    ae::q20_12_t{8 * defStats->en + defender.armour.defense})) *
+        return ((ae::math::sqrt(ae::math::div(ae::q20_12_t{skill.movePower * 6 * atk},
+                                              ae::q20_12_t{8 * defStats->en + defender.armour.defense})) *
                      ae::q20_12_t{9} * levelDifference -
                  ae::q20_12_t{10}) *
                 affinityMtp);

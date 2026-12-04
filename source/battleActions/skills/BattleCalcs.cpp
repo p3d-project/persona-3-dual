@@ -1,6 +1,7 @@
 #include "BattleCalcs.hpp"
 #include "core/logger.hpp"
 #include "types/ndsTypes.hpp"
+#include "utils/MathUtils.hpp"
 #include <fpm/math.hpp>
 
 u32 BattleCalcs::attack(BattleParticipant& attacker, BattleParticipant& defender, Skill& skill)
@@ -8,15 +9,11 @@ u32 BattleCalcs::attack(BattleParticipant& attacker, BattleParticipant& defender
     ae::q20_12_t base = attacker.calculateBaseDamage(defender, skill);
     ae::q20_12_t range = ae::q20_12_t{95} + ae::q20_12_t{(rand() % 11)};
     return std::clamp(
-        static_cast<u32>(fpm::trunc(MathManager::getInstance().div(base * ae::q20_12_t{range}, ae::q20_12_t{100}))),
-        (u32)1,
-        (u32)99999);
+        static_cast<u32>(fpm::trunc(ae::math::div(base * ae::q20_12_t{range}, ae::q20_12_t{100}))), (u32)1, (u32)99999);
 }
 
 bool BattleCalcs::hit(BattleParticipant& attacker, BattleParticipant& defender, Skill& skill)
 {
-    MathManager& math = MathManager::getInstance();
-
     BattleStats* attackerStatsPtr = attacker.getBattleStats();
     BattleStats* defenderStatsPtr = defender.getBattleStats();
     if (!attackerStatsPtr || !defenderStatsPtr)
@@ -33,13 +30,14 @@ bool BattleCalcs::hit(BattleParticipant& attacker, BattleParticipant& defender, 
         return true;
     }
 
-    ae::q20_12_t baseAccuracy = math.div(ae::q20_12_t{attackerStats.ag + 200}, ae::q20_12_t{defenderStats.ag + 200});
+    ae::q20_12_t baseAccuracy =
+        ae::math::div(ae::q20_12_t{attackerStats.ag + 200}, ae::q20_12_t{defenderStats.ag + 200});
     ae::q20_12_t multipliedAccuracy;
     if (attacker.participantType == ParticipantType::Enemy)
     {
         ae::q20_12_t shoeMultiplier =
-            math.div(ae::q20_12_t{attackerStats.ag + 200},
-                     math.div(ae::q20_12_t{defender.shoe.evasion}, ae::q20_12_t{2}) + ae::q20_12_t{200});
+            ae::math::div(ae::q20_12_t{attackerStats.ag + 200},
+                          ae::math::div(ae::q20_12_t{defender.shoe.evasion}, ae::q20_12_t{2}) + ae::q20_12_t{200});
         multipliedAccuracy = baseAccuracy * ae::q20_12_t{skill.hitRate} * shoeMultiplier;
     }
     else
@@ -66,13 +64,11 @@ u32 BattleCalcs::healing(BattleParticipant& user, Skill& skill)
     ae::q20_12_t base = fpm::floor(ae::q20_12_t{skill.movePower + magicBoost} * teamMultiplier);
     ae::q20_12_t range = ae::q20_12_t{95} + ae::q20_12_t{(rand() % 11)};
 
-    return static_cast<u32>(fpm::floor(MathManager::getInstance().div(base * range, ae::q20_12_t{100})));
+    return static_cast<u32>(fpm::floor(ae::math::div(base * range, ae::q20_12_t{100})));
 }
 
 u32 BattleCalcs::allOutAttack(Player& attacker, BattleParticipant& defender, u32 participantCount)
 {
-    MathManager& math = MathManager::getInstance();
-
     ae::q20_12_t levelDifference = BattleCalcs::getLevelDifference(attacker.lv, defender.lv);
     BattleStats& attackerStats = *attacker.getBattleStats();
     BattleStats& defenderStats = *defender.getBattleStats();
@@ -80,12 +76,12 @@ u32 BattleCalcs::allOutAttack(Player& attacker, BattleParticipant& defender, u32
     ae::q20_12_t affinityMtp = BattleCalcs::getAffinityMtp(*defender.getBattleStats(), SkillDb::allOutAttack);
 
     ae::q20_12_t base = fpm::trunc(
-        math.sqrt(math.div(ae::q20_12_t{(attacker.weapon.weaponPower / 2) * 15 * attackerStats.st},
-                           ae::q20_12_t{defenderStats.en})) *
+        ae::math::sqrt(ae::math::div(ae::q20_12_t{(attacker.weapon.weaponPower / 2) * 15 * attackerStats.st},
+                                     ae::q20_12_t{defenderStats.en})) *
         ae::q20_12_t{1.6} * (levelDifference * levelDifference) * affinityMtp * ae::q20_12_t{participantCount});
 
     ae::q20_12_t range = ae::q20_12_t{95} + ae::q20_12_t{(rand() % 11)};
-    return static_cast<u32>(fpm::trunc(math.div(base * range, ae::q20_12_t{100})));
+    return static_cast<u32>(fpm::trunc(ae::math::div(base * range, ae::q20_12_t{100})));
 }
 
 const ae::q20_12_t BattleCalcs::levelMultipliers[24] = {

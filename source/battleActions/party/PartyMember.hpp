@@ -40,7 +40,4 @@ struct PartyMember : BattleParticipant
     ~PartyMember()
     {
     }
-
-  private:
-    MathManager& math = MathManager::getInstance();
 };

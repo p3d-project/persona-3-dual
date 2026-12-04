@@ -7,13 +7,10 @@
 
 #pragma once
 
-#include "types/aeTypes.hpp"
-
 #include "battleActions/BattleStartCondition.hpp"
 #include "battleActions/enemies/EnemyProfileDb.hpp"
 #include "battleActions/party/CharacterProfileDb.hpp"
 
-#include <aegis/system.hpp>
 #include <etl/vector.h>
 
 namespace Event
@@ -28,7 +25,7 @@ namespace Event
  * various cleanup. Finally, turn order is calculated with the battleStartCondition
  * and the battle gets started.
  */
-struct ExecuteBattle : public etl::message<EventID::ExecuteBattle>
+struct ExecuteBattle
 {
     /// The main player character. We need to specifically know them for some things all the time.
     CharacterProfile& player;
@@ -66,7 +63,7 @@ struct ExecuteBattle : public etl::message<EventID::ExecuteBattle>
  * @details This event can be used in future for things like game over
  * screens, shuffle time, etc.
 */
-struct BattleResult : public etl::message<EventID::BattleResult>
+struct BattleResult
 {
     /// A flag to check if the player died in battle
     bool playerDied = false;
