@@ -15,8 +15,6 @@
 
 extern volatile int32_t frame;
 
-constexpr uint8_t MAX_ANIMATIONS = 24;
-
 class ModelAnimatorComponent : public ae::Component
 {
   public:
@@ -84,6 +82,7 @@ class ModelAnimatorComponent : public ae::Component
 
     uint8_t currentAnimationIndex = 0;
     int16_t currentFrame = 0;
+    int8_t currentAnimFrameDuration = 2; ///< The number of frames to wait before advancing the animation.
 
     bool loopAnimation = false;
 

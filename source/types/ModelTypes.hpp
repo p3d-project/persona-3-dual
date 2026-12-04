@@ -11,6 +11,7 @@ constexpr uint8_t MAX_TEXTURE_COUNT = 5;
 constexpr uint8_t MAX_NODE_TRACKS = 79;
 constexpr uint8_t MAX_CHILDREN_COUNT = 30;
 constexpr uint8_t MAX_SUBLIST_COUNT = 11;
+constexpr uint8_t MAX_ANIMATIONS = 24;
 
 /**
  * @brief Represents a memory arena for animation data.
