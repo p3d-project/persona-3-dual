@@ -23,12 +23,6 @@ void ModelComponent::destroy()
         animator.reset();
     }
 
-    if (animator)
-    {
-        animator->Destroy();
-        animator.reset();
-    }
-
     if (model)
     {
         for (MDL3Texture& tex : model->textures)
