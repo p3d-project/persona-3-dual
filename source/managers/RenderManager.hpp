@@ -132,9 +132,9 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
     /**
      * @brief Moves the current matrix by the given coordinates.
      *
-     * @param x Moves the current matrix TBA
-     * @param y Moves the current matrix TBA
-     * @param z Moves the current matrix TBA
+     * @param x Moves the current matrix along the x-axis
+     * @param y Moves the current matrix along the y-axis
+     * @param z Moves the current matrix along the z-axis
      */
     void translateMatrix(int32_t x, int32_t y, int32_t z);
 
