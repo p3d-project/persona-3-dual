@@ -19,7 +19,7 @@ struct AnimArena
 {
     std::pmr::monotonic_buffer_resource resource;
 
-    // Pass null_memory_resource() so it nenver falls back to the global heap if full
+    // Pass null_memory_resource() so it never falls back to the global heap if full
     AnimArena(uint8_t* buffer, size_t bytes) : resource(buffer, bytes, std::pmr::null_memory_resource())
     {
     }

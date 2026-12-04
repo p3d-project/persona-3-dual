@@ -96,6 +96,12 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
                               uint32_t rotZ,
                               ae::q20_12_t scale = ae::q20_12_t{1});
 
+    /**
+     * @brief Renders a single node of a MDL3 model.
+     *
+     * @param node The node to render.
+     * @param textures The model's textures
+     */
     void renderModelNode(const Node& node, const etl::vector<MDL3Texture, 5>& textures);
 
     /**
@@ -122,8 +128,6 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
      * Calls from outside of RenderManager should start using renderMeshComponent() instead.
      */
     void renderDisplayList(const void* displayList, const int texture);
-
-    // Todo: consider combined push and translate/rotate function
 
     /**
      * @brief Moves the current matrix by the given coordinates.

@@ -334,7 +334,7 @@ void ModelComponent::drawModelAnimated()
     {
         return;
     }
-    render.setMatrixModeModelView(); // idk why this is necessary but without it it doesn't render
+    render.setMatrixModeModelView(); // GL_MODELVIEW is required to render the model
     render.scaleMatrix(ae::q20_12_t{0.1});
     for (uint8_t rootIndex : model->roots)
     {
