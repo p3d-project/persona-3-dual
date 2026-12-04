@@ -1,4 +1,5 @@
 #include "ModelAnimatorComponent.hpp"
+#include "core/logger.hpp"
 
 constexpr int8_t REFRESH_RATE = 60 / 30; // equal to 2
 constexpr size_t ARENA_SIZE = 419456;    // Number fetched from a python test file
@@ -51,16 +52,20 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
         if (fread(&anim.name, 1, 32, f) != 32 || fread(&anim.numFrames, sizeof(int16_t), 1, f) != 1 ||
             fread(&anim.fps, sizeof(int16_t), 1, f) != 1)
         {
+            logMessage(LogSeverity::ERROR, "Failed to read animation header " + std::to_string(i));
             return false;
         }
 
         uint32_t trackCount = 0;
         if (fread(&trackCount, sizeof(uint32_t), 1, f) != 1)
         {
+            logMessage(LogSeverity::ERROR, "Failed to read track count for animation " + std::to_string(i));
             return false;
         }
         if (trackCount > MAX_NODE_TRACKS)
         {
+            logMessage(LogSeverity::ERROR,
+                       "Animation " + std::to_string(i) + " has too many tracks: " + std::to_string(trackCount));
             return false;
         }
 
@@ -73,12 +78,18 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
 
             if (fread(&track.nodeIndex, sizeof(int32_t), 1, f) != 1)
             {
+                logMessage(LogSeverity::ERROR,
+                           "Failed to read node index for animation " + std::to_string(i) + ", track " +
+                               std::to_string(t));
                 return false;
             }
 
             uint32_t posKeyCount = 0;
             if (fread(&posKeyCount, sizeof(uint32_t), 1, f) != 1)
             {
+                logMessage(LogSeverity::ERROR,
+                           "Failed to read position key count for animation " + std::to_string(i) + ", track " +
+                               std::to_string(t));
                 return false;
             }
 
@@ -88,6 +99,9 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
                 RawTrackTranslationData rawTrans;
                 if (fread(&rawTrans, sizeof(RawTrackTranslationData), 1, f) != 1)
                 {
+                    logMessage(LogSeverity::ERROR,
+                               "Failed to read position key for animation " + std::to_string(i) + ", track " +
+                                   std::to_string(t) + ", key " + std::to_string(k));
                     return false;
                 }
                 track.translations[k].frame = rawTrans.frame;
@@ -99,6 +113,9 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
             uint32_t rotKeyCount = 0;
             if (fread(&rotKeyCount, sizeof(uint32_t), 1, f) != 1)
             {
+                logMessage(LogSeverity::ERROR,
+                           "Failed to read rotation key count for animation " + std::to_string(i) + ", track " +
+                               std::to_string(t));
                 return false;
             }
 
@@ -108,6 +125,9 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
                 RawTrackRotationData rawRot;
                 if (fread(&rawRot, sizeof(RawTrackRotationData), 1, f) != 1)
                 {
+                    logMessage(LogSeverity::ERROR,
+                               "Failed to read rotation key for animation " + std::to_string(i) + ", track " +
+                                   std::to_string(t) + ", key " + std::to_string(k));
                     return false;
                 }
                 track.rotations[k].frame = rawRot.frame;
