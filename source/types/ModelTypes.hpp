@@ -12,6 +12,9 @@ constexpr uint8_t MAX_NODE_TRACKS = 79;
 constexpr uint8_t MAX_CHILDREN_COUNT = 30;
 constexpr uint8_t MAX_SUBLIST_COUNT = 11;
 
+/**
+ * @brief Represents a memory arena for animation data.
+ */
 struct AnimArena
 {
     std::pmr::monotonic_buffer_resource resource;
@@ -67,12 +70,6 @@ struct NodeTrack
     NodeTrack() = default;
     explicit NodeTrack(AnimArena& arena) : translations(&arena.resource), rotations(&arena.resource)
     {
-    }
-
-    void setArena(AnimArena& arena)
-    {
-        translations = std::pmr::vector<PositionKey>(&arena.resource);
-        rotations = std::pmr::vector<QuaternionKey>(&arena.resource);
     }
 };
 
