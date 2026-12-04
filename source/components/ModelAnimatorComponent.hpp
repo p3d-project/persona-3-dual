@@ -26,9 +26,7 @@ class ModelAnimatorComponent : public ae::Component
     {
     }
 
-    void Destroy() override
-    {
-    }
+    void Destroy() override;
 
     /**
      * @brief Increments the current frame counter.
@@ -71,6 +69,8 @@ class ModelAnimatorComponent : public ae::Component
     }
 
   private:
+    std::unique_ptr<uint8_t[]> animArenaBuffer;
+    std::unique_ptr<AnimArena> animArena;
     etl::vector<Animation_N, MAX_ANIMATIONS> animations;
 
     /**

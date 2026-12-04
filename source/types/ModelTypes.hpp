@@ -3,11 +3,23 @@
 #include <aegis/types.hpp>
 #include <etl/vector.h>
 #include <memory>
+#include <memory_resource>
 #include <nds.h>
 
 constexpr uint8_t MAX_NODES = 107;
 constexpr uint8_t MAX_TEXTURE_COUNT = 5;
 constexpr uint8_t MAX_NODE_TRACKS = 79;
+
+struct AnimArena
+{
+    std::pmr::monotonic_buffer_resource resource;
+
+    // Pass null_memory_resource() so it nenver falls back to the global heap if full
+    AnimArena(uint8_t* buffer, size_t bytes) : resource(buffer, bytes, std::pmr::null_memory_resource())
+    {
+    }
+};
+
 /**
  * @brief Represents a texture used in a 3D model.
  */
@@ -49,8 +61,19 @@ struct QuaternionKey
 struct NodeTrack
 {
     int32_t nodeIndex = -1;
-    std::vector<PositionKey> translations;
-    std::vector<QuaternionKey> rotations;
+    std::pmr::vector<PositionKey> translations;
+    std::pmr::vector<QuaternionKey> rotations;
+
+    NodeTrack() = default;
+    explicit NodeTrack(AnimArena& arena) : translations(&arena.resource), rotations(&arena.resource)
+    {
+    }
+
+    void setArena(AnimArena& arena)
+    {
+        translations = std::pmr::vector<PositionKey>(&arena.resource);
+        rotations = std::pmr::vector<QuaternionKey>(&arena.resource);
+    }
 };
 
 /**
@@ -81,7 +104,7 @@ struct Node
 {
     int32_t pid = -1;
     std::vector<SubList_N> subLists;
-    std::vector<uint8_t> children;
+    std::vector<int8_t> children;
 };
 
 /**
@@ -94,7 +117,7 @@ struct MDL3Model
     ae::q20_12_t scale{1}; ///< Scale that restores the size the converter shrank the model from.
     etl::vector<MDL3Texture, MAX_TEXTURE_COUNT> textures;
     etl::vector<Node, MAX_NODES> nodes;
-    etl::vector<uint8_t, 1> roots;
+    etl::vector<int8_t, 1> roots;
     MDL3Model() = default;
     ~MDL3Model() = default;
 };

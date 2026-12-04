@@ -1,6 +1,20 @@
 #include "ModelAnimatorComponent.hpp"
 
 constexpr int8_t REFRESH_RATE = 60 / 30; // equal to 2
+constexpr size_t ARENA_SIZE = 419456;    // Number fetched from a python test file
+
+void ModelAnimatorComponent::Destroy()
+{
+    // Destroy all animations -> nodetracks -> std::pmr::vector instances first
+    animations.clear();
+
+    // Rewind arena so its buffer can be reused
+    if (animArena)
+    {
+        animArena->resource.release();
+    }
+    // unique_ptr then destroys animArena first, then animArenaBuffer
+}
 
 void ModelAnimatorComponent::Update(ae::q20_12_t /*dt*/)
 {
@@ -25,6 +39,10 @@ void ModelAnimatorComponent::Update(ae::q20_12_t /*dt*/)
 
 bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
 {
+    animArenaBuffer = std::make_unique<uint8_t[]>(ARENA_SIZE);
+    animArena = std::make_unique<AnimArena>(animArenaBuffer.get(), ARENA_SIZE);
+    std::pmr::memory_resource* resource = &animArena->resource;
+
     animations.resize(animCount);
     for (uint32_t i = 0; i < animCount; i++)
     {
@@ -41,11 +59,18 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
         {
             return false;
         }
+        if (trackCount > MAX_NODE_TRACKS)
+        {
+            return false;
+        }
 
         anim.tracks.resize(trackCount);
         for (uint32_t t = 0; t < trackCount; t++)
         {
             NodeTrack& track = anim.tracks[t];
+            track.translations = std::pmr::vector<PositionKey>(resource);
+            track.rotations = std::pmr::vector<QuaternionKey>(resource);
+
             if (fread(&track.nodeIndex, sizeof(int32_t), 1, f) != 1)
             {
                 return false;

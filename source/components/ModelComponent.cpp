@@ -17,6 +17,12 @@ void ModelComponent::destroy()
 {
     active = false;
 
+    if (animator)
+    {
+        animator->Destroy();
+        animator.reset();
+    }
+
     if (model)
     {
         for (MDL3Texture& tex : model->textures)
@@ -110,15 +116,15 @@ bool ModelComponent::loadTexture(FILE* f, MDL3Texture& tex)
 inline void ModelComponent::buildNodeHierarchy(MDL3Model& model)
 {
     model.roots.clear();
-    for (Node node : model.nodes)
+    for (Node& node : model.nodes)
     {
         node.children.clear();
     }
 
-    const uint8_t nodeCount = static_cast<uint8_t>(model.nodes.size());
-    for (uint8_t i = 0; i < nodeCount; ++i)
+    const int8_t nodeCount = static_cast<int8_t>(model.nodes.size());
+    for (int8_t i = 0; i < nodeCount; ++i)
     {
-        uint8_t pid = model.nodes[i].pid;
+        int8_t pid = model.nodes[i].pid;
         if (pid >= 0 && pid < nodeCount && pid != i)
         {
             model.nodes[pid].children.push_back(i); // Add this node as a child of its parent
