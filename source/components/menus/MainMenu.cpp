@@ -1,7 +1,6 @@
 #include "MainMenu.hpp"
 #include "core/globals.hpp"
-#include "events/GenericEvents.hpp"
-#include "events/SaveEvents.hpp"
+#include "events/UIEvents.hpp"
 #include <string>
 
 MainMenu* MainMenu::instance = nullptr;
@@ -41,7 +40,7 @@ void MainMenu::resetHook()
 void MainMenu::closeHook()
 {
     resetMenu();
-    ae::broadcastEvent(Event::SwitchView{ViewState::INTRO});
+    getUISystem().on_receive(Event::SwitchView{ViewState::INTRO});
 }
 
 // option handlers
@@ -113,5 +112,5 @@ ViewState MainMenu::settingOptionSelected()
 
 void MainMenu::updateSave()
 {
-    ae::broadcastEvent(Event::WriteSave{});
+    aegis::save::writeSave(&saveData);
 }

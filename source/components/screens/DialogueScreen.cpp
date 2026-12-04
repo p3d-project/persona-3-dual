@@ -1,8 +1,8 @@
 #include "DialogueScreen.hpp"
 #include "core/globals.hpp"
 #include "core/logger.hpp"
-#include "managers/MathManager.hpp"
 #include "uiAnimation/UIEase.hpp"
+#include "utils/MathUtils.hpp"
 
 DialogueScreen* DialogueScreen::instance = nullptr;
 
@@ -93,7 +93,7 @@ void DialogueScreen::updateAnimation()
 {
     bool panelWasAnimating = panelAnimation.isPlaying();
     bool bustWasAnimating = bustAnimation.isPlaying();
-    const ae::q20_12_t dt = MathManager::getInstance().div(ae::q20_12_t{1}, ae::q20_12_t{60});
+    const ae::q20_12_t dt = aegis::math::div(ae::q20_12_t{1}, ae::q20_12_t{60});
     panelAnimator.update(dt);
     bustAnimator.update(dt);
 
@@ -112,11 +112,11 @@ bool DialogueScreen::isAnimating() const
 void DialogueScreen::load()
 {
     // create relevant entities, components
-    if (dialogue == nullptr)
+    if (dialogue == entt::null)
     {
-        dialogue = engine.createEntity();
-        graphics = engine.createComponent<GraphicsComponent>();
-        dialogue->addComponent(graphics);
+        dialogue = registry.create();
+        graphics = &registry.emplace<GraphicsComponent>(dialogue);
+        graphics->init();
     }
 
     // load sprites
@@ -133,13 +133,16 @@ void DialogueScreen::load()
             sprite.gfx = oamAllocateGfx(oam, sprite.size, sprite.format);
 
             // load sprite into ram
-            graphic = graphics->loadSpriteGraphic(sp.spritePath, sp.spriteType, sp.spriteVariant);
+            graphic = graphics->loadSpriteGraphic(
+                sp.spritePath, getSpriteFilename(static_cast<SpriteType>(sp.spriteType), sp.spriteVariant));
         }
     }
 
     // set palettes
     palette0 = blueBlockGraphic.pal;
-    palette1 = (graphics->loadSpriteGraphic(spritePath, SpriteType::DIALOGUE, DialogueSprite::EDGE_GREEN)).pal;
+    palette1 = (graphics->loadSpriteGraphic(
+                    spritePath, getSpriteFilename(SpriteType::DIALOGUE, static_cast<int>(DialogueSprite::EDGE_GREEN))))
+                   .pal;
 };
 
 void DialogueScreen::loadBusts(etl::array<etl::span<SpritePayload>, 10>* bustPayloads)
@@ -177,7 +180,8 @@ void DialogueScreen::loadBust(etl::span<SpritePayload>& bustPayload)
             sprite.gfx = oamAllocateGfx(oam, sprite.size, sprite.format);
 
             // load sprite into ram
-            graphic = graphics->loadSpriteGraphic(sp.spritePath, sp.spriteType, sp.spriteVariant);
+            graphic = graphics->loadSpriteGraphic(
+                sp.spritePath, getSpriteFilename(static_cast<SpriteType>(sp.spriteType), sp.spriteVariant));
         }
     }
 }
@@ -356,11 +360,18 @@ void DialogueScreen::unload()
         prevBust = nullptr;
     }
 
-    if (dialogue != nullptr)
+    if (dialogue != entt::null)
     {
-        engine.destroyEntity(dialogue);
+        if (auto* g = registry.try_get<GraphicsComponent>(dialogue))
+        {
+            g->destroy();
+        }
+        if (registry.valid(dialogue))
+        {
+            registry.destroy(dialogue);
+        }
 
-        dialogue = nullptr;
+        dialogue = entt::null;
         graphics = nullptr;
     }
 }

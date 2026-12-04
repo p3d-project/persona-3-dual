@@ -57,7 +57,7 @@ void PauseMenu::closeHook()
 
 void PauseMenu::updateCameraOptionName()
 {
-    switch (cameraSystem.getMode())
+    switch (getCameraSystem().getMode())
     {
     case CameraMode::Follow:
         debugOptions[static_cast<int>(DebugOption::CYCLE_CAMERA_MODE)].name = "Camera: Follow";
@@ -274,14 +274,14 @@ ViewState PauseMenu::debugOptionSelected()
         selectedView = ViewState::KEEP_CURRENT;
         break;
     case DebugOption::CYCLE_CAMERA_MODE:
-        if (cameraSystem.getMode() == CameraMode::Path)
+        if (getCameraSystem().getMode() == CameraMode::Path)
         {
-            ae::broadcastEvent(Event::SetCameraMode{CameraMode::Follow});
+            getCameraSystem().setMode(CameraMode::Follow);
         }
         else
         {
-            CameraMode mode = cameraModes[(static_cast<int>(cameraSystem.getMode()) + 1) % cameraModes.size()];
-            ae::broadcastEvent(Event::SetCameraMode{mode});
+            CameraMode mode = cameraModes[(static_cast<int>(getCameraSystem().getMode()) + 1) % cameraModes.size()];
+            getCameraSystem().setMode(mode);
         }
         updateCameraOptionName();
         selectedView = ViewState::KEEP_CURRENT;
@@ -294,12 +294,12 @@ ViewState PauseMenu::debugOptionSelected()
 
 ViewState PauseMenu::playMusicOptionSelected(AudioType type, int audioId)
 {
-    AudioManager& audio = AudioManager::getInstance();
     AudioDBEntry entry = getAudioDBEntry(type, audioId);
     if (entry.type != AudioType::NONE)
     {
-        audio.registerAudio(fatBasePath + "music/" + entry.filename + ".qoa", entry.loopStartTime, entry.loopEndTime);
-        audio.playAudio();
+        aegis::audio::registerAudio(
+            registry, fatBasePath + "music/" + entry.filename + ".qoa", entry.loopStartTime, entry.loopEndTime);
+        aegis::audio::playAudio();
     }
     return ViewState::KEEP_CURRENT;
 }

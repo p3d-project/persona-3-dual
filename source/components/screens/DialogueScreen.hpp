@@ -1,7 +1,10 @@
 #pragma once
 #include "components/GraphicsComponent.hpp"
 #include "components/screens/UIScreen.hpp"
+#include "data/spriteDb.hpp"
 #include "uiAnimation/UIAnimator.hpp"
+
+#include <entt/entt.hpp>
 
 #include <etl/array.h>
 #include <etl/span.h>
@@ -61,7 +64,7 @@ class DialogueScreen : public UIScreen
 
     void updateBustPositions();
 
-    ae::Entity* dialogue = nullptr;
+    entt::entity dialogue = entt::null;
     GraphicsComponent* graphics = nullptr;
 
     // ---
@@ -72,118 +75,134 @@ class DialogueScreen : public UIScreen
     GraphicAsset blueBlockGraphic = {};
 
     SpriteRenderState srs0 = {blueBlockSprite, 0, 133, 2};
-    SpritePayload sp0 = {srs0, spritePath, blueBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
+    SpritePayload sp0 = {
+        srs0, spritePath, blueBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
 
     SpriteRenderState srs1 = {blueBlockSprite, 32, 133, 2};
-    SpritePayload sp1 = {srs1, spritePath, blueBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
+    SpritePayload sp1 = {
+        srs1, spritePath, blueBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
 
     SpriteRenderState srs2 = {blueBlockSprite, 64, 133, 2};
-    SpritePayload sp2 = {srs2, spritePath, blueBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
+    SpritePayload sp2 = {
+        srs2, spritePath, blueBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
 
     SpriteRenderState srs3 = {blueBlockSprite, 96, 133, 2};
-    SpritePayload sp3 = {srs3, spritePath, blueBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
+    SpritePayload sp3 = {
+        srs3, spritePath, blueBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
 
     SpriteRenderState srs4 = {blueBlockSprite, 128, 133, 2};
-    SpritePayload sp4 = {srs4, spritePath, blueBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
+    SpritePayload sp4 = {
+        srs4, spritePath, blueBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
 
     SpriteRenderState srs5 = {blueBlockSprite, 160, 133, 2};
-    SpritePayload sp5 = {srs5, spritePath, blueBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
+    SpritePayload sp5 = {
+        srs5, spritePath, blueBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
 
     SpriteRenderState srs6 = {blueBlockSprite, 192, 133, 2};
-    SpritePayload sp6 = {srs6, spritePath, blueBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
+    SpritePayload sp6 = {
+        srs6, spritePath, blueBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
 
     SpriteRenderState srs7 = {blueBlockSprite, 224, 133, 2};
-    SpritePayload sp7 = {srs7, spritePath, blueBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
+    SpritePayload sp7 = {
+        srs7, spritePath, blueBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::BLUE_BLOCK};
 
     // corner sprites
     Sprite cornerSprite = {SpriteSize_32x16, SpriteColorFormat_16Color, 0};
     GraphicAsset cornerGraphic = {};
 
     SpriteRenderState srs8 = {cornerSprite, 224, 149};
-    SpritePayload sp8 = {srs8, spritePath, cornerGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::CORNER};
+    SpritePayload sp8 = {srs8, spritePath, cornerGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::CORNER};
 
     SpriteRenderState srs9 = {cornerSprite, 0, 149, 1, -1, true, false};
-    SpritePayload sp9 = {srs9, spritePath, cornerGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::CORNER};
+    SpritePayload sp9 = {srs9, spritePath, cornerGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::CORNER};
 
     SpriteRenderState srs10 = {cornerSprite, 0, 176, 1, -1, true, true};
-    SpritePayload sp10 = {srs10, spritePath, cornerGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::CORNER};
+    SpritePayload sp10 = {srs10, spritePath, cornerGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::CORNER};
 
     SpriteRenderState srs11 = {cornerSprite, 224, 176, 1, -1, false, true};
-    SpritePayload sp11 = {srs11, spritePath, cornerGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::CORNER};
+    SpritePayload sp11 = {srs11, spritePath, cornerGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::CORNER};
 
     // edge sprites
     Sprite edgeSprite = {SpriteSize_32x16, SpriteColorFormat_16Color, 0};
     GraphicAsset edgeGraphic = {};
 
     SpriteRenderState srs12 = {edgeSprite, 32, 149};
-    SpritePayload sp12 = {srs12, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp12 = {srs12, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs13 = {edgeSprite, 64, 149};
-    SpritePayload sp13 = {srs13, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp13 = {srs13, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs14 = {edgeSprite, 96, 149};
-    SpritePayload sp14 = {srs14, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp14 = {srs14, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs15 = {edgeSprite, 128, 149};
-    SpritePayload sp15 = {srs15, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp15 = {srs15, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs16 = {edgeSprite, 160, 149};
-    SpritePayload sp16 = {srs16, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp16 = {srs16, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs17 = {edgeSprite, 192, 149};
-    SpritePayload sp17 = {srs17, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp17 = {srs17, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs18 = {edgeSprite, 32, 176, 1, -1, false, true};
-    SpritePayload sp18 = {srs18, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp18 = {srs18, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs19 = {edgeSprite, 64, 176, 1, -1, false, true};
-    SpritePayload sp19 = {srs19, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp19 = {srs19, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs20 = {edgeSprite, 96, 176, 1, -1, false, true};
-    SpritePayload sp20 = {srs20, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp20 = {srs20, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs21 = {edgeSprite, 128, 176, 1, -1, false, true};
-    SpritePayload sp21 = {srs21, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp21 = {srs21, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs22 = {edgeSprite, 160, 176, 1, -1, false, true};
-    SpritePayload sp22 = {srs22, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp22 = {srs22, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs23 = {edgeSprite, 192, 176, 1, -1, false, true};
-    SpritePayload sp23 = {srs23, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp23 = {srs23, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs24 = {edgeSprite, -8, 165, 1, 1};
-    SpritePayload sp24 = {srs24, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp24 = {srs24, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     SpriteRenderState srs25 = {edgeSprite, 231, 165, 1, 2};
-    SpritePayload sp25 = {srs25, spritePath, edgeGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
+    SpritePayload sp25 = {srs25, spritePath, edgeGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::EDGE};
 
     // whiteBlock sprites
     Sprite whiteBlockSprite = {SpriteSize_32x16, SpriteColorFormat_16Color, 0};
     GraphicAsset whiteBlockGraphic = {};
 
     SpriteRenderState srs26 = {whiteBlockSprite, 0, 165};
-    SpritePayload sp26 = {srs26, spritePath, whiteBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
+    SpritePayload sp26 = {
+        srs26, spritePath, whiteBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
 
     SpriteRenderState srs27 = {whiteBlockSprite, 32, 165};
-    SpritePayload sp27 = {srs27, spritePath, whiteBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
+    SpritePayload sp27 = {
+        srs27, spritePath, whiteBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
 
     SpriteRenderState srs28 = {whiteBlockSprite, 64, 165};
-    SpritePayload sp28 = {srs28, spritePath, whiteBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
+    SpritePayload sp28 = {
+        srs28, spritePath, whiteBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
 
     SpriteRenderState srs29 = {whiteBlockSprite, 96, 165};
-    SpritePayload sp29 = {srs29, spritePath, whiteBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
+    SpritePayload sp29 = {
+        srs29, spritePath, whiteBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
 
     SpriteRenderState srs30 = {whiteBlockSprite, 128, 165};
-    SpritePayload sp30 = {srs30, spritePath, whiteBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
+    SpritePayload sp30 = {
+        srs30, spritePath, whiteBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
 
     SpriteRenderState srs31 = {whiteBlockSprite, 160, 165};
-    SpritePayload sp31 = {srs31, spritePath, whiteBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
+    SpritePayload sp31 = {
+        srs31, spritePath, whiteBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
 
     SpriteRenderState srs32 = {whiteBlockSprite, 192, 165};
-    SpritePayload sp32 = {srs32, spritePath, whiteBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
+    SpritePayload sp32 = {
+        srs32, spritePath, whiteBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
 
     SpriteRenderState srs33 = {whiteBlockSprite, 224, 165};
-    SpritePayload sp33 = {srs33, spritePath, whiteBlockGraphic, SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
+    SpritePayload sp33 = {
+        srs33, spritePath, whiteBlockGraphic, (int)SpriteType::DIALOGUE, (int)DialogueSprite::WHITE_BLOCK};
 
     // sprite transforms
     SpriteTransform st0 = {degreesToAngle(90), intToFixed(1, 8), intToFixed(1, 8)};

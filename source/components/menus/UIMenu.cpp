@@ -1,8 +1,8 @@
 #include "UIMenu.hpp"
 #include "core/logger.hpp"
 
-#include "managers/MathManager.hpp"
 #include "uiAnimation/UIEase.hpp"
+#include "utils/MathUtils.hpp"
 
 #include <algorithm>
 
@@ -35,7 +35,7 @@ void UIMenu::resetMenu()
 
 void UIMenu::updateAnimation()
 {
-    const ae::q20_12_t dt = MathManager::getInstance().div(ae::q20_12_t{1}, ae::q20_12_t{60});
+    const ae::q20_12_t dt = aegis::math::div(ae::q20_12_t{1}, ae::q20_12_t{60});
     animator.update(dt);
 }
 

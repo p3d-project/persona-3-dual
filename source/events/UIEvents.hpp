@@ -9,16 +9,17 @@
 #include "components/TextComponent.hpp"
 #include "components/menus/UIMenu.hpp"
 #include "components/screens/UIScreen.hpp"
-#include "types/aeTypes.hpp"
+#include "types/StateTypes.hpp"
 
-#include <aegis/aegis.hpp>
+#include <array>
+#include <nds.h>
 
 namespace Event
 {
 /**
  * @brief All parameters needed to configure UIScreens
  */
-struct ConfigureUIScreen : public etl::message<EventID::ConfigureUIScreen>
+struct ConfigureUIScreen
 {
     /// Array of sub screen background ids
     std::array<int, 3> bgSub;
@@ -48,7 +49,7 @@ struct ConfigureUIScreen : public etl::message<EventID::ConfigureUIScreen>
 /**
  * @brief All parameters needed to configure UIMenus
  */
-struct ConfigureUIMenu : public etl::message<EventID::ConfigureUIMenu>
+struct ConfigureUIMenu
 {
     TextComponent* text = nullptr;
     std::array<UIMenu*, 10> menus = {};
@@ -61,7 +62,7 @@ struct ConfigureUIMenu : public etl::message<EventID::ConfigureUIMenu>
 /**
  * @brief Event to show specified menu
  */
-struct ShowMenu : public etl::message<EventID::ShowMenu>
+struct ShowMenu
 {
     UIMenu* menu;
     ShowMenu(UIMenu* iMenu) : menu(iMenu)
@@ -72,14 +73,14 @@ struct ShowMenu : public etl::message<EventID::ShowMenu>
 /**
  * @brief Event to hide all menus
  */
-struct HideAllMenus : public etl::message<EventID::HideAllMenus>
+struct HideAllMenus
 {
 };
 
 /**
  * @brief Event to show specified screen
  */
-struct ShowScreen : public etl::message<EventID::ShowScreen>
+struct ShowScreen
 {
     /// The screen to show
     UIScreen* screen;
@@ -92,14 +93,23 @@ struct ShowScreen : public etl::message<EventID::ShowScreen>
 /**
  * @brief Event to trigger hiding all UIScreens
  */
-struct HideAllScreens : public etl::message<EventID::HideAllScreens>
+struct HideAllScreens
 {
 };
 
 /**
  * @brief Event to trigger rendering UI text
  */
-struct RenderUIText : public etl::message<EventID::RenderUIText>
+struct RenderUIText
+{
+};
+
+struct SwitchView
+{
+    ViewState nextView;
+};
+
+struct ResetUIResources
 {
 };
 } // namespace Event

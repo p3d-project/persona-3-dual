@@ -6,9 +6,9 @@
 #include "components/screens/MenuHUDScreen.hpp"
 #include "core/globals.hpp"
 #include "core/logger.hpp"
-#include "events/GenericEvents.hpp"
-#include <aegis/ndsTypes.hpp>
-#include <aegis/types.hpp>
+#include "types/P3DAudioTypes.hpp"
+#include "types/ndsTypes.hpp"
+#include "types/types.hpp"
 
 void UISystem::init()
 {
@@ -44,7 +44,7 @@ void UISystem::update(ae::q20_12_t dt)
             cancelSFX();
             if (sfxCmpt != nullptr)
             {
-                sfxCmpt->playSFX((systemKeysDown & KEY_A) ? SFX::SFX_2 : SFX::SFX_0, 255, 128);
+                sfxCmpt->playSFX(static_cast<SFXId>((systemKeysDown & KEY_A) ? SFX::SFX_2 : SFX::SFX_0), 255, 128);
             }
             activeMenu->clearAlert();
             renderUIText = true;
@@ -70,7 +70,7 @@ void UISystem::update(ae::q20_12_t dt)
     ViewState updateHookState = activeMenu->updateHook();
     if (updateHookState != ViewState::DEFAULT)
     {
-        ae::broadcastEvent(Event::SwitchView{updateHookState});
+        on_receive(Event::SwitchView{updateHookState});
         return;
     }
 
@@ -79,7 +79,7 @@ void UISystem::update(ae::q20_12_t dt)
     {
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_1, 255, 128);
+            sfxCmpt->playSFX(static_cast<SFXId>(SFX::SFX_1), 255, 128);
         }
         activeMenu->selectedOption = (activeMenu->selectedOption + 1) % activeMenu->options.size();
         activeMenu->animateSelection();
@@ -89,7 +89,7 @@ void UISystem::update(ae::q20_12_t dt)
     {
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_1, 255, 128);
+            sfxCmpt->playSFX(static_cast<SFXId>(SFX::SFX_1), 255, 128);
         }
         activeMenu->selectedOption =
             (activeMenu->selectedOption + activeMenu->options.size() - 1) % activeMenu->options.size();
@@ -116,7 +116,7 @@ void UISystem::update(ae::q20_12_t dt)
         cancelSFX();
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_2, 255, 128);
+            sfxCmpt->playSFX(static_cast<SFXId>(SFX::SFX_2), 255, 128);
         }
         text->clearScreen();
         renderUIText = true;
@@ -148,7 +148,7 @@ void UISystem::update(ae::q20_12_t dt)
         cancelSFX();
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_0, 255, 128);
+            sfxCmpt->playSFX(static_cast<SFXId>(SFX::SFX_0), 255, 128);
         }
         activeMenu->selectedOption = 0;
         activeMenu->startIndex = 0;
@@ -195,7 +195,7 @@ void UISystem::update(ae::q20_12_t dt)
 
     if (activeMenu->nextViewState != ViewState::KEEP_CURRENT)
     {
-        ae::broadcastEvent(Event::SwitchView{activeMenu->nextViewState});
+        on_receive(Event::SwitchView{activeMenu->nextViewState});
     }
 }
 
@@ -212,7 +212,7 @@ void UISystem::setSFXComponent(SFXComponent* sfx)
 void UISystem::on_receive(const Event::SwitchView& msg)
 {
     logMessage(LogSeverity::DEBUG, "View switch event received");
-    nextView = msg.view;
+    nextView = msg.nextView;
 }
 
 void UISystem::on_receive(const Event::ResetUIResources& /*msg*/)
@@ -365,7 +365,7 @@ void UISystem::applyPendingScreen()
     screen->renderSprites();
 
     /// display background on screen
-    ui.showBg(screen->bgId);
+    aegis::render::showBg(screen->bgId);
 
     /// text goes after the background is shown, so it does not extend the time with no background visible
     screen->renderText();
@@ -393,9 +393,9 @@ void UISystem::on_receive(const Event::ShowMenu& msg)
 
     if (sfxCmpt != nullptr)
     {
-        sfxCmpt->registerSFX(SFX::SFX_1);
-        sfxCmpt->registerSFX(SFX::SFX_2);
-        sfxCmpt->registerSFX(SFX::SFX_0);
+        sfxCmpt->registerSFX(static_cast<SFXId>(SFX::SFX_1));
+        sfxCmpt->registerSFX(static_cast<SFXId>(SFX::SFX_2));
+        sfxCmpt->registerSFX(static_cast<SFXId>(SFX::SFX_0));
     }
 
     if (activeMenu != nullptr)
@@ -531,7 +531,7 @@ void UISystem::hideAllScreens()
         {
             continue;
         }
-        ui.hideBg(val->bgId);
+        aegis::render::hideBg(val->bgId);
         val->removeSprites();
     }
 
@@ -543,7 +543,7 @@ void UISystem::hideAllScreens()
         {
             continue;
         }
-        ui.hideBg(val->bgId);
+        aegis::render::hideBg(val->bgId);
         val->removeSprites();
     }
 }

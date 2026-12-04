@@ -7,12 +7,7 @@
 
 #pragma once
 
-#include <aegis/system.hpp>
-
-#include "core/routerIDs.hpp"
 #include "events/UIEvents.hpp"
-
-#include "events/GenericEvents.hpp"
 
 #include "components/MusicComponent.hpp"
 #include "components/SFXComponent.hpp"
@@ -20,33 +15,27 @@
 #include "components/menus/UIMenu.hpp"
 #include "components/screens/UIScreen.hpp"
 
-#include "managers/UIManager.hpp"
+#include "types/types.hpp"
+#include "utils/RenderUtils.hpp"
 
 // TODO: add a way to indicate reduced # of bg slots
-class UISystem : public ae::SystemRouter<UISystem,
-                                         Event::ConfigureUIScreen,
-                                         Event::ConfigureUIMenu,
-                                         Event::ShowMenu,
-                                         Event::HideAllMenus,
-                                         Event::ShowScreen,
-                                         Event::HideAllScreens,
-                                         Event::SwitchView,
-                                         Event::RenderUIText,
-                                         Event::ResetUIResources>,
-                 public ae::Singleton<UISystem>
+class UISystem
 {
   public:
-    void init() override;
+    UISystem() = default;
+    bool active = false;
+
+    void init();
 
     /**
      * @brief Performs menu navigation logic
      */
-    void update(ae::q20_12_t /*dt*/) override;
+    void update(ae::q20_12_t /*dt*/);
 
     /**
      * @brief Unloads and cleans up all registered screens. Wrapper for cleanup
      */
-    void shutdown() override;
+    void shutdown();
 
     // TODO: replace with ae dependancy injection
     void setSFXComponent(SFXComponent* sfx);
@@ -129,24 +118,7 @@ class UISystem : public ae::SystemRouter<UISystem,
      */
     void on_receive(const Event::RenderUIText& /*msg*/);
 
-    /**
-     * @brief Fallback handler for unhandled ETL messages.
-     *
-     * @details Required by the ETL message router interface. Safely ignores
-     * any messages routed to the UISystem that do not have a specific handler.
-     *
-     * @param msg The unhandled incoming message (unused).
-     */
-    void on_receive_unknown(const etl::imessage& msg)
-    {
-    }
-
   private:
-    friend class Singleton<UISystem>;
-    UISystem() : SystemRouter(kUISystemRouterID)
-    {
-    }
-
     /**
      * @brief Updates the order of lruBgSub/lruBgMain for the "least recently updated" id
      *
@@ -199,8 +171,6 @@ class UISystem : public ae::SystemRouter<UISystem,
      * @brief Loads (if needed) and displays the pending screen, then clears it
      */
     void applyPendingScreen();
-
-    UIManager& ui = UIManager::getInstance();
 
     OamState* oamSub = nullptr;
     OamState* oamMain = nullptr;

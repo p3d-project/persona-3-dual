@@ -11,6 +11,7 @@
 #include "components/screens/UIScreen.hpp"
 #include "core/keyboard.hpp"
 
+#include <entt/entt.hpp>
 #include <etl/vector.h>
 #include <nds.h>
 
@@ -127,7 +128,7 @@ class SignContractScreen : public UIScreen
      */
     void sendCursorToEndOfLastName();
 
-    ae::Entity* signContractUI = nullptr;
+    entt::entity signContractUI = entt::null;
     GraphicsComponent* graphics = nullptr;
     TextComponent* text = nullptr;
 

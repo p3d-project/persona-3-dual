@@ -103,11 +103,11 @@ int MenuHUDScreen::onTouch(touchPosition* touch)
 void MenuHUDScreen::load()
 {
     // create relevant entities, components
-    if (menuHUD == nullptr)
+    if (menuHUD == entt::null)
     {
-        menuHUD = engine.createEntity();
-        graphics = engine.createComponent<GraphicsComponent>();
-        menuHUD->addComponent(graphics);
+        menuHUD = registry.create();
+        graphics = &registry.emplace<GraphicsComponent>(menuHUD);
+        graphics->init();
     }
 
     // load sprites
@@ -124,7 +124,8 @@ void MenuHUDScreen::load()
             sprite.gfx = oamAllocateGfx(oam, sprite.size, sprite.format);
 
             // load sprite into ram
-            graphic = graphics->loadSpriteGraphic(sp.spritePath, sp.spriteType, sp.spriteVariant);
+            graphic = graphics->loadSpriteGraphic(
+                sp.spritePath, getSpriteFilename(static_cast<SpriteType>(sp.spriteType), sp.spriteVariant));
         }
     }
 
@@ -166,11 +167,18 @@ void MenuHUDScreen::unload()
     graphics->unloadGraphic(bgHUD);
     bgHUD = {};
 
-    if (menuHUD != nullptr)
+    if (menuHUD != entt::null)
     {
-        engine.destroyEntity(menuHUD);
+        if (auto* g = registry.try_get<GraphicsComponent>(menuHUD))
+        {
+            g->destroy();
+        }
+        if (registry.valid(menuHUD))
+        {
+            registry.destroy(menuHUD);
+        }
 
-        menuHUD = nullptr;
+        menuHUD = entt::null;
         graphics = nullptr;
     }
 }

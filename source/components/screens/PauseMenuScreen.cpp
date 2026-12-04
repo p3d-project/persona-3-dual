@@ -1,7 +1,7 @@
 #include "PauseMenuScreen.hpp"
 #include "core/globals.hpp"
-#include "managers/MathManager.hpp"
 #include "uiAnimation/UIEase.hpp"
+#include "utils/MathUtils.hpp"
 
 PauseMenuScreen* PauseMenuScreen::instance = nullptr;
 
@@ -164,7 +164,7 @@ void PauseMenuScreen::animateSelection()
 
 void PauseMenuScreen::updateAnimation()
 {
-    const ae::q20_12_t dt = MathManager::getInstance().div(ae::q20_12_t{1}, ae::q20_12_t{60});
+    const ae::q20_12_t dt = aegis::math::div(ae::q20_12_t{1}, ae::q20_12_t{60});
     updateAnimation(dt);
 }
 
@@ -264,11 +264,11 @@ int PauseMenuScreen::getVisibleOptions()
 void PauseMenuScreen::load()
 {
     // create relevant entities, components
-    if (pauseMenu == nullptr)
+    if (pauseMenu == entt::null)
     {
-        pauseMenu = engine.createEntity();
-        graphics = engine.createComponent<GraphicsComponent>();
-        pauseMenu->addComponent(graphics);
+        pauseMenu = registry.create();
+        graphics = &registry.emplace<GraphicsComponent>(pauseMenu);
+        graphics->init();
     }
 
     // load sprites
@@ -285,7 +285,8 @@ void PauseMenuScreen::load()
             sprite.gfx = oamAllocateGfx(oam, sprite.size, sprite.format);
 
             // load sprite into ram
-            graphic = graphics->loadSpriteGraphic(sp.spritePath, sp.spriteType, sp.spriteVariant);
+            graphic = graphics->loadSpriteGraphic(
+                sp.spritePath, getSpriteFilename(static_cast<SpriteType>(sp.spriteType), sp.spriteVariant));
         }
     }
 
@@ -328,11 +329,18 @@ void PauseMenuScreen::unload()
     // unload background
     unloadBackground();
 
-    if (pauseMenu != nullptr)
+    if (pauseMenu != entt::null)
     {
-        engine.destroyEntity(pauseMenu);
+        if (auto* g = registry.try_get<GraphicsComponent>(pauseMenu))
+        {
+            g->destroy();
+        }
+        if (registry.valid(pauseMenu))
+        {
+            registry.destroy(pauseMenu);
+        }
 
-        pauseMenu = nullptr;
+        pauseMenu = entt::null;
         graphics = nullptr;
     }
 }

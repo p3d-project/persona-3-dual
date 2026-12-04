@@ -121,7 +121,7 @@ void SignContractScreen::renderBackground(int bgIndex)
 {
     // load palettes
     dmaCopy(bgUI[bgIndex].pal, BG_PALETTE_SUB, bgUI[bgIndex].palLen);
-    TextManager::getInstance().loadDefaultPalette(); // prevent this from being overwritten
+    aegis::text::loadDefaultPalette(); // prevent this from being overwritten
 
     // draw background (copy into vram)
     dmaFillHalfWords(0, bgGetMapPtr(bgId), 2048);
@@ -434,17 +434,17 @@ void SignContractScreen::sendCursorToEndOfLastName()
 
 void SignContractScreen::load()
 {
-    if (signContractUI == nullptr)
+    if (signContractUI == entt::null)
     {
-        signContractUI = engine.createEntity();
-        graphics = engine.createComponent<GraphicsComponent>();
-        signContractUI->addComponent(graphics);
+        signContractUI = registry.create();
+        graphics = &registry.emplace<GraphicsComponent>(signContractUI);
+        graphics->init();
     }
 
     setBackdropColor(ARGB16(1, 0, 0, 4));
 
-    text = engine.createComponent<TextComponent>();
-    signContractUI->addComponent(text);
+    text = &registry.emplace_or_replace<TextComponent>(signContractUI);
+    text->init();
     int bgTextSub = bgInitSub(3, BgType_Bmp8, BgSize_B8_256x256, 4, 0);
     bgTextBufferSub = bgGetGfxPtr(bgTextSub);
     bgSetPriority(bgTextSub, 0);
@@ -471,14 +471,26 @@ void SignContractScreen::unload()
         saveData.lastName[i] = lastName[i];
         saveData.firstName[i] = firstName[i];
     }
-    ae::broadcastEvent(Event::WriteSave{});
+    aegis::save::writeSave(&saveData);
 
     unloadBackgrounds();
 
-    if (signContractUI != nullptr)
+    if (signContractUI != entt::null)
     {
-        engine.destroyEntity(signContractUI);
-        signContractUI = nullptr;
+        if (auto* g = registry.try_get<GraphicsComponent>(signContractUI))
+        {
+            g->destroy();
+        }
+        if (auto* t = registry.try_get<TextComponent>(signContractUI))
+        {
+            t->destroy();
+        }
+        if (registry.valid(signContractUI))
+        {
+            registry.destroy(signContractUI);
+        }
+        signContractUI = entt::null;
         graphics = nullptr;
+        text = nullptr;
     }
 }

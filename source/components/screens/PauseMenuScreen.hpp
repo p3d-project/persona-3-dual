@@ -9,7 +9,10 @@
 #include "components/TextComponent.hpp"
 #include "components/menus/UIMenu.hpp"
 #include "components/screens/UIScreen.hpp"
+#include "data/spriteDb.hpp"
 #include "uiAnimation/UIAnimator.hpp"
+
+#include <entt/entt.hpp>
 
 #include <etl/array.h>
 #include <nds.h>
@@ -147,7 +150,7 @@ class PauseMenuScreen : public UIScreen
      */
     void updateSelectionSpritePosition();
 
-    ae::Entity* pauseMenu = nullptr;
+    entt::entity pauseMenu = entt::null;
     GraphicsComponent* graphics = nullptr;
     TextComponent* text = nullptr;
     TextComponent* optionsText = nullptr;
@@ -194,7 +197,7 @@ class PauseMenuScreen : public UIScreen
     Sprite statusSprite = {SpriteSize_32x32, SpriteColorFormat_16Color, 0};
     GraphicAsset statusGraphic = {};
     SpriteRenderState srs0 = {statusSprite, 222, 138, 1, 0, false, false, false, false};
-    SpritePayload sp0 = {srs0, spritePath, statusGraphic, SpriteType::STATUS, (int)StatusSprite::STATUS_GREAT};
+    SpritePayload sp0 = {srs0, spritePath, statusGraphic, (int)SpriteType::STATUS, (int)StatusSprite::STATUS_GREAT};
 
     // selected option sprites
     Sprite selectedOptionSprites[4] = {{SpriteSize_32x16, SpriteColorFormat_16Color, 0},
@@ -210,14 +213,14 @@ class PauseMenuScreen : public UIScreen
     SpritePayload sp1 = {srs1,
                          spritePath,
                          selectedOptionGraphics[0],
-                         SpriteType::SELECTED_OPTION,
+                         (int)SpriteType::SELECTED_OPTION,
                          (int)SelectedOptionSprite::SELECTED_OPTION_0};
 
     SpriteRenderState srs2 = {selectedOptionSprites[1], selectedBarPieceWidth, 0, 1, -1, false, false, false, false};
     SpritePayload sp2 = {srs2,
                          spritePath,
                          selectedOptionGraphics[1],
-                         SpriteType::SELECTED_OPTION,
+                         (int)SpriteType::SELECTED_OPTION,
                          (int)SelectedOptionSprite::SELECTED_OPTION_1};
 
     SpriteRenderState srs3 = {
@@ -225,7 +228,7 @@ class PauseMenuScreen : public UIScreen
     SpritePayload sp3 = {srs3,
                          spritePath,
                          selectedOptionGraphics[2],
-                         SpriteType::SELECTED_OPTION,
+                         (int)SpriteType::SELECTED_OPTION,
                          (int)SelectedOptionSprite::SELECTED_OPTION_2};
 
     SpriteRenderState srs4 = {
@@ -233,7 +236,7 @@ class PauseMenuScreen : public UIScreen
     SpritePayload sp4 = {srs4,
                          spritePath,
                          selectedOptionGraphics[3],
-                         SpriteType::SELECTED_OPTION,
+                         (int)SpriteType::SELECTED_OPTION,
                          (int)SelectedOptionSprite::SELECTED_OPTION_3};
 
     // data groups

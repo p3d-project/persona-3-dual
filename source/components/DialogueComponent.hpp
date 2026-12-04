@@ -9,29 +9,28 @@
 #include "components/TextComponent.hpp"
 #include "components/screens/DialogueScreen.hpp"
 #include "types/DialogueTypes.hpp"
-#include "types/aeTypes.hpp"
+#include "types/types.hpp"
 
-#include <aegis/component.hpp>
-
-class DialogueComponent : public ae::Component
+class DialogueComponent
 {
   public:
-    static constexpr ae::ComponentTypeID TYPE_ID = static_cast<ae::ComponentTypeID>(ComponentType::Dialogue);
-    void init() override;
+    bool active = false;
 
-    void destroy() override;
+    bool isActive() const
+    {
+        return active;
+    }
+
+    void init();
+
+    void destroy();
 
     /**
      * @brief Core update loop that renders & advances through dialogue
      *
      * @param dt Fixed-point delta time passed from the aegis engine loop (currently unused).
      */
-    void update(ae::q20_12_t /*dt*/) override;
-
-    ae::ComponentTypeID getType() const override
-    {
-        return TYPE_ID;
-    }
+    void update(ae::q20_12_t /*dt*/);
 
     /**
      * @brief Configure the dialogue system
@@ -55,11 +54,6 @@ class DialogueComponent : public ae::Component
      * @brief End the dialogue display
      */
     void end();
-
-  protected:
-    void submitToManager() override
-    {
-    }
 
   private:
     /**

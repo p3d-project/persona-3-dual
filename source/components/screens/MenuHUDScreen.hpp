@@ -8,6 +8,9 @@
 #include "components/GraphicsComponent.hpp"
 #include "components/TextComponent.hpp"
 #include "components/screens/UIScreen.hpp"
+#include "data/spriteDb.hpp"
+
+#include <entt/entt.hpp>
 
 #include <etl/array.h>
 #include <nds.h>
@@ -65,7 +68,7 @@ class MenuHUDScreen : public UIScreen
      */
     void renderText() override;
 
-    ae::Entity* menuHUD = nullptr;
+    entt::entity menuHUD = entt::null;
     GraphicsComponent* graphics = nullptr;
     TextComponent* text = nullptr;
     std::string textContent = "";
@@ -83,7 +86,7 @@ class MenuHUDScreen : public UIScreen
     Sprite moonSprite = {SpriteSize_32x32, SpriteColorFormat_16Color, 0};
     GraphicAsset moonGraphic = {};
     SpriteRenderState srs0 = {moonSprite, 206, 20, 1, 0, false, false, false, true};
-    SpritePayload sp0 = {srs0, spritePath, moonGraphic, SpriteType::MOON, (int)MoonSprite::MOON_0};
+    SpritePayload sp0 = {srs0, spritePath, moonGraphic, (int)SpriteType::MOON, (int)MoonSprite::MOON_0};
 
     // time sprites
     Sprite timeSprites[2] = {{SpriteSize_64x32, SpriteColorFormat_16Color, 0},
@@ -91,16 +94,16 @@ class MenuHUDScreen : public UIScreen
     GraphicAsset timeGraphics[2] = {};
 
     SpriteRenderState srs6 = {timeSprites[0], 112, -5, 1, 0, false, false, false, true};
-    SpritePayload sp6 = {srs6, spritePath, timeGraphics[0], SpriteType::TIME, (int)TimeSprite::EARLY_MORNING_0_0};
+    SpritePayload sp6 = {srs6, spritePath, timeGraphics[0], (int)SpriteType::TIME, (int)TimeSprite::EARLY_MORNING_0_0};
 
     SpriteRenderState srs7 = {timeSprites[1], 176, -5, 1, 0, false, false, false, true};
-    SpritePayload sp7 = {srs7, spritePath, timeGraphics[1], SpriteType::TIME, (int)TimeSprite::EARLY_MORNING_1_0};
+    SpritePayload sp7 = {srs7, spritePath, timeGraphics[1], (int)SpriteType::TIME, (int)TimeSprite::EARLY_MORNING_1_0};
 
     // skill sprite
     Sprite skillSprite = {SpriteSize_16x16, SpriteColorFormat_16Color, 0};
     GraphicAsset skillGraphic = {};
     SpriteRenderState srs8 = {skillSprite, 25, 130, 1, 0, false, false, false, true};
-    SpritePayload sp8 = {srs8, spritePath, skillGraphic, SpriteType::SKILL_SPRITE, (int)SkillSprite::SKILLS_LEVEL};
+    SpritePayload sp8 = {srs8, spritePath, skillGraphic, (int)SpriteType::SKILL_SPRITE, (int)SkillSprite::SKILLS_LEVEL};
 
     // data groups
     etl::array<SpritePayload, 4> spritePayloads = {sp0, sp6, sp7, sp8};
