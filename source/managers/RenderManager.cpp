@@ -41,6 +41,62 @@ static int textureSizeEnum(int size)
     }
 }
 
+inline int64_t isqrt64(int64_t v)
+{
+    if (v <= 0)
+    {
+        return 0;
+    }
+
+    const uint64_t n = static_cast<uint64_t>(v);
+    if (n < 4)
+    {
+        return 1;
+    }
+
+    // Initial guess near sqrt(n) using leading-zero count (GCC/Clang)
+    const int leadingZeros = __builtin_clzll(n);
+    const int bitLen = 64 - leadingZeros;
+    uint64_t x = 1ULL << ((bitLen + 1) >> 1);
+
+    for (int i = 0; i < 6; ++i)
+    {
+        uint64_t next = (x + n / x) >> 1;
+        if (next >= x)
+        {
+            break;
+        }
+        x = next;
+    }
+
+    while (x * x > n)
+    {
+        --x;
+    }
+    return static_cast<int64_t>(x);
+}
+
+inline int16_t normComponent(int64_t raw12, int64_t lenRaw12)
+{
+    if (lenRaw12 <= 0)
+    {
+        return 0;
+    }
+
+    const int64_t num = raw12 << 12;
+    const int64_t rounded = (num >= 0) ? (num + lenRaw12 / 2) / lenRaw12 : (num - lenRaw12 / 2) / lenRaw12;
+
+    if (rounded > 32767)
+    {
+        return 32767;
+    }
+    if (rounded < -32768)
+    {
+        return -32768;
+    }
+    return static_cast<int16_t>(rounded);
+}
+
 void RenderManager::initialize3DView(View3DConfig config)
 {
     glInit();
@@ -441,12 +497,31 @@ QuaternionKey RenderManager::sampleQuaternion(const std::pmr::vector<QuaternionK
             const ae::q20_12_t z2 = ae::q20_12_t::from_raw_value(q2.z);
             const ae::q20_12_t w2 = ae::q20_12_t::from_raw_value(q2.w);
 
+            // Linearly interpolate 120_12_t values
+            const ae::q20_12_t rx = x1 + t * (x2 - x1);
+            const ae::q20_12_t ry = y1 + t * (y2 - y1);
+            const ae::q20_12_t rz = z1 + t * (z2 - z1);
+            const ae::q20_12_t rw = w1 + t * (w2 - w1);
+
+            const int64_t xRaw = static_cast<int64_t>(rx.raw_value());
+            const int64_t yRaw = static_cast<int64_t>(ry.raw_value());
+            const int64_t zRaw = static_cast<int64_t>(rz.raw_value());
+            const int64_t wRaw = static_cast<int64_t>(rw.raw_value());
+
+            const int64_t lenSq24 = xRaw * xRaw + yRaw * yRaw + zRaw * zRaw + wRaw * wRaw;
+            const int64_t lenRaw12 = isqrt64(lenSq24);
+
+            if (lenRaw12 <= 0)
+            {
+                return q1;
+            }
+
             QuaternionKey result;
             result.frame = frame;
-            result.x = static_cast<int16_t>((x1 + t * (x2 - x1)).raw_value());
-            result.y = static_cast<int16_t>((y1 + t * (y2 - y1)).raw_value());
-            result.z = static_cast<int16_t>((z1 + t * (z2 - z1)).raw_value());
-            result.w = static_cast<int16_t>((w1 + t * (w2 - w1)).raw_value());
+            result.x = normComponent(xRaw, lenRaw12);
+            result.y = normComponent(yRaw, lenRaw12);
+            result.z = normComponent(zRaw, lenRaw12);
+            result.w = normComponent(wRaw, lenRaw12);
             return result;
         }
     }
