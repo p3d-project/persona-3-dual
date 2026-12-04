@@ -9,6 +9,8 @@
 constexpr uint8_t MAX_NODES = 107;
 constexpr uint8_t MAX_TEXTURE_COUNT = 5;
 constexpr uint8_t MAX_NODE_TRACKS = 79;
+constexpr uint8_t MAX_CHILDREN_COUNT = 30;
+constexpr uint8_t MAX_SUBLIST_COUNT = 11;
 
 struct AnimArena
 {
@@ -34,8 +36,6 @@ struct MDL3Texture
     MDL3Texture() = default;
     ~MDL3Texture() = default;
 };
-
-// TODO: figure out a way to make the vector sizes dynamic or compiletimed
 
 /**
  * @brief Represents a position keyframe in an animation.
@@ -103,8 +103,8 @@ struct SubListN
 struct Node
 {
     int32_t pid = -1;
-    std::vector<SubListN> subLists;
-    std::vector<int8_t> children;
+    etl::vector<SubListN, MAX_SUBLIST_COUNT> subLists;
+    etl::vector<int8_t, MAX_CHILDREN_COUNT> children;
 };
 
 /**

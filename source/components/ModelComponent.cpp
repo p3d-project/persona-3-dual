@@ -218,6 +218,14 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
 
         Node& node = model->nodes.emplace_back();
         node.pid = rawNode.pid;
+        if (rawNode.subListCount > MAX_SUBLIST_COUNT)
+        {
+            fclose(f);
+            model.reset();
+            logMessage(LogSeverity::ERROR,
+                       "Node " + std::to_string(i) + " has too many sublists: " + std::to_string(rawNode.subListCount));
+            return false;
+        }
 
         for (uint32_t j = 0; j < rawNode.subListCount; ++j)
         {
