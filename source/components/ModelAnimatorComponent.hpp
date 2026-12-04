@@ -22,18 +22,18 @@ class ModelAnimatorComponent : public ae::Component
   public:
     static constexpr ae::ComponentTypeID TYPE_ID = static_cast<ae::ComponentTypeID>(ComponentType::ModelAnimator);
 
-    void Init() override
+    void init() override
     {
     }
 
-    void Destroy() override;
+    void destroy() override;
 
     /**
      * @brief Increments the current frame counter.
      */
-    void Update(ae::q20_12_t /*dt*/) override;
+    void update(ae::q20_12_t /*dt*/) override;
 
-    ae::ComponentTypeID GetType() const override
+    ae::ComponentTypeID getType() const override
     {
         return TYPE_ID;
     }
@@ -64,7 +64,7 @@ class ModelAnimatorComponent : public ae::Component
     void switchAnimation(uint8_t animIndex, bool loop = false);
 
   protected:
-    void SubmitToManager() override
+    void submitToManager() override
     {
     }
 
@@ -87,5 +87,5 @@ class ModelAnimatorComponent : public ae::Component
 
     bool loopAnimation = false;
 
-    RenderManager& render = RenderManager::GetInstance();
+    RenderManager& render = RenderManager::getInstance();
 };

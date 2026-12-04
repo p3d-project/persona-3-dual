@@ -4,7 +4,7 @@
 constexpr int8_t REFRESH_RATE = 60 / 30; // equal to 2
 constexpr size_t ARENA_SIZE = 419192;    // Number fetched from a python test file
 
-void ModelAnimatorComponent::Destroy()
+void ModelAnimatorComponent::destroy()
 {
     // Destroy all animations -> nodetracks -> std::pmr::vector instances first
     animations.clear();
@@ -17,7 +17,7 @@ void ModelAnimatorComponent::Destroy()
     // unique_ptr then destroys animArena first, then animArenaBuffer
 }
 
-void ModelAnimatorComponent::Update(ae::q20_12_t /*dt*/)
+void ModelAnimatorComponent::update(ae::q20_12_t /*dt*/)
 {
     if (frame % REFRESH_RATE != 0)
     {
