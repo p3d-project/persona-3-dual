@@ -2,7 +2,7 @@
 #include "core/logger.hpp"
 
 constexpr int8_t REFRESH_RATE = 60 / 30; // equal to 2
-constexpr size_t ARENA_SIZE = 419456;    // Number fetched from a python test file
+constexpr size_t ARENA_SIZE = 419192;    // Number fetched from a python test file
 
 void ModelAnimatorComponent::Destroy()
 {
@@ -40,6 +40,7 @@ void ModelAnimatorComponent::Update(ae::q20_12_t /*dt*/)
 
 bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
 {
+    consoleDemoInit();
     animArenaBuffer = std::make_unique<uint8_t[]>(ARENA_SIZE);
     animArena = std::make_unique<AnimArena>(animArenaBuffer.get(), ARENA_SIZE);
     std::pmr::memory_resource* resource = &animArena->resource;
@@ -69,12 +70,11 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
             return false;
         }
 
-        anim.tracks.resize(trackCount);
+        anim.tracks.clear();
         for (uint32_t t = 0; t < trackCount; t++)
         {
+            anim.tracks.emplace_back(*animArena);
             NodeTrack& track = anim.tracks[t];
-            track.translations = std::pmr::vector<PositionKey>(resource);
-            track.rotations = std::pmr::vector<QuaternionKey>(resource);
 
             if (fread(&track.nodeIndex, sizeof(int32_t), 1, f) != 1)
             {
@@ -92,7 +92,6 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
                                std::to_string(t));
                 return false;
             }
-
             track.translations.resize(posKeyCount);
             for (uint32_t k = 0; k < posKeyCount; k++)
             {
@@ -118,7 +117,7 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
                                std::to_string(t));
                 return false;
             }
-
+            //printf("Anim %d, Track %d: %d poskeys, %d rotkeys\n", i, t, posKeyCount, rotKeyCount);
             track.rotations.resize(rotKeyCount);
             for (uint32_t k = 0; k < rotKeyCount; k++)
             {
