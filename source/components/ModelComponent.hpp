@@ -81,9 +81,22 @@ class ModelComponent : public ae::Component
      */
     bool loadTexture(FILE* f, MDL3Texture& tex);
 
+    /**
+     * @brief Builds the node hierarchy for the loaded model, establishing parent-child relationships between nodes.
+     *
+     * @param model The model for which to build the node hierarchy.
+     */
     inline void buildNodeHierarchy(MDL3Model& model);
 
+    /// @brief Draws the model to the screen without any animation
     void drawModelStatic();
+    /// @brief Draws the model to the screen with animations
     void drawModelAnimated();
+
+    /**
+     * @brief Recursively draws a node and its children, applying transformations from the nodes and their animations.
+     *
+     * @param nodeIndex The node to render
+     */
     void drawNodeRecursive(uint8_t nodeIndex);
 };
