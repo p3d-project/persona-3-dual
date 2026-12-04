@@ -50,6 +50,7 @@ void ndsPollInputCallback()
 int main(int argc, char* argv[])
 {
     irqSet(IRQ_VBLANK, vblank);
+    irqEnable(IRQ_VBLANK);
     consoleDebugInit(DebugDevice_NOCASH);
 
     if (!fatInitDefault())

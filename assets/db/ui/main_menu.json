@@ -9,13 +9,13 @@
     "children": [
       {
         "id": "main_menu_list",
-        "x": 64,
-        "y": 72,
+        "x": 20,
+        "y": 32,
         "widget_type": "UIListDef",
         "widget": {
-          "items": ["New Game", "Load Game"],
+          "items": ["Load Game", "Settings", "Return to Title"],
           "selected_index": 0,
-          "visible_count": 4,
+          "visible_count": 6,
           "line_spacing": 20,
           "color": 236,
           "selected_color": 237,

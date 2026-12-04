@@ -11,7 +11,9 @@
 #include "environment/Environment.hpp"
 #include "mapTypes_generated.h"
 #include "p3dScene_generated.h"
+#include "types/GraphicsTypes.hpp"
 
+#include <array>
 #include <cstdint>
 #include <entt/entt.hpp>
 #include <string>
@@ -20,11 +22,70 @@
 namespace p3d
 {
 
+enum class SceneTransitionPhase
+{
+    FADING_IN,
+    IDLE,
+    FADING_OUT,
+};
+
+struct IntroChoreographyState
+{
+    int bg[4] = {-1, -1, -1, -1};
+    int bgSubLogo = -1;
+    int bgSubSky = -1;
+    int bgSubText = -1;
+    bool skyFadeIn = false;
+
+    Sprite logoSprite[2] = {};
+    int silhouetteX = -256;
+    int silhouetteY = 192;
+
+    bool animateText = false;
+    int duration = 4;
+    int durationCounter = 0;
+    int textAlpha = 0;
+    int textAlphaDirection = 1;
+
+    bool displayLogo = false;
+    int logoOpacity = 0;
+
+    bool displayOverlay = false;
+    int overlayOpacity = 0;
+    u16 waveAngle = 0;
+    u16 currentRotation = 0;
+    int baseSpeed = 20;
+    int fluctuation = 50;
+
+    std::string pendingNextScene;
+};
+
+struct MainMenuChoreographyState
+{
+    int bg[3] = {-1, -1, -1};
+    bool doorFadeIn = false;
+    int silhouetteX = -256;
+    int silhouetteY = 192;
+    bool isSilhouetteStillMoving = true;
+    int brightness = 0;
+
+    bool displayFog = false;
+    int fogOpacity = 0;
+    u16 waveAngle = 0;
+    u16 currentRotation = 0;
+    int baseSpeed = 20;
+    int fluctuation = 50;
+
+    int submenuDepth = 0; // 0 = root (Load Game / Settings / Return to Title), 1 = level select
+    std::string pendingNextScene;
+};
+
 struct SceneContext
 {
     std::vector<std::uint8_t> sceneBuffer;
     const P3D::Scene::P3DSceneDef* activeScene = nullptr;
     std::string pendingScenePath;
+    bool is3DSceneActive = false;
 
     entt::entity sceneEntity = entt::null;
     entt::entity textSubEntity = entt::null;
@@ -41,11 +102,11 @@ struct SceneContext
     std::string promptText;
     bool promptShown = false;
 
-    int32_t splashFramesRemaining = 0;
-    int32_t choreographyFrame = 0;
+    SceneTransitionPhase transitionPhase = SceneTransitionPhase::FADING_IN;
     Timer fadeTimer;
-    bool fadingIn = false;
-    bool fadingOut = false;
+    IntroChoreographyState intro{};
+    MainMenuChoreographyState mainMenu{};
+    std::string signContractNextScene;
 
     uint16_t* textVideoBufferSub = nullptr;
     std::string fontName = "cosmetica";

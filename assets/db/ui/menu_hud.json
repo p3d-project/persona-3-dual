@@ -13,7 +13,7 @@
         "y": 0,
         "widget_type": "UIImageDef",
         "widget": {
-          "asset_path": "graphics/MenuHUDScreen/backgrounds/menuHUD/menuHUD",
+          "asset_path": "graphics/MenuHUD/backgrounds/menuHUD/menuHUD",
           "width": 256,
           "height": 192,
           "sub_screen": true,

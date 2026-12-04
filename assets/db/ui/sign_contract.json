@@ -13,7 +13,7 @@
         "y": 0,
         "widget_type": "UIImageDef",
         "widget": {
-          "asset_path": "graphics/SignContractView/backgrounds/contractKeyboard/contractKeyboard",
+          "asset_path": "graphics/SignContractView/backgrounds/base/base",
           "width": 256,
           "height": 192,
           "sub_screen": true,
@@ -37,9 +37,9 @@
         "y": 80,
         "widget_type": "UIKeyboardDef",
         "widget": {
-          "bg_path": "graphics/SignContractView/backgrounds/contractKeyboard/contractKeyboard",
-          "shift_bg_path": "graphics/SignContractView/backgrounds/contractKeyboardShift/contractKeyboardShift",
-          "caps_bg_path": "graphics/SignContractView/backgrounds/contractKeyboardCaps/contractKeyboardCaps",
+          "bg_path": "graphics/SignContractView/backgrounds/base/base",
+          "shift_bg_path": "graphics/SignContractView/backgrounds/shift/shift",
+          "caps_bg_path": "graphics/SignContractView/backgrounds/shift/shift",
           "max_length": 12
         }
       }
