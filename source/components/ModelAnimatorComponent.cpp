@@ -76,6 +76,10 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
                        "Animation " + std::to_string(i) + " has too many tracks: " + std::to_string(trackCount));
             return false;
         }
+        if (trackCount > MAX_NODE_TRACKS)
+        {
+            return false;
+        }
 
         anim.tracks.clear();
         for (uint32_t t = 0; t < trackCount; t++)
