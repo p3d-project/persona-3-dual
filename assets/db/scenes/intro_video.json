@@ -1,0 +1,11 @@
+{
+  "id": "intro_video",
+  "kind": "Video",
+  "initial_ui_screens": [],
+  "video": {
+    "filename": "intro.vid",
+    "fps_raw": 61440,
+    "next_scene": "scenes/intro.bin",
+    "skippable": true
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "pause_menu",
+  "root": {
+    "id": "root",
+    "x": 0,
+    "y": 0,
+    "widget_type": "UIEmptyDef",
+    "widget": {},
+    "children": [
+      {
+        "id": "pause_bg",
+        "x": 0,
+        "y": 0,
+        "widget_type": "UIImageDef",
+        "widget": {
+          "asset_path": "graphics/PauseMenuScreen/backgrounds/pauseMenu/pauseMenu",
+          "width": 256,
+          "height": 192,
+          "sub_screen": true,
+          "bg_layer": -1
+        }
+      },
+      {
+        "id": "pause_info",
+        "x": 12,
+        "y": 152,
+        "widget_type": "UITextBoxDef",
+        "widget": {
+          "text": "Pause Menu",
+          "font_name": "cosmetica",
+          "font_size": 12,
+          "width": 232,
+          "height": 32,
+          "color": 236,
+          "typewriter": false,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "pause_list",
+        "x": 20,
+        "y": 24,
+        "widget_type": "UIListDef",
+        "widget": {
+          "items": ["Skill", "Item", "Equip", "Persona", "Status", "Save", "System", "Close"],
+          "selected_index": 0,
+          "visible_count": 6,
+          "line_spacing": 18,
+          "color": 236,
+          "selected_color": 237,
+          "sub_screen": true
+        }
+      }
+    ]
+  }
+}

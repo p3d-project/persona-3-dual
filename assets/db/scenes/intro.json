@@ -1,0 +1,10 @@
+{
+  "id": "intro",
+  "kind": "Intro",
+  "initial_ui_screens": [],
+  "intro": {
+    "bgm_type": 3,
+    "bgm_id": 1,
+    "next_scene": "scenes/main_menu.bin"
+  }
+}

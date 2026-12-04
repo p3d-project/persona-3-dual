@@ -1,0 +1,63 @@
+{
+  "name": "dialogue",
+  "root": {
+    "id": "root",
+    "x": 0,
+    "y": 0,
+    "widget_type": "UIEmptyDef",
+    "widget": {},
+    "children": [
+      {
+        "id": "dialogue_speaker",
+        "x": 16,
+        "y": 112,
+        "widget_type": "UITextBoxDef",
+        "widget": {
+          "text": "",
+          "font_name": "noto-sans-jp-black",
+          "font_size": 16,
+          "width": 160,
+          "height": 20,
+          "color": 236,
+          "typewriter": false,
+          "sub_screen": true,
+          "use_alt_font": true
+        }
+      },
+      {
+        "id": "dialogue_body",
+        "x": 16,
+        "y": 134,
+        "widget_type": "UITextBoxDef",
+        "widget": {
+          "text": "",
+          "font_name": "cosmetica",
+          "font_size": 12,
+          "width": 224,
+          "height": 52,
+          "color": 236,
+          "typewriter": true,
+          "hyphenate": true,
+          "sub_screen": true,
+          "use_alt_font": false
+        }
+      },
+      {
+        "id": "dialogue_choices",
+        "x": 24,
+        "y": 32,
+        "visible": false,
+        "widget_type": "UIListDef",
+        "widget": {
+          "items": [],
+          "selected_index": 0,
+          "visible_count": 3,
+          "line_spacing": 18,
+          "color": 236,
+          "selected_color": 237,
+          "sub_screen": true
+        }
+      }
+    ]
+  }
+}

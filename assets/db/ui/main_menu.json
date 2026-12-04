@@ -1,0 +1,27 @@
+{
+  "name": "main_menu",
+  "root": {
+    "id": "root",
+    "x": 0,
+    "y": 0,
+    "widget_type": "UIEmptyDef",
+    "widget": {},
+    "children": [
+      {
+        "id": "main_menu_list",
+        "x": 64,
+        "y": 72,
+        "widget_type": "UIListDef",
+        "widget": {
+          "items": ["New Game", "Load Game"],
+          "selected_index": 0,
+          "visible_count": 4,
+          "line_spacing": 20,
+          "color": 236,
+          "selected_color": 237,
+          "sub_screen": true
+        }
+      }
+    ]
+  }
+}

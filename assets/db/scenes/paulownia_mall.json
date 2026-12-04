@@ -1,0 +1,41 @@
+{
+  "id": "paulownia_mall",
+  "kind": "Overworld",
+  "initial_ui_screens": ["ui/menu_hud.bin", "ui/pause_menu.bin"],
+  "overworld": {
+    "environment_name": "paulownia_mall",
+    "map_id": "paulownia_mall",
+    "hud_title": "Paulownia Mall",
+    "model_name": "makoto",
+    "spawn_x_raw": 50,
+    "spawn_z_raw": 9566,
+    "spawn_y_raw": 819,
+    "facing_angle_raw": 737280,
+    "speed_raw": 123,
+    "camera_y_offset_raw": 1229,
+    "bgm_type": 2,
+    "bgm_id": 2,
+    "camera": {
+      "initial_angle_raw": 12868,
+      "distance_raw": 4096,
+      "height_offset_raw": 1638,
+      "look_ahead_raw": 819,
+      "angle_increment_raw": 205,
+      "rotation_locked": true
+    },
+    "stairs": [],
+    "landings": [],
+    "triggers": [
+      { "tile_id": 400, "action": "Transition", "target": "scenes/iwatodai_streets.bin", "prompt": "", "require_confirm": false },
+      { "tile_id": 401, "action": "Transition", "target": "scenes/iwatodai_dorm.bin",    "prompt": "", "require_confirm": false },
+      { "tile_id": 402, "action": "Transition", "target": "scenes/station.bin",          "prompt": "", "require_confirm": false },
+      { "tile_id": 403, "action": "Transition", "target": "scenes/station.bin",          "prompt": "", "require_confirm": false },
+      { "tile_id": 404, "action": "Transition", "target": "scenes/station.bin",          "prompt": "", "require_confirm": false },
+      { "tile_id": 405, "action": "Transition", "target": "scenes/station.bin",          "prompt": "", "require_confirm": false },
+      { "tile_id": 406, "action": "Transition", "target": "scenes/station.bin",          "prompt": "", "require_confirm": false },
+      { "tile_id": 407, "action": "Transition", "target": "scenes/station.bin",          "prompt": "", "require_confirm": false },
+      { "tile_id": 408, "action": "Transition", "target": "scenes/station.bin",          "prompt": "", "require_confirm": false },
+      { "tile_id": 409, "action": "Transition", "target": "scenes/station.bin",          "prompt": "", "require_confirm": false }
+    ]
+  }
+}

@@ -97,6 +97,28 @@ foreach(dlg_json IN LISTS P3D_DIALOGUE_JSONS)
     )
 endforeach()
 
+# 5. UI Screens (assets/db/ui/*.json -> data/ui/*.bin)
+file(GLOB P3D_UI_JSONS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/db/ui/*.json")
+foreach(ui_json IN LISTS P3D_UI_JSONS)
+    p3d_add_flatbuffer_bin(
+        "${AE_FLATBUFFERS_SCHEMA_DIR}/types/uiTypes.fbs"
+        "${ui_json}"
+        "${CMAKE_SOURCE_DIR}/data/ui"
+        P3D_FB_OUTPUTS
+    )
+endforeach()
+
+# 6. Scenes (assets/db/scenes/*.json -> data/scenes/*.bin)
+file(GLOB P3D_SCENE_JSONS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/db/scenes/*.json")
+foreach(scene_json IN LISTS P3D_SCENE_JSONS)
+    p3d_add_flatbuffer_bin(
+        "${P3D_FB_SCHEMA_DIR}/p3dScene.fbs"
+        "${scene_json}"
+        "${CMAKE_SOURCE_DIR}/data/scenes"
+        P3D_FB_OUTPUTS
+    )
+endforeach()
+
 add_custom_target(p3d_flatbuffers_gen ALL DEPENDS ${P3D_FB_OUTPUTS})
 
 target_include_directories(p3d_game PUBLIC "${P3D_FB_HDR_DIR}")

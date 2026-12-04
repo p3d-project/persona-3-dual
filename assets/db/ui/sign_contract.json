@@ -1,0 +1,48 @@
+{
+  "name": "sign_contract",
+  "root": {
+    "id": "root",
+    "x": 0,
+    "y": 0,
+    "widget_type": "UIEmptyDef",
+    "widget": {},
+    "children": [
+      {
+        "id": "contract_bg",
+        "x": 0,
+        "y": 0,
+        "widget_type": "UIImageDef",
+        "widget": {
+          "asset_path": "graphics/SignContractView/backgrounds/contractKeyboard/contractKeyboard",
+          "width": 256,
+          "height": 192,
+          "sub_screen": true,
+          "bg_layer": -1
+        }
+      },
+      {
+        "id": "contract_name",
+        "x": 40,
+        "y": 32,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "Makoto",
+          "color": 236,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "contract_keyboard",
+        "x": 0,
+        "y": 80,
+        "widget_type": "UIKeyboardDef",
+        "widget": {
+          "bg_path": "graphics/SignContractView/backgrounds/contractKeyboard/contractKeyboard",
+          "shift_bg_path": "graphics/SignContractView/backgrounds/contractKeyboardShift/contractKeyboardShift",
+          "caps_bg_path": "graphics/SignContractView/backgrounds/contractKeyboardCaps/contractKeyboardCaps",
+          "max_length": 12
+        }
+      }
+    ]
+  }
+}

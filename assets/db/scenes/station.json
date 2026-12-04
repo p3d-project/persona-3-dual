@@ -1,0 +1,32 @@
+{
+  "id": "station",
+  "kind": "Overworld",
+  "initial_ui_screens": ["ui/menu_hud.bin", "ui/pause_menu.bin"],
+  "overworld": {
+    "environment_name": "station",
+    "map_id": "station",
+    "hud_title": "Station",
+    "model_name": "makoto",
+    "spawn_x_raw": -72,
+    "spawn_z_raw": 5413,
+    "spawn_y_raw": 0,
+    "facing_angle_raw": 737280,
+    "speed_raw": 82,
+    "camera_y_offset_raw": 410,
+    "bgm_type": 2,
+    "bgm_id": 3,
+    "camera": {
+      "initial_angle_raw": 12868,
+      "distance_raw": 4096,
+      "height_offset_raw": 2458,
+      "look_ahead_raw": 819,
+      "angle_increment_raw": 205,
+      "rotation_locked": true
+    },
+    "stairs": [],
+    "landings": [],
+    "triggers": [
+      { "tile_id": 400, "action": "Transition", "target": "scenes/paulownia_mall.bin", "prompt": "", "require_confirm": false }
+    ]
+  }
+}

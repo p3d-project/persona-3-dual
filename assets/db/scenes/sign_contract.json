@@ -1,0 +1,10 @@
+{
+  "id": "sign_contract",
+  "kind": "SignContract",
+  "initial_ui_screens": ["ui/sign_contract.bin"],
+  "sign_contract": {
+    "bgm_type": 3,
+    "bgm_id": 0,
+    "next_scene": "scenes/cutscene_2.bin"
+  }
+}

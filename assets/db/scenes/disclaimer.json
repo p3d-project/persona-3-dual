@@ -1,0 +1,11 @@
+{
+  "id": "disclaimer",
+  "kind": "Splash",
+  "initial_ui_screens": [],
+  "splash": {
+    "main_bg": "graphics/DisclaimerView/backgrounds/cautionBackground/cautionBackground",
+    "sub_bg": "graphics/DisclaimerView/backgrounds/cautionBackgroundSub/cautionBackgroundSub",
+    "hold_frames": 180,
+    "next_scene": "scenes/intro_video.bin"
+  }
+}

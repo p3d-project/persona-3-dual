@@ -4,6 +4,8 @@
 #include "data/spriteDb.hpp"
 #include "dialogueTypes_generated.h"
 #include "modelMeta_generated.h"
+#include "p3dScene_generated.h"
+#include "ui/ui.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
 #include <entt/entt.hpp>
@@ -136,4 +138,59 @@ TEST(DataDbTest, BattleDbLoadsAndResolvesAllTables)
     EXPECT_EQ(maya->max_hp(), 83u);
     EXPECT_EQ(maya->stats()->affinities()->Get(static_cast<int>(P3D::Battle::Element_Electricity)),
               P3D::Battle::Affinity_Null);
+}
+
+TEST(DataDbTest, AllDataDrivenUIScreensLoadIntoUIContext)
+{
+    entt::registry reg;
+    const char* screens[] = {"menu_hud", "dialogue", "pause_menu", "sign_contract", "main_menu", "battle_menu"};
+    for (const char* name : screens)
+    {
+        const std::string path = std::string(P3D_DATA_DIR) + "/ui/" + name + ".bin";
+        ASSERT_TRUE(loadUIScreen(reg, name, path)) << "Failed to load UI screen: " << path;
+    }
+
+    EXPECT_NE(findUIWidget(reg, "menu_hud", "hud_location"), nullptr);
+    EXPECT_NE(findUIWidget(reg, "dialogue", "dialogue_body"), nullptr);
+    EXPECT_NE(findUIWidget(reg, "pause_menu", "pause_list"), nullptr);
+    EXPECT_NE(findUIWidget(reg, "sign_contract", "contract_keyboard"), nullptr);
+    EXPECT_NE(findUIWidget(reg, "main_menu", "main_menu_list"), nullptr);
+    EXPECT_NE(findUIWidget(reg, "battle_menu", "battle_list"), nullptr);
+}
+
+TEST(DataDbTest, AllElevenDataDrivenScenesLoadAndVerify)
+{
+    const char* scenes[] = {"disclaimer",
+                            "intro_video",
+                            "intro",
+                            "main_menu",
+                            "cutscene_1",
+                            "sign_contract",
+                            "cutscene_2",
+                            "iwatodai_dorm",
+                            "iwatodai_streets",
+                            "paulownia_mall",
+                            "station"};
+
+    for (const char* name : scenes)
+    {
+        std::vector<std::uint8_t> buf;
+        const std::string path = std::string(P3D_DATA_DIR) + "/scenes/" + name + ".bin";
+        const auto* scene =
+            aegis::io::loadFlatBuffer<P3D::Scene::P3DSceneDef>(path, P3D::Scene::VerifyP3DSceneDefBuffer, buf);
+        ASSERT_NE(scene, nullptr) << "Failed to load scene: " << path;
+        EXPECT_STREQ(scene->id()->c_str(), name);
+    }
+
+    // Spot-check iwatodai_dorm triggers & stairs
+    std::vector<std::uint8_t> dormBuf;
+    const auto* dorm = aegis::io::loadFlatBuffer<P3D::Scene::P3DSceneDef>(
+        std::string(P3D_DATA_DIR) + "/scenes/iwatodai_dorm.bin", P3D::Scene::VerifyP3DSceneDefBuffer, dormBuf);
+    ASSERT_NE(dorm, nullptr);
+    EXPECT_EQ(dorm->kind(), P3D::Scene::SceneKind_Overworld);
+    ASSERT_NE(dorm->overworld(), nullptr);
+    EXPECT_STREQ(dorm->overworld()->environment_name()->c_str(), "iwatodai_dorm_floor_1");
+    ASSERT_EQ(dorm->overworld()->stairs()->size(), 3u);
+    ASSERT_EQ(dorm->overworld()->landings()->size(), 1u);
+    ASSERT_EQ(dorm->overworld()->triggers()->size(), 3u);
 }

@@ -1,0 +1,47 @@
+{
+  "name": "menu_hud",
+  "root": {
+    "id": "root",
+    "x": 0,
+    "y": 0,
+    "widget_type": "UIEmptyDef",
+    "widget": {},
+    "children": [
+      {
+        "id": "hud_bg",
+        "x": 0,
+        "y": 0,
+        "widget_type": "UIImageDef",
+        "widget": {
+          "asset_path": "graphics/MenuHUDScreen/backgrounds/menuHUD/menuHUD",
+          "width": 256,
+          "height": 192,
+          "sub_screen": true,
+          "bg_layer": -1
+        }
+      },
+      {
+        "id": "hud_location",
+        "x": 16,
+        "y": 14,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "Iwatodai",
+          "color": 236,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "hud_pause_touch",
+        "x": 190,
+        "y": 150,
+        "widget_type": "UITouchAreaDef",
+        "widget": {
+          "width": 66,
+          "height": 42,
+          "action_id": "open_pause"
+        }
+      }
+    ]
+  }
+}

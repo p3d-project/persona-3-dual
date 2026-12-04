@@ -1,674 +1,280 @@
-#include "BattleSystem.hpp"
-#include "battleActions/skills/BattleCalcs.hpp"
+#include "systems/BattleSystem.hpp"
 #include "core/globals.hpp"
 #include "core/logger.hpp"
+#include "data/BattleDb.hpp"
 #include "data/audioDb.hpp"
-#include "utils/MathUtils.hpp"
+#include "systems/AudioSystem.hpp"
+#include "ui/ui.hpp"
 
-#include <cstdlib>
-#include <ctime>
+#include <algorithm>
+#include <nds.h>
 
-void BattleSystem::on_receive(const Event::ExecuteBattle& msg)
+namespace p3d
 {
-    active = true;
-    battleMenuCmpt = BattleMenu::getInstance();
-
-    if (musicCmpt != nullptr)
+namespace
+{
+void updateBattleStatusWidget(entt::registry& registry, BattleContext& ctx, const std::string& msg)
+{
+    ctx.statusText = msg;
+    if (auto* statusW = findUIWidget(registry, "battle_menu", "battle_status"))
     {
-        int id = static_cast<int>(BattleAudio::MASS_DESTRUCTION);
-        musicCmpt->registerMusic(registry,
-                                 getAudioFilepath(AudioType::BATTLE, id),
-                                 getLoopStart(AudioType::BATTLE, id),
-                                 getLoopEnd(AudioType::BATTLE, id));
+        if (auto* tb = etl::get_if<UITextBox>(&statusW->data()))
+        {
+            tb->text = etl::string_view(ctx.statusText.data(), ctx.statusText.size());
+            tb->dirty = true;
+        }
     }
+}
 
-    this->player = new Player(msg.player);
-    battleParticipants.push_back(this->player);
-    this->partyMembers.push_back(this->player);
-
-    for (CharacterProfile& characterProfile : msg.characterProfiles)
+BattleParticipant* firstAliveEnemy(BattleContext& ctx)
+{
+    for (auto& e : ctx.enemyActors)
     {
-        PartyMember* partyMember = new PartyMember(characterProfile);
-        this->partyMembers.push_back(partyMember);
-        battleParticipants.push_back(partyMember);
+        if (e && e->hp > 0)
+        {
+            return e.get();
+        }
     }
+    return nullptr;
+}
 
-    for (EnemyProfile& enemyProfile : msg.enemyProfiles)
+BattleParticipant* firstAliveParty(BattleContext& ctx)
+{
+    if (ctx.playerActor && ctx.playerActor->hp > 0)
     {
-        Enemy* enemy = new Enemy(enemyProfile);
-        this->enemies.push_back(enemy);
-        battleParticipants.push_back(enemy);
+        return ctx.playerActor.get();
     }
-
-    this->battleStartCondition = msg.battleStartCondition;
-
-    turnsTaken = 0;
-    currentParticipantIndex = 0;
-    selectedSkill = nullptr;
-    pendingAlert.clear();
-    battleResult = Event::BattleResult();
-    allOutAttackWasPossibleThisKnockDown = false;
-    pendingPersonaSwitch = false;
-    switchedPersonaThisTurn = false;
-    personaBeforeSwitch = nullptr;
-
-    logMessage(LogSeverity::DEBUG, "Battle started with enemies count: " + std::to_string(enemies.size()));
-
-    calculateTurnOrder();
-
-    if (battleParticipants.empty())
+    for (auto& p : ctx.partyActors)
     {
-        logMessage(LogSeverity::ERROR, "No battle participants configured in ExecuteBattle");
-        active = false;
+        if (p && p->hp > 0)
+        {
+            return p.get();
+        }
+    }
+    return nullptr;
+}
+
+void advanceTurn(entt::registry& registry, BattleContext& ctx)
+{
+    if (!firstAliveEnemy(ctx))
+    {
+        ctx.result.playerDied = false;
+        endBattle(registry);
+        return;
+    }
+    if (!firstAliveParty(ctx))
+    {
+        ctx.result.playerDied = true;
+        endBattle(registry);
         return;
     }
 
-    currentParticipantTurn = battleParticipants[0];
-
-    selectedBattleOption = -1;
-    phase = currentParticipantTurn->getInitalTurnPhase();
-}
-
-void BattleSystem::init()
-{
-    active = false;
-}
-
-void BattleSystem::update(ae::q20_12_t)
-{
-    switch (phase)
+    if (ctx.turnOrder.empty())
     {
-    case BattlePhase::ChooseAction:
-    {
-        PartyMember* actor = static_cast<PartyMember*>(currentParticipantTurn);
-
-        // render battleMenu
-        battleMenuCmpt->loadActionOptions(&actions, actor->name);
-        selectedBattleOption = -1;
-        selectedBattleOption = battleMenuCmpt->consumeSelectedBattleOption();
-
-        if ((selectedBattleOption != -1) && actor->actorCanUse(actions[selectedBattleOption]))
-        {
-            if (selectedBattleOption == ACTION_ATTACK)
-            {
-                selectedSkill = actor->baseAttackAction;
-                phase = BattlePhase::ChooseTarget;
-            }
-            else if (selectedBattleOption == ACTION_GUARD)
-            {
-                TurnResult turnResult = guard.resolve(actor, nullptr);
-                applyResult(turnResult);
-                advanceTurn();
-            }
-            else if (selectedBattleOption == ACTION_PERSONA)
-            {
-                phase = BattlePhase::ChooseSkill;
-            }
-            else if (selectedBattleOption == ACTION_SWITCH)
-            {
-                if (switchedPersonaThisTurn)
-                {
-                    return;
-                }
-                phase = BattlePhase::ChoosePersona;
-            }
-        }
-        break;
-    }
-
-    case BattlePhase::ChooseSkill:
-    {
-        PartyMember* actor = static_cast<PartyMember*>(currentParticipantTurn);
-
-        // render battleMenu
-        battleMenuCmpt->loadSkillOptions(actor->curPersona);
-        //TODO: why not just return nullptr if nothing happens instead of setting -1 manually everywhere?
-
-        selectedBattleOption = -1;
-        selectedBattleOption = battleMenuCmpt->consumeSelectedBattleOption();
-
-        if (selectedBattleOption != -1)
-        {
-            Skill* s = actor->curPersona->skills[selectedBattleOption];
-
-            s32* resource;
-            if (s->skillRace == SkillRace::mag)
-            {
-                resource = &actor->sp;
-            }
-            else
-            {
-                resource = &actor->hp;
-            }
-
-            bool canAfford = *resource >= s->cost;
-            if (canAfford)
-            {
-                *resource -= s->cost;
-                selectedSkill = s;
-                selectedBattleOption = 0;
-                phase = BattlePhase::ChooseTarget;
-            }
-            else
-            {
-                pendingAlert = (s->skillRace == SkillRace::mag) ? "Not enough SP\n" : "Not enough HP\n";
-                alertReturnPhase = BattlePhase::ChooseSkill;
-                battleMenuCmpt->resetLoadedOptions();
-                phase = BattlePhase::ShowAlert;
-            }
-        }
-
-        if (battleMenuCmpt->consumeCancel())
-        {
-            phase = BattlePhase::ChooseAction;
-        }
-        break;
-    }
-
-    case BattlePhase::ChoosePersona:
-    {
-        Player* actor = static_cast<Player*>(currentParticipantTurn);
-
-        //inital capture of start persona of this turn, so that if we switch personas and
-        //then switch back to the same old starting persona it wont count it as a switch
-        if (personaBeforeSwitch == nullptr)
-        {
-            personaBeforeSwitch = actor->curPersona;
-        }
-
-        battleMenuCmpt->loadPersonaOptions(&actor->personas);
-        selectedBattleOption = -1;
-        selectedBattleOption = battleMenuCmpt->consumeSelectedBattleOption();
-
-        if (selectedBattleOption != -1)
-        {
-            if (actor->curPersona == actor->personas[selectedBattleOption])
-            {
-                pendingAlert = "Already using this Persona\n";
-                alertReturnPhase = BattlePhase::ChoosePersona;
-            }
-            else
-            {
-                actor->curPersona = actor->personas[selectedBattleOption];
-                pendingPersonaSwitch = (actor->curPersona != personaBeforeSwitch);
-                pendingAlert = "Switched to: " + actor->curPersona->name + "\n";
-                alertReturnPhase = BattlePhase::ChooseAction;
-            }
-
-            battleMenuCmpt->resetLoadedOptions();
-            phase = BattlePhase::ShowAlert;
-        }
-
-        if (battleMenuCmpt->consumeCancel())
-        {
-            phase = BattlePhase::ChooseAction;
-        }
-        break;
-    }
-
-    case BattlePhase::ChooseTarget:
-    {
-        PartyMember* actor = static_cast<PartyMember*>(currentParticipantTurn);
-
-        bool healTarget = selectedSkill && (selectedSkill->skillType == SkillType::Heal ||
-                                            selectedSkill->skillType == SkillType::MultiHeal);
-
-        etl::vector<BattleParticipant*, 13> targets;
-        if (healTarget)
-        {
-            for (PartyMember* partyMember : partyMembers)
-            {
-                targets.push_back(partyMember);
-            }
-        }
-        else
-        {
-            for (Enemy* enemy : enemies)
-            {
-                targets.push_back(enemy);
-            }
-        }
-
-        etl::erase_if(targets, [](BattleParticipant* t) { return t->hp <= 0; });
-
-        battleMenuCmpt->loadTargetOptions(&targets, healTarget);
-        selectedBattleOption = -1;
-        selectedBattleOption = battleMenuCmpt->consumeSelectedBattleOption();
-
-        if (selectedBattleOption != -1)
-        {
-            if (isSingleTarget(selectedSkill->skillType))
-            {
-                BattleParticipant* selectedTarget = targets[selectedBattleOption];
-
-                targets.clear();
-                targets.push_back(selectedTarget);
-            }
-
-            // Check so you cant heal target that has max hp
-            if (selectedSkill &&
-                (selectedSkill->skillType == SkillType::Heal || selectedSkill->skillType == SkillType::MultiHeal))
-            {
-                bool canHealAnyTarget = false;
-                for (BattleParticipant* target : targets)
-                {
-                    if (target->hp < target->maxHp)
-                    {
-                        canHealAnyTarget = true;
-                        break;
-                    }
-                }
-                if (!canHealAnyTarget)
-                {
-                    return;
-                }
-            }
-
-            bool usingBaseAttack = selectedSkill == actor->baseAttackAction;
-
-            for (BattleParticipant* target : targets)
-            {
-                TurnResult turnResult =
-                    (usingBaseAttack) ? attack.resolve(actor, target) : persona.resolve(actor, target, selectedSkill);
-                applyResult(turnResult, target);
-            }
-
-            advanceTurn();
-        }
-
-        if (battleMenuCmpt->consumeCancel())
-        {
-            phase = (selectedSkill == actor->baseAttackAction) ? BattlePhase::ChooseAction : BattlePhase::ChooseSkill;
-            selectedBattleOption = -1;
-        }
-        break;
-    }
-
-    case BattlePhase::ConfirmAllOutAttack:
-    {
-        battleMenuCmpt->loadAllOutAttackConfirmation();
-        selectedBattleOption = -1;
-        selectedBattleOption = battleMenuCmpt->consumeSelectedBattleOption();
-
-        if (selectedBattleOption != -1)
-        {
-            allOutAttackWasPossibleThisKnockDown = true;
-
-            //if yes
-            if (selectedBattleOption == 0)
-            {
-                etl::vector<BattleParticipant*, 13> aliveEnemies = getAliveEnemies();
-
-                uint8_t participantCount = 0;
-                for (PartyMember* partyMember : partyMembers)
-                {
-                    if (partyMember->canParticipateInAllOutAttack())
-                    {
-                        participantCount++;
-                    }
-                }
-
-                for (BattleParticipant* enemy : aliveEnemies)
-                {
-                    u32 damage = BattleCalcs::allOutAttack(*player, *enemy, participantCount);
-                    enemy->knockedDown = false;
-                    TurnResult turnResult = {true, -(s32)damage, false, enemy->name + ": "};
-                    applyResult(turnResult, enemy);
-                }
-
-                advanceTurn();
-            } //no
-            else
-            {
-                currentParticipantTurn->oneMore = false;
-                battleMenuCmpt->resetLoadedOptions();
-                phase = BattlePhase::ChooseAction;
-            }
-        }
-        break;
-    }
-
-    case BattlePhase::ShowAlert:
-    {
-        battleMenuCmpt->loadAlertOptions(pendingAlert);
-        if (!battleMenuCmpt->isAlertActive())
-        {
-            pendingAlert.clear();
-            battleMenuCmpt->resetLoadedOptions();
-            phase = alertReturnPhase;
-        }
-        break;
-    }
-
-    case BattlePhase::EnemyTurn:
-    {
-        Enemy* enemy = static_cast<Enemy*>(currentParticipantTurn);
-        Skill* skill = enemy->pickSkill();
-        etl::vector<BattleParticipant*, 13> targets;
-        //TODO: branch in future if using healing / buff
-        for (PartyMember* partyMember : partyMembers)
-        {
-            targets.push_back(partyMember);
-        }
-
-        BattleParticipant* target = enemy->pickTarget(targets);
-        TurnResult turnResult = enemy->resolve(target, skill);
-        applyResult(turnResult, target);
-        advanceTurn();
-        //cant be set in advanceTurn, needs to be specifically cleared when an enemy has recoverd
-        allOutAttackWasPossibleThisKnockDown = false;
-        break;
-    }
-
-    case BattlePhase::Done:
-        break;
-    }
-
-    return;
-}
-
-void BattleSystem::shutdown()
-{
-    logMessage(LogSeverity::DEBUG, "Battle shutdown");
-
-    if (musicCmpt != nullptr)
-    {
-        musicCmpt->stopMusic(registry);
-    }
-
-    active = false;
-
-    turnsTaken = 0;
-    currentParticipantIndex = 0;
-
-    currentParticipantTurn = nullptr;
-
-    selectedSkill = nullptr;
-
-    pendingAlert.clear();
-
-    pendingPersonaSwitch = false;
-    switchedPersonaThisTurn = false;
-    personaBeforeSwitch = nullptr;
-
-    allOutAttackWasPossibleThisKnockDown = false;
-
-    for (BattleParticipant* participant : battleParticipants)
-    {
-        delete participant;
-    }
-
-    battleParticipants.clear();
-    partyMembers.clear();
-    enemies.clear();
-    player = nullptr;
-}
-
-void BattleSystem::setMusicComponent(MusicComponent* music)
-{
-    musicCmpt = music;
-}
-
-void BattleSystem::applyResult(const TurnResult& turnResult, BattleParticipant* target)
-{
-    if (!turnResult.log.empty())
-    {
-        pendingAlert += turnResult.log + "\n";
-    }
-
-    if (turnResult.hit && target && turnResult.hpDelta != 0)
-    {
-        s32 hpBefore = target->hp;
-        s32 actuallyHealedHp = turnResult.hpDelta;
-        target->hp += turnResult.hpDelta;
-
-        if (target->hp > target->maxHp)
-        {
-            target->hp = target->maxHp;
-            actuallyHealedHp = target->maxHp - hpBefore;
-        }
-
-        char buf[48];
-        if (turnResult.hpDelta < 0)
-        {
-            std::sprintf(buf, "Damage: %ld\n", (long)-turnResult.hpDelta);
-        }
-        else
-        {
-            std::sprintf(buf, "HP healed: %ld\n", (long)actuallyHealedHp);
-        }
-        pendingAlert += buf;
-
-        std::sprintf(buf, "%s HP: %ld\n", target->name.c_str(), (long)target->hp);
-        pendingAlert += buf;
-    }
-
-    if (turnResult.oneMore)
-    {
-        pendingAlert += "One More!\n";
-        currentParticipantTurn->oneMore = true;
-    }
-}
-
-void BattleSystem::advanceTurn()
-{
-    handleDeadParticipants();
-
-    //all out attack availability check
-    if (allEnemiesKnockedDown() && !allOutAttackWasPossibleThisKnockDown)
-    {
-        alertReturnPhase = BattlePhase::ChooseAction;
-        battleMenuCmpt->resetLoadedOptions();
-        setNextPhase(BattlePhase::ConfirmAllOutAttack);
+        endBattle(registry);
         return;
     }
 
-    pendingAlert += "Previous attacker: " + currentParticipantTurn->name + "\n";
-
-    selectedSkill = nullptr;
-
-    switchedPersonaThisTurn = pendingPersonaSwitch;
-    pendingPersonaSwitch = false;
-
-    if (currentParticipantTurn->oneMore)
+    for (std::size_t tries = 0; tries < ctx.turnOrder.size(); ++tries)
     {
-        currentParticipantTurn->oneMore = false;
-        BattlePhase nextPhase = currentParticipantTurn->getInitalTurnPhase();
-
-        setNextPhase(nextPhase);
-        return;
-    }
-
-    switchedPersonaThisTurn = false;
-    personaBeforeSwitch = nullptr;
-
-    currentParticipantTurn->knockedDown = false;
-
-    if (battleParticipants.empty())
-    {
-        logMessage(LogSeverity::ERROR, "No battle participants");
-        shutdown();
-        return;
-    }
-
-    u32 next = (currentParticipantIndex + 1) % battleParticipants.size();
-    u32 checked = 0;
-    while (battleParticipants.at(next)->hp <= 0 && checked < battleParticipants.size())
-    {
-        next = (next + 1) % battleParticipants.size();
-        checked++;
-    }
-
-    if (checked >= battleParticipants.size())
-    {
-        logMessage(LogSeverity::WARNING, "Found no living battle participants");
-        shutdown();
-        return;
-    }
-
-    currentParticipantIndex = next;
-    turnsTaken++;
-    currentParticipantTurn = battleParticipants.at(next);
-
-    logMessage(LogSeverity::DEBUG, "Turn advanced to: " + currentParticipantTurn->name);
-
-    selectedBattleOption = -1;
-    BattlePhase nextPhase = currentParticipantTurn->getInitalTurnPhase();
-
-    setNextPhase(nextPhase);
-}
-
-void BattleSystem::setNextPhase(BattlePhase nextPhase)
-{
-    if (!pendingAlert.empty())
-    {
-        alertReturnPhase = nextPhase;
-        battleMenuCmpt->resetLoadedOptions();
-        phase = BattlePhase::ShowAlert;
-    }
-    else
-    {
-        phase = nextPhase;
-    }
-}
-
-// TODO:: potentially rework since this would do a double turn if called again after 1st turn
-void BattleSystem::calculateTurnOrder()
-{
-    // random boost from 1.2 to 1.4 that priorizes party
-    ae::q20_12_t boost = ae::q20_12_t{1.2} + ae::math::randFrac() * ae::q20_12_t{0.2};
-
-    for (BattleParticipant* battleParticipant : battleParticipants)
-    {
-        battleParticipant->setCurrentTurnOrderAgility(boost);
-    }
-
-    std::sort(partyMembers.begin(), partyMembers.end(), getParticipantByHigherAgility);
-    std::sort(enemies.begin(), enemies.end(), getParticipantByHigherAgility);
-
-    battleParticipants.clear();
-
-    if (battleStartCondition == BattleStartCondition::PartyAdvantage)
-    {
-        for (auto p : partyMembers)
+        ctx.currentTurnIndex = (ctx.currentTurnIndex + 1) % ctx.turnOrder.size();
+        BattleParticipant* cur = ctx.turnOrder[ctx.currentTurnIndex];
+        if (cur && cur->hp > 0)
         {
-            battleParticipants.push_back(p);
-        }
-        for (auto e : enemies)
-        {
-            battleParticipants.push_back(e);
-        }
-    }
-    else if (battleStartCondition == BattleStartCondition::EnemyAdvantage)
-    {
-        for (auto e : enemies)
-        {
-            battleParticipants.push_back(e);
-        }
-        for (auto p : partyMembers)
-        {
-            battleParticipants.push_back(p);
-        }
-    }
-    else
-    {
-        std::merge(partyMembers.begin(),
-                   partyMembers.end(),
-                   enemies.begin(),
-                   enemies.end(),
-                   std::back_inserter(battleParticipants),
-                   getParticipantByHigherAgility);
-    }
-}
-
-void BattleSystem::handleDeadParticipants()
-{
-    for (u32 i = 0; i < battleParticipants.size(); i++)
-    {
-        if (battleParticipants.at(i)->hp > 0)
-        {
-            continue;
-        }
-
-        BattleParticipant* dead = battleParticipants.at(i);
-
-        dead->onDead(battleResult);
-
-        if (battleResult.playerDied)
-        {
-            /// Don't display any battle results
-            shutdown();
+            updateBattleStatusWidget(
+                registry, ctx, cur->name + " HP:" + std::to_string(cur->hp) + "/" + std::to_string(cur->maxHp));
             return;
         }
     }
-
-    bool enemiesAlive = false;
-    for (BattleParticipant* enemy : enemies)
-    {
-        if (enemy->hp > 0)
-        {
-            enemiesAlive = true;
-            break;
-        }
-    }
-
-    if (!enemiesAlive)
-    {
-        /// Display battle results
-        (void)battleResult;
-        shutdown();
-        return;
-    }
 }
+} // namespace
 
-etl::vector<BattleParticipant*, 13> BattleSystem::getAliveEnemies()
+bool startBattle(entt::registry& registry,
+                 const char* playerId,
+                 const std::vector<const char*>& partyIds,
+                 const std::vector<const char*>& enemyIds,
+                 BattleStartCondition condition)
 {
-    etl::vector<BattleParticipant*, 13> alive;
-    for (BattleParticipant* enemy : enemies)
-    {
-        if (enemy->hp > 0)
-        {
-            alive.push_back(enemy);
-        }
-    }
-    return alive;
-}
+    (void)condition;
+    auto& ctx = registry.ctx().contains<BattleContext>() ? registry.ctx().get<BattleContext>()
+                                                         : registry.ctx().emplace<BattleContext>();
+    ctx.playerActor.reset();
+    ctx.partyActors.clear();
+    ctx.enemyActors.clear();
+    ctx.turnOrder.clear();
+    ctx.currentTurnIndex = 0;
+    ctx.result = Event::BattleResult{};
 
-bool BattleSystem::allEnemiesKnockedDown()
-{
-    uint8_t aliveCount = 0;
-    uint8_t knockedDownCount = 0;
-    for (BattleParticipant* enemy : enemies)
+    const auto* playerProf = p3d::db::getCharacterProfile(registry, playerId);
+    if (!playerProf)
     {
-        if (enemy->hp > 0)
-        {
-            aliveCount++;
-            if (enemy->knockedDown)
-            {
-                knockedDownCount++;
-            }
-        }
-    }
-
-    if (knockedDownCount >= aliveCount)
-    {
-        return true;
-    }
-
-    return false;
-}
-
-bool BattleSystem::isSingleTarget(SkillType type)
-{
-    switch (type)
-    {
-    case SkillType::RegularAttack:
-    case SkillType::Attack:
-    case SkillType::Heal:
-    case SkillType::Buff:
-    case SkillType::Debuff:
-        return true;
-    default:
+        logMessage(LogSeverity::ERROR, "BattleSystem: missing player profile in battle_db.bin");
         return false;
     }
+
+    CharacterProfile playerCopy = *playerProf;
+    ctx.playerActor = std::make_unique<Player>(playerCopy);
+    ctx.turnOrder.push_back(ctx.playerActor.get());
+
+    for (const char* pid : partyIds)
+    {
+        if (const auto* prof = p3d::db::getCharacterProfile(registry, pid))
+        {
+            CharacterProfile copy = *prof;
+            ctx.partyActors.push_back(std::make_unique<PartyMember>(copy));
+            ctx.turnOrder.push_back(ctx.partyActors.back().get());
+        }
+    }
+
+    for (const char* eid : enemyIds)
+    {
+        if (const auto* prof = p3d::db::getEnemyProfile(registry, eid))
+        {
+            EnemyProfile copy = *prof;
+            ctx.enemyActors.push_back(std::make_unique<Enemy>(copy));
+            ctx.turnOrder.push_back(ctx.enemyActors.back().get());
+        }
+    }
+
+    if (ctx.enemyActors.empty())
+    {
+        logMessage(LogSeverity::ERROR, "BattleSystem: no enemies resolved from battle_db.bin");
+        return false;
+    }
+
+    // Sort turn order by agility descending
+    std::sort(ctx.turnOrder.begin(),
+              ctx.turnOrder.end(),
+              [](BattleParticipant* a, BattleParticipant* b)
+              { return a->getBattleStats()->ag > b->getBattleStats()->ag; });
+
+    ctx.active = true;
+    aegis::audio::stopAudio(registry);
+    aegis::audio::registerAudio(registry,
+                                getAudioFilepath(AudioType::BATTLE, static_cast<int>(BattleAudio::MASS_DESTRUCTION)),
+                                getLoopStart(AudioType::BATTLE, static_cast<int>(BattleAudio::MASS_DESTRUCTION)),
+                                getLoopEnd(AudioType::BATTLE, static_cast<int>(BattleAudio::MASS_DESTRUCTION)));
+    aegis::audio::playAudio();
+
+    hideUIScreen(registry, "menu_hud");
+    showUIScreen(registry, "battle_menu");
+
+    if (auto* listW = findUIWidget(registry, "battle_menu", "battle_list"))
+    {
+        if (auto* list = etl::get_if<UIList>(&listW->data()))
+        {
+            list->selectedIndex = 0;
+            list->scrollOffset = 0;
+            list->active = true;
+            list->dirty = true;
+        }
+    }
+
+    BattleParticipant* first = ctx.turnOrder.front();
+    updateBattleStatusWidget(
+        registry, ctx, first->name + " HP:" + std::to_string(first->hp) + "/" + std::to_string(first->maxHp));
+    return true;
 }
+
+void endBattle(entt::registry& registry)
+{
+    if (auto* ctx = registry.ctx().find<BattleContext>())
+    {
+        ctx->active = false;
+        ctx->turnOrder.clear();
+        ctx->enemyActors.clear();
+        ctx->partyActors.clear();
+        ctx->playerActor.reset();
+    }
+    aegis::audio::stopAudio(registry);
+    hideUIScreen(registry, "battle_menu");
+    showUIScreen(registry, "menu_hud");
+}
+
+bool isBattleActive(const entt::registry& registry)
+{
+    const auto* ctx = registry.ctx().find<BattleContext>();
+    return ctx != nullptr && ctx->active;
+}
+
+void battleSystem(entt::registry& registry)
+{
+    auto* ctx = registry.ctx().find<BattleContext>();
+    if (!ctx || !ctx->active || ctx->turnOrder.empty())
+    {
+        return;
+    }
+
+    BattleParticipant* actor = ctx->turnOrder[ctx->currentTurnIndex];
+    if (!actor || actor->hp <= 0)
+    {
+        advanceTurn(registry, *ctx);
+        return;
+    }
+
+    // Enemy AI turn
+    if (actor->participantType == ParticipantType::Enemy)
+    {
+        BattleParticipant* target = firstAliveParty(*ctx);
+        if (target && actor->baseAttackAction)
+        {
+            const u32 dmg = BattleCalcs::attack(*actor, *target, *actor->baseAttackAction);
+            target->hp = (target->hp > static_cast<s32>(dmg)) ? (target->hp - static_cast<s32>(dmg)) : 0;
+        }
+        advanceTurn(registry, *ctx);
+        return;
+    }
+
+    // Player / Party turn driven by battle_menu UIList
+    if ((systemKeysDown & KEY_A) == 0)
+    {
+        return;
+    }
+
+    int selected = 0;
+    if (auto* listW = findUIWidget(registry, "battle_menu", "battle_list"))
+    {
+        if (auto* list = etl::get_if<UIList>(&listW->data()))
+        {
+            selected = list->selectedIndex;
+        }
+    }
+
+    auto* partyActor = static_cast<PartyMember*>(actor);
+    BattleParticipant* enemyTarget = firstAliveEnemy(*ctx);
+
+    switch (selected)
+    {
+    case 0: // Attack
+        if (enemyTarget)
+        {
+            ctx->attackAction.resolve(partyActor, enemyTarget);
+        }
+        break;
+    case 1: // Skill (first Persona skill)
+        if (enemyTarget && partyActor->curPersona && partyActor->curPersona->skillCount > 0)
+        {
+            ctx->personaAction.resolve(partyActor, enemyTarget, partyActor->curPersona->skills[0]);
+        }
+        break;
+    case 2: // Switch Persona (for player)
+        if (actor->participantType == ParticipantType::Player)
+        {
+            ctx->switchPersonaAction.resolve(partyActor, partyActor);
+        }
+        break;
+    case 3: // Guard
+        ctx->guardAction.resolve(partyActor, partyActor);
+        break;
+    case 4: // Escape
+        ctx->result.playerDied = false;
+        endBattle(registry);
+        return;
+    default:
+        break;
+    }
+
+    advanceTurn(registry, *ctx);
+}
+
+} // namespace p3d

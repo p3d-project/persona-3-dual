@@ -1,0 +1,118 @@
+namespace P3D.Scene;
+
+enum SceneKind : ubyte {
+  Splash = 0,
+  Video = 1,
+  Intro = 2,
+  MainMenu = 3,
+  SignContract = 4,
+  Overworld = 5
+}
+
+enum TriggerAction : ubyte {
+  None = 0,
+  Transition = 1,
+  Dialogue = 2,
+  Battle = 3
+}
+
+table StairSegmentDef {
+  x0_raw:int32;
+  z0_raw:int32;
+  x1_raw:int32;
+  z1_raw:int32;
+  half_width_raw:int32;
+  y0_raw:int32;
+  y1_raw:int32;
+}
+
+table HeightRegionDef {
+  min_x_raw:int32;
+  max_x_raw:int32;
+  min_z_raw:int32;
+  max_z_raw:int32;
+  height_raw:int32;
+}
+
+table TileTriggerDef {
+  tile_id:uint16;
+  action:TriggerAction = None;
+  target:string;
+  prompt:string;
+  require_confirm:bool = false;
+}
+
+table CameraSceneConfig {
+  initial_angle_raw:int32 = 0;
+  distance_raw:int32 = 4096;
+  height_offset_raw:int32 = 2458;
+  look_ahead_raw:int32 = 819;
+  angle_increment_raw:int32 = 205;
+  rotation_locked:bool = true;
+}
+
+table OverworldSceneConfig {
+  environment_name:string;
+  map_id:string;
+  hud_title:string;
+  model_name:string;
+  spawn_x_raw:int32 = 0;
+  spawn_z_raw:int32 = 0;
+  spawn_y_raw:int32 = 0;
+  facing_angle_raw:int32 = 0;
+  speed_raw:int32 = 123;
+  camera_y_offset_raw:int32 = 410;
+  bgm_type:uint16 = 0;
+  bgm_id:uint16 = 0;
+  camera:CameraSceneConfig;
+  stairs:[StairSegmentDef];
+  landings:[HeightRegionDef];
+  triggers:[TileTriggerDef];
+}
+
+table VideoSceneConfig {
+  filename:string;
+  fps_raw:int32 = 61440; // 15.0 Q20.12
+  next_scene:string;
+  skippable:bool = true;
+}
+
+table SplashSceneConfig {
+  main_bg:string;
+  sub_bg:string;
+  hold_frames:int32 = 180;
+  next_scene:string;
+}
+
+table IntroSceneConfig {
+  bgm_type:uint16 = 3;
+  bgm_id:uint16 = 1;
+  next_scene:string;
+}
+
+table MainMenuSceneConfig {
+  bgm_type:uint16 = 3;
+  bgm_id:uint16 = 1;
+  new_game_scene:string;
+  load_game_scene:string;
+}
+
+table SignContractSceneConfig {
+  bgm_type:uint16 = 3;
+  bgm_id:uint16 = 0;
+  next_scene:string;
+}
+
+table P3DSceneDef {
+  id:string;
+  kind:SceneKind = Splash;
+  initial_ui_screens:[string];
+  overworld:OverworldSceneConfig;
+  video:VideoSceneConfig;
+  splash:SplashSceneConfig;
+  intro:IntroSceneConfig;
+  main_menu:MainMenuSceneConfig;
+  sign_contract:SignContractSceneConfig;
+}
+
+root_type P3DSceneDef;

@@ -1,0 +1,11 @@
+{
+  "id": "main_menu",
+  "kind": "MainMenu",
+  "initial_ui_screens": ["ui/main_menu.bin"],
+  "main_menu": {
+    "bgm_type": 3,
+    "bgm_id": 1,
+    "new_game_scene": "scenes/cutscene_1.bin",
+    "load_game_scene": "scenes/iwatodai_dorm.bin"
+  }
+}
