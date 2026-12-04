@@ -348,7 +348,7 @@ void RenderManager::deleteTexture(int& texture)
     }
 }
 
-PositionKey RenderManager::samplePosition(const std::vector<PositionKey>& keys, int16_t frame) const
+PositionKey RenderManager::samplePosition(const std::pmr::vector<PositionKey>& keys, int16_t frame) const
 {
     if (keys.empty())
     {
@@ -387,7 +387,7 @@ PositionKey RenderManager::samplePosition(const std::vector<PositionKey>& keys, 
     return keys.back(); // Fallback return
 }
 
-QuaternionKey RenderManager::sampleQuaternion(const std::vector<QuaternionKey>& keys, int16_t frame) const
+QuaternionKey RenderManager::sampleQuaternion(const std::pmr::vector<QuaternionKey>& keys, int16_t frame) const
 {
     if (keys.empty())
     {

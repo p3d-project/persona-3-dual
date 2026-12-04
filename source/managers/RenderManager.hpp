@@ -189,7 +189,7 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
      * @param frame The current frame to sample at
      * @return PositionKey The interpolated position key at the given frame
      */
-    PositionKey samplePosition(const std::vector<PositionKey>& keys, int16_t frame) const;
+    PositionKey samplePosition(const std::pmr::vector<PositionKey>& keys, int16_t frame) const;
 
     /**
      * @brief Interpolates a rotation keyframe from a given list of rotation keyframes at a specific frame.
@@ -198,7 +198,7 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
      * @param frame The current frame to sample at
      * @return QuaternionKey The interpolated rotation key at the given frame
      */
-    QuaternionKey sampleQuaternion(const std::vector<QuaternionKey>& keys, int16_t frame) const;
+    QuaternionKey sampleQuaternion(const std::pmr::vector<QuaternionKey>& keys, int16_t frame) const;
 
   private:
     friend class Singleton<RenderManager>;
