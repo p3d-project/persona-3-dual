@@ -27,7 +27,7 @@ add_custom_command(
     VERBATIM
 )
 
-add_custom_target(p3d_sdcard_image DEPENDS ${P3D_SDCARD_IMAGE_PATH})
+add_custom_target(p3d_sdcard_image ALL DEPENDS ${P3D_SDCARD_IMAGE_PATH})
 
 if(TARGET p3d_assets)
     add_dependencies(p3d_sdcard_image p3d_assets)

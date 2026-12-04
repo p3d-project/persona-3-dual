@@ -174,7 +174,7 @@ add_custom_command(
     COMMENT "Assembling persona-3-dual.nds via ndstool"
     VERBATIM
 )
-add_custom_target(p3d_nds_rom DEPENDS ${P3D_ROM_PATH})
+add_custom_target(p3d_nds_rom ALL DEPENDS ${P3D_ROM_PATH})
 
 if(TARGET p3d_sdcard_image)
     add_dependencies(p3d_sdcard_image p3d_nds_rom)
