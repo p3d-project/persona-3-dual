@@ -135,6 +135,10 @@ void MenuHUDScreen::load()
 
 void MenuHUDScreen::unload()
 {
+    // refresh cached pointer in case EnTT swap-and-pop moved GraphicsComponent
+    graphics =
+        (menuHUD != entt::null && registry.valid(menuHUD)) ? registry.try_get<GraphicsComponent>(menuHUD) : nullptr;
+
     // hide sprites
     removeSprites();
 
@@ -156,7 +160,10 @@ void MenuHUDScreen::unload()
         if (graphic.id > -1)
         {
             // unload sprite
-            graphics->unloadGraphic(graphic);
+            if (graphics != nullptr)
+            {
+                graphics->unloadGraphic(graphic);
+            }
 
             // reset data
             graphic = {};
@@ -164,7 +171,10 @@ void MenuHUDScreen::unload()
     }
 
     // unload background from ram
-    graphics->unloadGraphic(bgHUD);
+    if (graphics != nullptr)
+    {
+        graphics->unloadGraphic(bgHUD);
+    }
     bgHUD = {};
 
     if (menuHUD != entt::null)

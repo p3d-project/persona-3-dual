@@ -319,6 +319,10 @@ void DialogueScreen::unload()
     bustOffsetX = 0;
     activeBust = nullptr;
 
+    // refresh cached pointer in case EnTT swap-and-pop moved GraphicsComponent
+    graphics =
+        (dialogue != entt::null && registry.valid(dialogue)) ? registry.try_get<GraphicsComponent>(dialogue) : nullptr;
+
     // hide sprites
     removeSprites();
 
@@ -340,7 +344,10 @@ void DialogueScreen::unload()
         if (graphic.id > -1)
         {
             // unload sprite
-            graphics->unloadGraphic(graphic);
+            if (graphics != nullptr)
+            {
+                graphics->unloadGraphic(graphic);
+            }
 
             // reset data
             graphic = {};

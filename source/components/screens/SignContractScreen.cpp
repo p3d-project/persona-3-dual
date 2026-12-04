@@ -465,6 +465,14 @@ void SignContractScreen::load()
 
 void SignContractScreen::unload()
 {
+    // refresh cached pointers in case EnTT swap-and-pop moved components
+    graphics = (signContractUI != entt::null && registry.valid(signContractUI))
+                   ? registry.try_get<GraphicsComponent>(signContractUI)
+                   : nullptr;
+    text = (signContractUI != entt::null && registry.valid(signContractUI))
+               ? registry.try_get<TextComponent>(signContractUI)
+               : nullptr;
+
     // update save data (names)
     for (int i = 0; i < 10; ++i)
     {
@@ -473,7 +481,10 @@ void SignContractScreen::unload()
     }
     aegis::save::writeSave(&saveData);
 
-    unloadBackgrounds();
+    if (graphics != nullptr)
+    {
+        unloadBackgrounds();
+    }
 
     if (signContractUI != entt::null)
     {

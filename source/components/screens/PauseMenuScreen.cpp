@@ -298,6 +298,10 @@ void PauseMenuScreen::unload()
 {
     cancelAnimation();
 
+    // refresh cached pointer in case EnTT swap-and-pop moved GraphicsComponent
+    graphics = (pauseMenu != entt::null && registry.valid(pauseMenu)) ? registry.try_get<GraphicsComponent>(pauseMenu)
+                                                                      : nullptr;
+
     // hide sprites
     removeSprites();
 
@@ -319,7 +323,10 @@ void PauseMenuScreen::unload()
         if (graphic.id > -1)
         {
             // unload sprite
-            graphics->unloadGraphic(graphic);
+            if (graphics != nullptr)
+            {
+                graphics->unloadGraphic(graphic);
+            }
 
             // reset data
             graphic = {};
@@ -327,7 +334,10 @@ void PauseMenuScreen::unload()
     }
 
     // unload background
-    unloadBackground();
+    if (graphics != nullptr)
+    {
+        unloadBackground();
+    }
 
     if (pauseMenu != entt::null)
     {
