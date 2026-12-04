@@ -326,7 +326,7 @@ void BattleSystem::update(ae::q20_12_t)
     case BattlePhase::SHOW_ALERT:
     {
         battleMenuCmpt->loadAlertOptions(pendingAlert);
-        if (battleMenuCmpt->isAlertExpired(120))
+        if (!battleMenuCmpt->isAlertActive())
         {
             pendingAlert.clear();
             battleMenuCmpt->resetLoadedOptions();
