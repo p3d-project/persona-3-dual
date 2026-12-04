@@ -4,7 +4,12 @@
         {
             "name": "CMake Project",
             "compileCommands": [
-                "${workspaceFolder}/out/build/host-debug/compile_commands.json"
+                "${workspaceFolder}/out/build/nds-debug-sdcard/compile_commands.json",
+                "${workspaceFolder}/out/build/nds-release/compile_commands.json",
+                "${workspaceFolder}/out/build/nds-debug/compile_commands.json",
+                "${workspaceFolder}/out/build/host-debug/compile_commands.json",
+                "${workspaceFolder}/out/build/host-assets/compile_commands.json",
+                "${workspaceFolder}/out/build/aegis-host-debug/compile_commands.json"
             ],
             "intelliSenseMode": "${default}",
             "forcedInclude": [

@@ -11,9 +11,6 @@ persona-3-dual.lst
 /source/dialogue/*
 !/source/dialogue/.gitkeep
 
-/source/environments/*
-!/source/environments/.gitkeep
-
 /source/maps/*
 !/source/maps/.gitkeep
 
