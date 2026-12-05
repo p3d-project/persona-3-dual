@@ -21,7 +21,6 @@ foreach(data_entry IN LISTS P3D_DATA_ENTRIES)
 endforeach()
 
 file(GLOB P3D_MAP_OUTPUTS "${P3D_SOURCE_DIR}/source/maps/*.hpp")
-file(GLOB P3D_MODEL_OUTPUTS "${P3D_SOURCE_DIR}/source/models/*.hpp")
 file(GLOB P3D_DIALOGUE_OUTPUTS
     "${P3D_SOURCE_DIR}/source/dialogue/*_dialogue.cpp"
     "${P3D_SOURCE_DIR}/source/dialogue/*_dialogue.h"
@@ -30,7 +29,6 @@ file(GLOB P3D_DIALOGUE_OUTPUTS
 
 set(P3D_SOURCE_OUTPUTS
     ${P3D_MAP_OUTPUTS}
-    ${P3D_MODEL_OUTPUTS}
     ${P3D_DIALOGUE_OUTPUTS}
     "${P3D_SOURCE_DIR}/source/data/environmentDb.cpp"
 )

@@ -92,10 +92,7 @@ p3d_add_asset_group(environments
 p3d_add_asset_group(models
     COMMENT "Generating model assets"
     PATTERNS
-    ${CMAKE_SOURCE_DIR}/assets/models/*/*.json
-    ${CMAKE_SOURCE_DIR}/assets/models/*/*.png
-    ${CMAKE_SOURCE_DIR}/assets/models/*/*.build.json
-    ${CMAKE_SOURCE_DIR}/assets/models/*.build.json
+    ${CMAKE_SOURCE_DIR}/assets/models/*.glb
 )
 p3d_add_asset_group(maps
     COMMENT "Generating map assets"
@@ -109,8 +106,6 @@ p3d_add_asset_group(graphics
     ${CMAKE_SOURCE_DIR}/assets/graphics/*.grit
     ${CMAKE_SOURCE_DIR}/assets/environments/*/*.png
     ${CMAKE_SOURCE_DIR}/assets/environments/*/*.grit
-    ${CMAKE_SOURCE_DIR}/assets/models/*/*.png
-    ${CMAKE_SOURCE_DIR}/assets/models/*/*.grit
 )
 p3d_add_asset_group(fonts
     COMMENT "Generating font assets"
@@ -163,15 +158,12 @@ foreach(env_dir IN LISTS P3D_ASSET_ENV_DIRS)
 endforeach()
 list(APPEND P3D_ADDITIONAL_CLEAN "${CMAKE_SOURCE_DIR}/source/data/environmentDb.cpp")
 
-file(GLOB P3D_ASSET_MODEL_DIRS LIST_DIRECTORIES true "${CMAKE_SOURCE_DIR}/assets/models/*")
-foreach(model_dir IN LISTS P3D_ASSET_MODEL_DIRS)
-    if(IS_DIRECTORY "${model_dir}")
-        get_filename_component(model_name "${model_dir}" NAME)
-        list(APPEND P3D_ADDITIONAL_CLEAN
-            "${CMAKE_SOURCE_DIR}/data/models/${model_name}"
-            "${CMAKE_SOURCE_DIR}/source/models/${model_name}.hpp"
-        )
-    endif()
+file(GLOB P3D_ASSET_MODEL_GLBS LIST_DIRECTORIES true "${CMAKE_SOURCE_DIR}/assets/models/*.glb")
+foreach(model_glb IN LISTS P3D_ASSET_MODEL_GLBS)
+    get_filename_component(model_name "${model_glb}" NAME_WE)
+    list(APPEND P3D_ADDITIONAL_CLEAN
+        "${CMAKE_SOURCE_DIR}/data/models/${model_name}.mdl3"
+    )
 endforeach()
 
 # Graphics: each PNG at assets/graphics/<rel>/<stem>.png -> data/graphics/<rel>/<stem>/ (self-named dir)
