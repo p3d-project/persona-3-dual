@@ -97,6 +97,14 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
                               ae::q20_12_t scale = ae::q20_12_t{1});
 
     /**
+     * @brief Renders a single node of a MDL3 model.
+     *
+     * @param node The node to render.
+     * @param textures The model's textures
+     */
+    void renderModelNode(const Node& node, const etl::vector<MDL3Texture, 5>& textures);
+
+    /**
      * @brief Renders a textured billboard.
      *
      * @param bb The billboard data to render.
@@ -122,10 +130,79 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
     void renderDisplayList(const void* displayList, const int texture);
 
     /**
+     * @brief Moves the current matrix by the given coordinates.
+     *
+     * @param x Moves the current matrix along the x-axis
+     * @param y Moves the current matrix along the y-axis
+     * @param z Moves the current matrix along the z-axis
+     */
+    void translateMatrix(int32_t x, int32_t y, int32_t z);
+
+    /**
+     * @brief Rotates the current matrix by the given euler angles.
+     *
+     * @param x How much to rotate on the x-axis
+     * @param y How much to rotate on the y-axis
+     * @param z How much to rotate on the z axis
+     */
+    void rotateMatrixEuler(int32_t x, int32_t y, int32_t z);
+
+    /**
+     * @brief Rotates the current matrix by the given quaternion values
+     *
+     * @param x The x value
+     * @param y The y value
+     * @param z The z value
+     * @param w The w value
+     */
+    void rotateMatrixQuaternion(int16_t x, int16_t y, int16_t z, int16_t w);
+
+    /**
+     * @brief Scales the current matrix to the given size
+     *
+     * @param scale How much to scale by
+     */
+    void scaleMatrix(ae::q20_12_t scale);
+
+    /**
+     * @brief Pushes a new matrix
+     */
+    void pushMatrix();
+
+    /**
+     * @brief Pops the current matrix
+     */
+    void popMatrix();
+
+    /**
+     * @brief Sets glMatrixMode to GL_MODELVIEW.
+     * @note This function sometimes helps to fix issues with models not rendering
+     */
+    void setMatrixModeModelView();
+
+    /**
      * @brief Deletes a texture from the GPU and resets its ID.
      * @param texture The ID of the texture to delete. This will be set to -1 after deletion.
      */
     void deleteTexture(int& texture);
+
+    /**
+     * @brief Interpolates a position keyframe from a given list of position keyframes at a specific frame.
+     *
+     * @param keys List of Position Keys to sample from
+     * @param frame The current frame to sample at
+     * @return PositionKey The interpolated position key at the given frame
+     */
+    PositionKey samplePosition(const std::pmr::vector<PositionKey>& keys, int16_t frame) const;
+
+    /**
+     * @brief Interpolates a rotation keyframe from a given list of rotation keyframes at a specific frame.
+     *
+     * @param keys List of Quaternion Keys to sample from
+     * @param frame The current frame to sample at
+     * @return QuaternionKey The interpolated rotation key at the given frame
+     */
+    QuaternionKey sampleQuaternion(const std::pmr::vector<QuaternionKey>& keys, int16_t frame) const;
 
   private:
     friend class Singleton<RenderManager>;
