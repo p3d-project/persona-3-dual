@@ -542,25 +542,6 @@ QuaternionKey RenderManager::sampleQuaternion(const std::pmr::vector<QuaternionK
 
             const int32_t invLen12 = divf32(ONE_Q12 << 12, len12 << 12);
 
-            // Linearly interpolate 120_12_t values
-            const ae::q20_12_t rx = x1 + t * (x2 - x1);
-            const ae::q20_12_t ry = y1 + t * (y2 - y1);
-            const ae::q20_12_t rz = z1 + t * (z2 - z1);
-            const ae::q20_12_t rw = w1 + t * (w2 - w1);
-
-            const int64_t xRaw = static_cast<int64_t>(rx.raw_value());
-            const int64_t yRaw = static_cast<int64_t>(ry.raw_value());
-            const int64_t zRaw = static_cast<int64_t>(rz.raw_value());
-            const int64_t wRaw = static_cast<int64_t>(rw.raw_value());
-
-            const int64_t lenSq24 = xRaw * xRaw + yRaw * yRaw + zRaw * zRaw + wRaw * wRaw;
-            const int64_t lenRaw12 = isqrt64(lenSq24);
-
-            if (lenRaw12 <= 0)
-            {
-                return q1;
-            }
-
             QuaternionKey result;
             result.frame = frame;
             result.x = clampToInt16(static_cast<int32_t>((static_cast<int64_t>(rx) * invLen12) >> 12));
