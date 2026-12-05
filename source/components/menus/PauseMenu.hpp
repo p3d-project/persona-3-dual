@@ -1,4 +1,5 @@
 #pragma once
+#include "components/ModelAnimatorComponent.hpp"
 #include "components/menus/UIMenu.hpp"
 #include "controllers/AnimationController.hpp"
 #include "data/audioDb.hpp"
@@ -264,6 +265,7 @@ class PauseMenu : public UIMenu
     ViewState playMusicOptionSelected(AudioType type, int audioId);
 
     AnimationController* animationCtrl = AnimationController::getInstance();
+    ModelAnimatorComponent* animationCmpt = nullptr;
 
     void resetHook() override;
     void closeHook() override;
@@ -276,4 +278,9 @@ class PauseMenu : public UIMenu
     ViewState updateHook() override;
 
     bool isClosed = false;
+
+    void setAnimatorComponent(ModelAnimatorComponent* animator)
+    {
+        animationCmpt = animator;
+    }
 };

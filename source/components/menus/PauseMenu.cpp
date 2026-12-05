@@ -413,98 +413,122 @@ ViewState PauseMenu::characterAnimOptionSelected()
         break;
     case CharacterAnimOption::ANIM_1:
         animationCtrl->set(0, true);
+        animationCmpt->switchAnimation(0, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_2:
         animationCtrl->set(1, true);
+        animationCmpt->switchAnimation(1, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_3:
         animationCtrl->set(2, true);
+        animationCmpt->switchAnimation(2, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_4:
         animationCtrl->set(3, true);
+        animationCmpt->switchAnimation(3, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_5:
         animationCtrl->set(4, true);
+        animationCmpt->switchAnimation(4, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_6:
         animationCtrl->set(5, true);
+        animationCmpt->switchAnimation(5, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_7:
         animationCtrl->set(6, true);
+        animationCmpt->switchAnimation(6, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_8:
         animationCtrl->set(7, true);
+        animationCmpt->switchAnimation(7, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_9:
         animationCtrl->set(8, true);
+        animationCmpt->switchAnimation(8, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_10:
         animationCtrl->set(9, true);
+        animationCmpt->switchAnimation(9, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_11:
         animationCtrl->set(10, true);
+        animationCmpt->switchAnimation(10, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_12:
         animationCtrl->set(11, true);
+        animationCmpt->switchAnimation(11, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_13:
         animationCtrl->set(12, true);
+        animationCmpt->switchAnimation(12, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_14:
         animationCtrl->set(13, true);
+        animationCmpt->switchAnimation(13, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_15:
         animationCtrl->set(14, true);
+        animationCmpt->switchAnimation(14, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_16:
         animationCtrl->set(15, true);
+        animationCmpt->switchAnimation(15, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_17:
         animationCtrl->set(16, true);
+        animationCmpt->switchAnimation(16, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_18:
         animationCtrl->set(17, true);
+        animationCmpt->switchAnimation(17, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_19:
         animationCtrl->set(18, true);
+        animationCmpt->switchAnimation(18, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_20:
         animationCtrl->set(19, true);
+        animationCmpt->switchAnimation(19, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_21:
         animationCtrl->set(20, true);
+        animationCmpt->switchAnimation(20, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_22:
         animationCtrl->set(21, true);
+        animationCmpt->switchAnimation(21, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_23:
         animationCtrl->set(22, true);
+        animationCmpt->switchAnimation(22, true);
         Globals::enableCharacterAnim = false;
         break;
     case CharacterAnimOption::ANIM_24:
         animationCtrl->set(23, true);
+        animationCmpt->switchAnimation(23, true);
         Globals::enableCharacterAnim = false;
         break;
     default:
