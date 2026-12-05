@@ -118,6 +118,7 @@ void EnvironmentView::init()
         textSubOptions = engine.createComponent<TextComponent>();
         musicCmpt = engine.createComponent<MusicComponent>();
         sfxCmpt = engine.createComponent<SFXComponent>();
+        modelCmpt = engine.createComponent<ModelComponent>();
 
         environment->addComponent(graphics);
         environment->addComponent(text);
@@ -126,6 +127,7 @@ void EnvironmentView::init()
         environment->addComponent(textSubOptions);
         environment->addComponent(musicCmpt);
         environment->addComponent(sfxCmpt);
+        environment->addComponent(modelCmpt);
 
         UISystem::getInstance().setSFXComponent(sfxCmpt);
     }
@@ -233,9 +235,6 @@ void EnvironmentView::init()
     // setup dialogue
     setupDialogue();
 
-    // setup music (room-specific path/loop points)
-    setupMusic();
-
     // setup view phases
     prevPauseState = false;
     prevAlertActive = false;
@@ -248,6 +247,17 @@ void EnvironmentView::init()
     bgSetPriority(0, 2); // set 3D view on main to be behind text layer
 
     lineSpacing = textSub->getLineSpacing();
+
+    std::string testMeshPath = fatBasePath + "models/makoto.mdl3";
+    if (!modelCmpt->loadMesh(&testMeshPath, true))
+    {
+        logMessage(LogSeverity::ERROR, "Failed to load model mesh: " + testMeshPath);
+    }
+    modelCmpt->setMovementComponent(movement);
+    movement->setAnimatorComponent(modelCmpt->getAnimatorComponent());
+
+    // setup music (room-specific path/loop points)
+    setupMusic();
 
     logMessage(LogSeverity::DEBUG, "EnvironmentView initialized for: " + std::string(dbEntry->name));
 }

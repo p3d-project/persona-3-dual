@@ -64,6 +64,11 @@ class ModelAnimatorComponent : public ae::Component
      */
     void switchAnimation(uint8_t animIndex, bool loop = false);
 
+    uint8_t getCurrentAnimationIndex() const
+    {
+        return currentAnimationIndex;
+    }
+
   protected:
     void submitToManager() override
     {

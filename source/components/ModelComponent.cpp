@@ -3,12 +3,12 @@
 
 void ModelComponent::update(ae::q20_12_t dt)
 {
-    drawModel();
     // TODO: there should be a better solution than this
     if (isAnimated)
     {
         animator->update(dt);
     }
+    drawModel();
 }
 
 void ModelComponent::destroy()
@@ -334,6 +334,16 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
     return true;
 }
 
+void ModelComponent::setMovementComponent(MovementComponent* movementComponent)
+{
+    movement = movementComponent;
+}
+
+ModelAnimatorComponent* ModelComponent::getAnimatorComponent()
+{
+    return animator.get();
+}
+
 void ModelComponent::drawModel()
 {
     if (isAnimated)
@@ -352,7 +362,16 @@ void ModelComponent::drawModelStatic()
     {
         return;
     }
-    render.renderModelComponent(*model, ae::q20_12_t{0}, ae::q20_12_t{0}, ae::q20_12_t{0}, 0, 0, 0, model->scale);
+    if (movement)
+    {
+        CharacterPosition charPos = movement->isCharacterAt();
+        uint32_t facingAngle = math.degreesToCyclicAngle(charPos.facingAngle);
+        render.renderModelComponent(*model, charPos.x, charPos.y, charPos.z, 0, facingAngle, 0, model->scale);
+    }
+    else
+    {
+        render.renderModelComponent(*model);
+    }
 }
 
 void ModelComponent::drawNodeRecursive(uint8_t nodeIndex)
@@ -376,6 +395,12 @@ void ModelComponent::drawModelAnimated()
     }
     render.setMatrixModeModelView(); // GL_MODELVIEW is required to render the model
     render.pushMatrix();
+    if (movement)
+    {
+        CharacterPosition charPos = movement->isCharacterAt();
+        render.translateMatrix(charPos.x.raw_value(), charPos.y.raw_value(), charPos.z.raw_value());
+        render.rotateMatrixEuler(ae::angle16_t{0}, math.degreesToCyclicAngle(charPos.facingAngle), ae::angle16_t{0});
+    }
     render.scaleMatrix(ae::q20_12_t{0.1});
     for (uint8_t rootIndex : model->roots)
     {
