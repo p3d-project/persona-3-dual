@@ -238,3 +238,8 @@ inline const NodeTrack* ModelAnimatorComponent::findNodeTrack(const Animation_N*
     }
     return nullptr;
 }
+
+uint8_t ModelAnimatorComponent::getCurrentAnimationIndex() const
+{
+    return currentAnimationIndex;
+}

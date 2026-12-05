@@ -277,8 +277,10 @@ class PauseMenu : public UIMenu
 
     bool isClosed = false;
 
-    void setAnimatorComponent(ModelAnimatorComponent* animator)
-    {
-        animationCmpt = animator;
-    }
+    /**
+     * @brief Set the Aaimator component to modify through the debug menu
+     *
+     * @param animator The animator component to use
+     */
+    void setAnimatorComponent(ModelAnimatorComponent* animator);
 };

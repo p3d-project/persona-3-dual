@@ -511,3 +511,8 @@ ViewState PauseMenu::characterAnimOptionSelected()
 
     return selectedView;
 }
+
+void PauseMenu::setAnimatorComponent(ModelAnimatorComponent* animator)
+{
+    animationCmpt = animator;
+}
