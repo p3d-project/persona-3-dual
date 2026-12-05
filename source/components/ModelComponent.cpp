@@ -1,6 +1,8 @@
 #include "ModelComponent.hpp"
 #include "core/logger.hpp"
 
+constexpr ae::angle16_t DEGREES_180 = 16384;
+
 void ModelComponent::update(ae::q20_12_t dt)
 {
     // TODO: there should be a better solution than this
@@ -398,7 +400,7 @@ void ModelComponent::drawModelAnimated()
     if (movement)
     {
         CharacterPosition charPos = movement->isCharacterAt();
-        ae::angle16_t facingAngle = math.degreesToCyclicAngle(charPos.facingAngle) + 16384;
+        ae::angle16_t facingAngle = math.degreesToCyclicAngle(charPos.facingAngle) + DEGREES_180;
         render.translateMatrix(charPos.x.raw_value(), charPos.y.raw_value(), charPos.z.raw_value());
         render.rotateMatrixEuler(ae::angle16_t{0}, facingAngle, ae::angle16_t{0});
     }

@@ -62,6 +62,11 @@ class ModelComponent : public ae::Component
      */
     void setMovementComponent(MovementComponent* movementComponent);
 
+    /**
+     * @brief Get the Animator Component object
+     *
+     * @return ModelAnimatorComponent* The associated ModelAnimatorComponent
+     */
     ModelAnimatorComponent* getAnimatorComponent();
 
   protected:

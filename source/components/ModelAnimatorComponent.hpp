@@ -62,10 +62,12 @@ class ModelAnimatorComponent : public ae::Component
      */
     void switchAnimation(uint8_t animIndex, bool loop = false);
 
-    uint8_t getCurrentAnimationIndex() const
-    {
-        return currentAnimationIndex;
-    }
+    /**
+     * @brief Gets the index of the current animation
+     *
+     * @return uint8_t The current animation's index
+     */
+    uint8_t getCurrentAnimationIndex() const;
 
   protected:
     void submitToManager() override
