@@ -1,11 +1,50 @@
 {
-  "id": "disclaimer",
-  "kind": "Splash",
-  "initial_ui_screens": [],
-  "splash": {
-    "main_bg": "graphics/DisclaimerView/backgrounds/cautionBackground/cautionBackground",
-    "sub_bg": "graphics/DisclaimerView/backgrounds/cautionBackgroundSub/cautionBackgroundSub",
-    "hold_frames": 180,
-    "next_scene": "scenes/intro_video.bin"
-  }
+  "id": 1,
+  "scene_data": { "name": "disclaimer" },
+  "graphics_data": {
+    "video_set_mode": "MODE_3_2D",
+    "video_set_mode_sub": "MODE_0_2D",
+    "vram_set_bank_a": "MAIN_BG",
+    "vram_set_bank_d": "MAIN_BG_0x06020000",
+    "vram_set_bank_c": "SUB_BG",
+    "vram_set_bank_e": "BG_EXT_PALETTE",
+    "vram_set_bank_h": "SUB_BG_EXT_PALETTE",
+    "bg_ext_palette_enable": true,
+    "bg_ext_palette_enable_sub": true,
+    "set_brightness": { "screen": "Both", "level": -16 },
+    "bg_init": [
+      {
+        "layer": 2,
+        "type": "Text8bpp",
+        "size": "T_256x256",
+        "map_base": 10,
+        "tile_base": 3,
+        "asset_path": "graphics/DisclaimerView/backgrounds/cautionBackground/cautionBackground",
+        "ext_palette_slot": 2,
+        "clear_map_bytes": 2048
+      }
+    ],
+    "bg_init_sub": [
+      {
+        "layer": 1,
+        "type": "Text8bpp",
+        "size": "T_256x256",
+        "map_base": 1,
+        "tile_base": 2,
+        "asset_path": "graphics/DisclaimerView/backgrounds/cautionBackgroundSub/cautionBackgroundSub",
+        "ext_palette_slot": 1,
+        "clear_map_bytes": 2048
+      }
+    ],
+    "bg_set_priority": [
+      { "bg_id": 2, "priority": 0 },
+      { "bg_id": 5, "priority": 0 }
+    ]
+  },
+  "timeline": [
+    { "kind": "BrightnessFade", "screen": "Both", "start_value": -16, "end_value": 0,   "duration_raw": 8192 },
+    { "kind": "Hold",           "duration_raw": 6144, "skippable": true, "skip_keys": "KEY_A KEY_START" },
+    { "kind": "BrightnessFade", "screen": "Both", "start_value": 0,   "end_value": -16, "duration_raw": 8192 },
+    { "kind": "Transition",     "next_scene": "scenes/intro_video.bin" }
+  ]
 }

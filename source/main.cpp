@@ -17,11 +17,13 @@ extern "C"
 #include "data/AssetDb.hpp"
 #include "data/BattleDb.hpp"
 
-// Aegis Engine 2 & P3D ECS systems
+// Aegis Engine 2 scene & ECS systems + P3D domain systems
+#include "scene.hpp"
 #include "systems/BattleSystem.hpp"
 #include "systems/DialogueSystem.hpp"
+#include "systems/GameFlowSystem.hpp"
 #include "systems/PauseMenuSystem.hpp"
-#include "systems/SceneSystem.hpp"
+#include "systems/systems.hpp"
 #include "ui/ui.hpp"
 
 // Aegis Engine 2 ECS registry & player entity
@@ -91,14 +93,15 @@ int main(int argc, char* argv[])
     TIMER0_CR = TIMER_ENABLE | TIMER_DIV_1;
     srand(TIMER0_DATA);
 
-    // Initialize Aegis Engine 2 systems
+    // Initialize Aegis Engine 2 systems & P3D domain hooks
     aegis::audio::init(registry, (mm_addr)soundbank_bin);
     getCameraSystem().init();
+    p3d::initGameFlow(registry);
     player = registry.create();
     aegis::save::readSave(&saveData, gameVersion);
 
-    // Boot into data-driven initial scene on FAT
-    p3d::requestSceneTransition(registry, "scenes/disclaimer.bin");
+    // Boot into Aegis Engine 2 data-driven initial scene on FAT
+    requestSceneTransition(registry, "scenes/disclaimer.bin");
 
     const ae::q20_12_t dt = ae::math::div(ae::q20_12_t{1}, ae::q20_12_t{60});
 
@@ -119,7 +122,8 @@ int main(int argc, char* argv[])
         p3d::battleSystem(registry);
         p3d::pauseMenuSystem(registry);
         uiSystem(registry);
-        p3d::sceneSystem(registry);
+        sceneSystem(registry);
+        p3d::gameFlowSystem(registry);
 
         for (auto [entity, text] : registry.view<TextComponent>().each())
         {
@@ -134,7 +138,7 @@ int main(int argc, char* argv[])
         oamUpdate(&oamSub);
     }
 
-    p3d::unloadP3DScene(registry);
+    shutdownSceneHardware(registry);
     getCameraSystem().shutdown();
     aegis::audio::shutdown(registry);
     return 0;

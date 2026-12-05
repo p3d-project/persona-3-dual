@@ -1,35 +1,112 @@
 {
-  "id": "iwatodai_streets",
-  "kind": "Overworld",
-  "initial_ui_screens": ["ui/menu_hud.bin", "ui/pause_menu.bin", "ui/battle_menu.bin"],
-  "overworld": {
-    "environment_name": "iwatodai_streets",
-    "map_id": "iwatodai_streets",
-    "hud_title": "Streets",
-    "model_name": "makoto",
-    "spawn_x_raw": 2458,
-    "spawn_z_raw": 2458,
-    "spawn_y_raw": 205,
-    "facing_angle_raw": 0,
-    "speed_raw": 123,
-    "camera_y_offset_raw": 410,
-    "bgm_type": 2,
-    "bgm_id": 1,
-    "camera": {
-      "initial_angle_raw": 12868,
-      "distance_raw": 4096,
-      "height_offset_raw": 2458,
-      "look_ahead_raw": 819,
-      "angle_increment_raw": 205,
-      "rotation_locked": true
-    },
-    "stairs": [],
-    "landings": [],
-    "triggers": [
-      { "tile_id": 800, "action": "Battle",     "target": "default_maya_encounter",    "prompt": "Battle Zone", "require_confirm": true  },
-      { "tile_id": 400, "action": "Transition", "target": "scenes/iwatodai_dorm.bin",  "prompt": "",            "require_confirm": false },
-      { "tile_id": 401, "action": "Transition", "target": "scenes/paulownia_mall.bin", "prompt": "",            "require_confirm": false },
-      { "tile_id": 402, "action": "Transition", "target": "scenes/station.bin",        "prompt": "",            "require_confirm": false }
+  "id": 9,
+  "scene_data": { "name": "iwatodai_streets" },
+  "graphics_data": {
+    "video_set_mode": "MODE_5_3D",
+    "video_display_flags": "BG3_ACTIVE",
+    "video_set_mode_sub": "MODE_3_2D",
+    "video_display_flags_sub": "BG3_ACTIVE SPR_ACTIVE",
+    "vram_set_bank_a": "TEXTURE",
+    "vram_set_bank_b": "TEXTURE",
+    "vram_set_bank_c": "SUB_BG",
+    "vram_set_bank_d": "SUB_SPRITE",
+    "vram_set_bank_e": "MAIN_BG",
+    "vram_set_bank_h": "SUB_BG_EXT_PALETTE",
+    "vram_set_bank_i": "SUB_SPRITE_EXT_PALETTE",
+    "bg_ext_palette_enable_sub": true,
+    "oam_sub_mapping": "Mapping_1D_128",
+    "oam_sub_ext_palette": true,
+    "set_brightness": { "screen": "Both", "level": -16 },
+    "bg_init_sub": [
+      { "layer": 0, "type": "Text4bpp", "size": "T_256x256", "map_base": 0, "tile_base": 1, "clear_map_bytes": 2048 },
+      { "layer": 1, "type": "Text4bpp", "size": "T_256x256", "map_base": 4, "tile_base": 3, "clear_map_bytes": 2048 },
+      { "layer": 3, "type": "Bmp8",     "size": "B8_256x256", "map_base": 4, "tile_base": 0 }
+    ],
+    "bg_set_priority": [
+      { "bg_id": 0, "priority": 2 },
+      { "bg_id": 4, "priority": 1 },
+      { "bg_id": 5, "priority": 3 },
+      { "bg_id": 7, "priority": 0 }
     ]
-  }
+  },
+  "view_3d_config": {
+    "settings": 177,
+    "poly_params": 2064512,
+    "outline_color": 0,
+    "fog_enabled": true,
+    "fog_color": { "red": 22, "green": 25, "blue": 28, "alpha": 31 }
+  },
+  "environment_path": "environments/iwatodai_streets/iwatodai_streets.meta.bin",
+  "camera": {
+    "mode": "Follow",
+    "initial_angle": 12868,
+    "distance": 4096,
+    "height": 2663,
+    "look_ahead": 819,
+    "angle_increment": 205,
+    "is_rotation_locked": true
+  },
+  "entities": [
+    {
+      "name": "overworld_sub_text",
+      "text": { "font_name_path": "cosmetica", "font_size": 12, "is_sub": true, "load_default_palette": true, "bg_id": 7, "ui_role": 2 }
+    },
+    {
+      "name": "overworld_sub_text_alt",
+      "text": { "font_name_path": "noto-sans-jp-black", "font_size": 16, "is_sub": true, "load_default_palette": true, "bg_id": 7, "ui_role": 3 }
+    },
+    {
+      "name": "player",
+      "movement": {
+        "speed": 123,
+        "character_size": { "x": 410, "z": 410 },
+        "character_translate": { "x": 2458, "z": 2458 },
+        "character_facing_angle": 0,
+        "height": 205,
+        "tile_size": 256,
+        "collision_map_path": "maps/iwatodai_streets.bin",
+        "camera_y_offset": 410
+      },
+      "animation": {
+        "model_file_path": "models/makoto/makoto.bin",
+        "meta_file_path": "models/makoto/makoto.meta.bin",
+        "walk_clip_name": "PLAYER_ROOT_MODEL_MOTION_0002",
+        "idle_clip_name": "PLAYER_ROOT_MODEL_MOTION"
+      }
+    }
+  ],
+  "music": {
+    "filename": "locations/iwatodaiStreets/summer_bound",
+    "loop_start_time": 0,
+    "loop_end_time": -4096
+  },
+  "ui_bindings": [
+    { "name": "menu_hud",    "path": "ui/menu_hud.bin",    "initially_visible": true  },
+    { "name": "pause_menu",  "path": "ui/pause_menu.bin",  "initially_visible": false },
+    { "name": "battle_menu", "path": "ui/battle_menu.bin", "initially_visible": false }
+  ],
+  "ui_label_overrides": [
+    { "screen_name": "menu_hud", "widget_id": "hud_location", "text": "Streets" }
+  ],
+  "timeline": [
+    { "kind": "BrightnessFade", "screen": "Both", "start_value": -16, "end_value": 0, "duration_raw": 2048 }
+  ],
+  "input_transitions": [
+    { "keys": "KEY_X", "pause_music": false, "event_id": "open_pause", "only_when_idle": false }
+  ],
+  "tile_triggers": [
+    {
+      "tile_id": 800,
+      "require_confirm": true,
+      "confirm_keys": "KEY_A",
+      "prompt_screen": "menu_hud",
+      "prompt_widget": "hud_location",
+      "prompt_text": "Battle Zone",
+      "event_id": "battle",
+      "event_target": "default_maya_encounter"
+    },
+    { "tile_id": 400, "require_confirm": false, "next_scene": "scenes/iwatodai_dorm.bin" },
+    { "tile_id": 401, "require_confirm": false, "next_scene": "scenes/paulownia_mall.bin" },
+    { "tile_id": 402, "require_confirm": false, "next_scene": "scenes/station.bin" }
+  ]
 }

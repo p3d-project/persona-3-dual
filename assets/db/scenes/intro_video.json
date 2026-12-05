@@ -1,11 +1,11 @@
 {
-  "id": "intro_video",
-  "kind": "Video",
-  "initial_ui_screens": [],
+  "id": 2,
+  "scene_data": { "name": "intro_video" },
   "video": {
     "filename": "intro.vid",
     "fps_raw": 61440,
-    "next_scene": "scenes/intro.bin",
-    "skippable": true
+    "skip_keys": "KEY_A KEY_START KEY_TOUCH",
+    "skip_fade_out_raw": 1229,
+    "next_scene": "scenes/intro.bin"
   }
 }

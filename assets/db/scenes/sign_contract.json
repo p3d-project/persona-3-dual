@@ -1,10 +1,94 @@
 {
-  "id": "sign_contract",
-  "kind": "SignContract",
-  "initial_ui_screens": ["ui/sign_contract.bin"],
-  "sign_contract": {
-    "bgm_type": 3,
-    "bgm_id": 0,
-    "next_scene": "scenes/cutscene_2.bin"
-  }
+  "id": 6,
+  "scene_data": { "name": "sign_contract" },
+  "graphics_data": {
+    "video_set_mode": "MODE_5_2D",
+    "video_set_mode_sub": "MODE_3_2D",
+    "video_display_flags_sub": "BG3_ACTIVE",
+    "vram_set_bank_a": "MAIN_BG",
+    "vram_set_bank_c": "SUB_BG",
+    "vram_set_bank_d": "MAIN_BG_0x06020000",
+    "set_brightness": { "screen": "Both", "level": -16 },
+    "bg_init": [
+      {
+        "layer": 0,
+        "type": "Text8bpp",
+        "size": "T_256x256",
+        "map_base": 9,
+        "tile_base": 2,
+        "asset_path": "graphics/SignContractView/backgrounds/contract/contract",
+        "ext_palette_slot": -1,
+        "clear_map_bytes": 2048
+      }
+    ],
+    "bg_init_sub": [
+      {
+        "layer": 0,
+        "type": "Text8bpp",
+        "size": "T_256x256",
+        "map_base": 8,
+        "tile_base": 0
+      },
+      {
+        "layer": 3,
+        "type": "Bmp8",
+        "size": "B8_256x256",
+        "map_base": 4,
+        "tile_base": 0
+      }
+    ],
+    "bg_set_priority": [
+      { "bg_id": 0, "priority": 0 },
+      { "bg_id": 4, "priority": 1 },
+      { "bg_id": 7, "priority": 0 }
+    ]
+  },
+  "entities": [
+    {
+      "name": "sign_contract_sub_text",
+      "text": {
+        "font_name_path": "cosmetica",
+        "font_size": 12,
+        "is_sub": true,
+        "load_default_palette": true,
+        "bg_id": 7,
+        "ui_role": 2
+      }
+    }
+  ],
+  "music": {
+    "filename": "menus/contract/mistic",
+    "loop_start_time": 0,
+    "loop_end_time": -4096
+  },
+  "sfx_preload": [0, 1, 2],
+  "ui_bindings": [
+    { "name": "sign_contract", "path": "ui/sign_contract.bin", "initially_visible": true }
+  ],
+  "timeline": [
+    {
+      "kind": "BrightnessFade",
+      "screen": "Both",
+      "start_value": -16,
+      "end_value": 0,
+      "duration_raw": 3277
+    }
+  ],
+  "input_transitions": [
+    {
+      "keys": "KEY_START KEY_A",
+      "sfx_id": 2,
+      "pause_music": true,
+      "fade_out_raw": 3482,
+      "next_scene": "scenes/cutscene_2.bin",
+      "event_id": "sign_contract_confirm",
+      "only_when_idle": true
+    },
+    {
+      "keys": "KEY_TOUCH",
+      "sfx_id": 1,
+      "pause_music": false,
+      "only_when_idle": true
+    }
+  ]
 }

@@ -35,16 +35,6 @@ const P3D::AssetsDb* getAssetsDb(const entt::registry& registry)
     return ctx ? ctx->db : nullptr;
 }
 
-const Types::EnvironmentConfig* getEnvironmentConfig(const entt::registry& registry, const char* name)
-{
-    const auto* db = getAssetsDb(registry);
-    if (!db || !db->environments() || !name)
-    {
-        return nullptr;
-    }
-    return db->environments()->LookupByKey(name);
-}
-
 } // namespace p3d::db
 
 #ifdef __NDS__

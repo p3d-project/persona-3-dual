@@ -1,11 +1,11 @@
 {
-  "id": "cutscene_1",
-  "kind": "Video",
-  "initial_ui_screens": [],
+  "id": 5,
+  "scene_data": { "name": "cutscene_1" },
   "video": {
     "filename": "cutscene-1.vid",
     "fps_raw": 61440,
-    "next_scene": "scenes/sign_contract.bin",
-    "skippable": true
+    "skip_keys": "KEY_A KEY_START KEY_TOUCH",
+    "skip_fade_out_raw": 1229,
+    "next_scene": "scenes/sign_contract.bin"
   }
 }

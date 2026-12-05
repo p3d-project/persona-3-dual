@@ -32,9 +32,4 @@ bool loadAssetsDb(entt::registry& registry, const std::string& path);
  */
 const P3D::AssetsDb* getAssetsDb(const entt::registry& registry);
 
-/**
- * @brief Looks up an EnvironmentConfig by name (O(log N) binary search).
- */
-const Types::EnvironmentConfig* getEnvironmentConfig(const entt::registry& registry, const char* name);
-
 } // namespace p3d::db

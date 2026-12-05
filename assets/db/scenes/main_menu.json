@@ -1,11 +1,150 @@
 {
-  "id": "main_menu",
-  "kind": "MainMenu",
-  "initial_ui_screens": ["ui/main_menu.bin"],
-  "main_menu": {
-    "bgm_type": 3,
-    "bgm_id": 2,
-    "new_game_scene": "scenes/cutscene_1.bin",
-    "load_game_scene": "scenes/iwatodai_dorm.bin"
-  }
+  "id": 4,
+  "scene_data": { "name": "main_menu" },
+  "graphics_data": {
+    "video_set_mode": "MODE_5_2D",
+    "video_set_mode_sub": "MODE_3_2D",
+    "video_display_flags_sub": "BG3_ACTIVE",
+    "vram_set_bank_a": "MAIN_BG",
+    "vram_set_bank_b": "MAIN_SPRITE",
+    "vram_set_bank_c": "SUB_BG",
+    "vram_set_bank_d": "MAIN_BG_0x06020000",
+    "vram_set_bank_e": "BG_EXT_PALETTE",
+    "bg_ext_palette_enable": true,
+    "initial_bldcnt": "BLEND_ALPHA BG1_SRC BACKDROP_DST",
+    "initial_bldalpha_eva": 0,
+    "initial_bldalpha_evb": 16,
+    "set_brightness": { "screen": "Both", "level": -16 },
+    "bg_init": [
+      {
+        "layer": 0,
+        "type": "Text8bpp",
+        "size": "T_512x512",
+        "map_base": 4,
+        "tile_base": 0,
+        "asset_path": "graphics/MainMenuView/backgrounds/menuSilhouetteBackground/menuSilhouetteBackground",
+        "ext_palette_slot": 0,
+        "clear_map_bytes": 8192,
+        "has_scroll": true,
+        "scroll_x": 256,
+        "scroll_y": -192
+      },
+      {
+        "layer": 1,
+        "type": "Text8bpp",
+        "size": "T_256x256",
+        "map_base": 9,
+        "tile_base": 2,
+        "asset_path": "graphics/MainMenuView/backgrounds/doorBackground/doorBackground",
+        "ext_palette_slot": 1,
+        "clear_map_bytes": 2048
+      },
+      {
+        "layer": 2,
+        "type": "ExRotation",
+        "size": "ER_256x256",
+        "map_base": 8,
+        "tile_base": 5,
+        "asset_path": "graphics/MainMenuView/backgrounds/fogBackground/fogBackground",
+        "ext_palette_slot": 2,
+        "clear_map_bytes": 2048,
+        "initially_hidden": true,
+        "has_center": true,
+        "center_x": 128,
+        "center_y": 96,
+        "has_scroll": true,
+        "scroll_x": 128,
+        "scroll_y": 96
+      }
+    ],
+    "bg_init_sub": [
+      {
+        "layer": 3,
+        "type": "Bmp8",
+        "size": "B8_256x256",
+        "map_base": 4,
+        "tile_base": 0
+      }
+    ],
+    "bg_set_priority": [
+      { "bg_id": 0, "priority": 0 },
+      { "bg_id": 1, "priority": 2 },
+      { "bg_id": 2, "priority": 1 },
+      { "bg_id": 7, "priority": 0 }
+    ]
+  },
+  "entities": [
+    {
+      "name": "main_menu_sub_text",
+      "text": {
+        "font_name_path": "cosmetica",
+        "font_size": 12,
+        "is_sub": true,
+        "load_default_palette": true,
+        "bg_id": 7,
+        "ui_role": 2
+      }
+    }
+  ],
+  "music": {
+    "filename": "menus/velvetRoom/aria_of_the_soul",
+    "loop_start_time": 0,
+    "loop_end_time": -4096
+  },
+  "sfx_preload": [0, 1, 2],
+  "ui_bindings": [
+    { "name": "main_menu", "path": "ui/main_menu.bin", "initially_visible": true }
+  ],
+  "timeline": [
+    {
+      "kind": "BrightnessFade",
+      "screen": "Main",
+      "start_value": -16,
+      "end_value": 0,
+      "duration_raw": 3277
+    },
+    {
+      "kind": "BlendFade",
+      "sub_screen": false,
+      "bldcnt": "BLEND_ALPHA BG1_SRC BACKDROP_DST",
+      "start_value": 0,
+      "end_value": 16,
+      "duration_raw": 8192
+    },
+    {
+      "kind": "BgScrollSlide",
+      "bg_id": 0,
+      "start_x": -256,
+      "start_y": 192,
+      "target_x": 0,
+      "target_y": 0,
+      "frame_interval": 5,
+      "ease_divisor": 6,
+      "skippable": true
+    },
+    {
+      "kind": "BrightnessFade",
+      "screen": "Sub",
+      "start_value": -16,
+      "end_value": 0,
+      "frame_interval": 4
+    }
+  ],
+  "effects": [
+    {
+      "kind": "BgSineRotation",
+      "sub_screen": false,
+      "bldcnt": "BLEND_ALPHA BG2_SRC BACKDROP_DST BG1_DST",
+      "min_eva": 0,
+      "max_eva": 6,
+      "frame_interval": 4,
+      "bg_id": 2,
+      "show_bg": true,
+      "base_speed": 20,
+      "fluctuation": 50,
+      "wave_step": 50,
+      "scale_x": 256,
+      "scale_y": 256
+    }
+  ]
 }

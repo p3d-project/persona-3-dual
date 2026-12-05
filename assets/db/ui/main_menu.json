@@ -21,6 +21,17 @@
           "selected_color": 237,
           "sub_screen": true
         }
+      },
+      {
+        "id": "version_label",
+        "x": 204,
+        "y": 174,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "v2.0.0",
+          "color": 255,
+          "sub_screen": true
+        }
       }
     ]
   }

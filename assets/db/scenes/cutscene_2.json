@@ -1,11 +1,11 @@
 {
-  "id": "cutscene_2",
-  "kind": "Video",
-  "initial_ui_screens": [],
+  "id": 7,
+  "scene_data": { "name": "cutscene_2" },
   "video": {
     "filename": "cutscene-2.vid",
     "fps_raw": 61440,
-    "next_scene": "scenes/iwatodai_dorm.bin",
-    "skippable": true
+    "skip_keys": "KEY_A KEY_START KEY_TOUCH",
+    "skip_fade_out_raw": 1229,
+    "next_scene": "scenes/iwatodai_dorm.bin"
   }
 }

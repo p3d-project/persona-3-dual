@@ -1,5 +1,3 @@
-include "types/environmentTypes.fbs";
-
 namespace P3D;
 
 table AudioEntry {
@@ -21,7 +19,6 @@ table SpriteEntry {
 table AssetsDb {
   audio:[AudioEntry];
   sprites:[SpriteEntry];
-  environments:[Types.EnvironmentConfig];
 }
 
 root_type AssetsDb;

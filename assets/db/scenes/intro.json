@@ -1,10 +1,259 @@
 {
-  "id": "intro",
-  "kind": "Intro",
-  "initial_ui_screens": [],
-  "intro": {
-    "bgm_type": 3,
-    "bgm_id": 1,
-    "next_scene": "scenes/main_menu.bin"
-  }
+  "id": 3,
+  "scene_data": { "name": "intro" },
+  "graphics_data": {
+    "video_set_mode": "MODE_3_2D",
+    "video_set_mode_sub": "MODE_3_2D",
+    "vram_set_bank_a": "MAIN_BG",
+    "vram_set_bank_b": "MAIN_SPRITE",
+    "vram_set_bank_c": "SUB_BG",
+    "vram_set_bank_d": "MAIN_BG_0x06020000",
+    "vram_set_bank_e": "BG_EXT_PALETTE",
+    "vram_set_bank_h": "SUB_BG_EXT_PALETTE",
+    "bg_ext_palette_enable": true,
+    "bg_ext_palette_enable_sub": true,
+    "oam_main_mapping": "Mapping_1D_128",
+    "oam_main_ext_palette": false,
+    "initial_bldcnt": "BLEND_ALPHA BG2_SRC BACKDROP_DST",
+    "initial_bldalpha_eva": 0,
+    "initial_bldalpha_evb": 16,
+    "initial_bldcnt_sub": "BLEND_ALPHA BG3_SRC BG0_SRC BG0_DST BG1_DST BACKDROP_DST",
+    "initial_bldalpha_sub_eva": 0,
+    "initial_bldalpha_sub_evb": 16,
+    "set_brightness": { "screen": "Both", "level": -16 },
+    "bg_init": [
+      {
+        "layer": 0,
+        "type": "Text8bpp",
+        "size": "T_512x512",
+        "map_base": 11,
+        "tile_base": 2,
+        "asset_path": "graphics/IntroView/backgrounds/silhouetteBackground/silhouetteBackground",
+        "ext_palette_slot": 0,
+        "clear_map_bytes": 8192,
+        "has_scroll": true,
+        "scroll_x": 256,
+        "scroll_y": -192
+      },
+      {
+        "layer": 1,
+        "type": "Text8bpp",
+        "size": "T_256x256",
+        "map_base": 9,
+        "tile_base": 0,
+        "asset_path": "graphics/IntroView/backgrounds/roomBackground/roomBackground",
+        "ext_palette_slot": 1,
+        "clear_map_bytes": 2048
+      },
+      {
+        "layer": 2,
+        "type": "Text8bpp",
+        "size": "T_256x256",
+        "map_base": 10,
+        "tile_base": 3,
+        "asset_path": "graphics/IntroView/backgrounds/skyBackground/skyBackground",
+        "ext_palette_slot": 2,
+        "clear_map_bytes": 2048
+      },
+      {
+        "layer": 3,
+        "type": "ExRotation",
+        "size": "ER_512x512",
+        "map_base": 19,
+        "tile_base": 8,
+        "asset_path": "graphics/IntroView/backgrounds/overlayBackground/overlayBackground",
+        "ext_palette_slot": 3,
+        "clear_map_bytes": 8192,
+        "initially_hidden": true,
+        "has_center": true,
+        "center_x": 128,
+        "center_y": 96,
+        "has_scroll": true,
+        "scroll_x": 256,
+        "scroll_y": 256
+      }
+    ],
+    "bg_init_sub": [
+      {
+        "layer": 0,
+        "type": "Text8bpp",
+        "size": "T_256x256",
+        "map_base": 0,
+        "tile_base": 1,
+        "asset_path": "graphics/IntroView/backgrounds/attributionBackground/attributionBackground",
+        "ext_palette_slot": 0,
+        "clear_map_bytes": 2048
+      },
+      {
+        "layer": 1,
+        "type": "Text8bpp",
+        "size": "T_256x256",
+        "map_base": 1,
+        "tile_base": 2,
+        "asset_path": "graphics/IntroView/backgrounds/skyBackgroundSub/skyBackgroundSub",
+        "ext_palette_slot": 1,
+        "clear_map_bytes": 2048
+      },
+      {
+        "layer": 3,
+        "type": "Bmp8",
+        "size": "B8_256x256",
+        "map_base": 5,
+        "tile_base": 0
+      }
+    ],
+    "bg_set_priority": [
+      { "bg_id": 0, "priority": 1 },
+      { "bg_id": 1, "priority": 1 },
+      { "bg_id": 2, "priority": 3 },
+      { "bg_id": 3, "priority": 2 },
+      { "bg_id": 4, "priority": 1 },
+      { "bg_id": 5, "priority": 2 },
+      { "bg_id": 7, "priority": 0 }
+    ]
+  },
+  "entities": [
+    {
+      "name": "intro_sub_text",
+      "text": {
+        "font_name_path": "cosmetica",
+        "font_size": 24,
+        "is_sub": true,
+        "load_default_palette": true,
+        "bg_id": 7,
+        "ui_role": 2
+      }
+    },
+    {
+      "name": "logo_left",
+      "sprite": {
+        "asset_path": "graphics/IntroView/sprites/logoSpriteLeft/logoSpriteLeft",
+        "x": 5,
+        "y": 128,
+        "priority": 1,
+        "sprite_size": 49280,
+        "color_format": 1,
+        "palette_alpha": 15,
+        "sub_screen": false,
+        "blended": true,
+        "copy_palette": false,
+        "initially_hidden": true
+      }
+    },
+    {
+      "name": "logo_right",
+      "sprite": {
+        "asset_path": "graphics/IntroView/sprites/logoSpriteRight/logoSpriteRight",
+        "x": 69,
+        "y": 128,
+        "priority": 1,
+        "sprite_size": 49280,
+        "color_format": 1,
+        "palette_alpha": 15,
+        "sub_screen": false,
+        "blended": true,
+        "copy_palette": true,
+        "initially_hidden": true
+      }
+    }
+  ],
+  "music": {
+    "filename": "menus/title/tightrope",
+    "loop_start_time": 73572,
+    "loop_end_time": 270672
+  },
+  "sfx_preload": [0, 2],
+  "timeline": [
+    {
+      "kind": "BrightnessFade",
+      "screen": "Main",
+      "start_value": -16,
+      "end_value": 0,
+      "duration_raw": 4506
+    },
+    {
+      "kind": "BlendFade",
+      "sub_screen": false,
+      "bldcnt": "BLEND_ALPHA BG2_SRC BACKDROP_DST",
+      "start_value": 0,
+      "end_value": 16,
+      "duration_raw": 8192,
+      "also_fade_sub_brightness": true
+    },
+    {
+      "kind": "BgScrollSlide",
+      "bg_id": 0,
+      "start_x": -256,
+      "start_y": 192,
+      "target_x": 0,
+      "target_y": 0,
+      "frame_interval": 5,
+      "ease_divisor": 6,
+      "skippable": false
+    },
+    {
+      "kind": "BlendFade",
+      "sub_screen": false,
+      "bldcnt": "BLEND_ALPHA SPRITE_SRC BG0_DST BG1_DST BG2_DST",
+      "start_value": 0,
+      "end_value": 16,
+      "frame_interval": 4,
+      "reveal_sprites": true,
+      "clear_sprite_blend_on_end": true
+    },
+    {
+      "kind": "DrawText",
+      "sub_screen": true,
+      "text_x": 35,
+      "text_y": 82,
+      "text_color": "White",
+      "text_bold": true,
+      "text": "Press Any Button"
+    }
+  ],
+  "effects": [
+    {
+      "kind": "AlphaPulse",
+      "sub_screen": true,
+      "bldcnt": "BLEND_ALPHA BG3_SRC BG0_DST BG1_DST BACKDROP_DST",
+      "min_eva": 0,
+      "max_eva": 16,
+      "frame_interval": 4
+    },
+    {
+      "kind": "BgSineRotation",
+      "sub_screen": false,
+      "bldcnt": "BLEND_ALPHA BG3_SRC BG2_DST",
+      "min_eva": 0,
+      "max_eva": 6,
+      "frame_interval": 4,
+      "bg_id": 3,
+      "show_bg": true,
+      "base_speed": 20,
+      "fluctuation": 50,
+      "wave_step": 50,
+      "scale_x": 256,
+      "scale_y": 256
+    }
+  ],
+  "input_transitions": [
+    {
+      "keys": "KEY_A KEY_START KEY_TOUCH",
+      "sfx_id": 2,
+      "pause_music": true,
+      "fade_out_raw": 3482,
+      "next_scene": "scenes/main_menu.bin",
+      "only_when_idle": true,
+      "active_from_step": 2
+    },
+    {
+      "keys": "KEY_B",
+      "sfx_id": 0,
+      "pause_music": true,
+      "fade_out_raw": 3482,
+      "next_scene": "scenes/intro_video.bin",
+      "only_when_idle": true,
+      "active_from_step": 2
+    }
+  ]
 }
