@@ -180,29 +180,16 @@ bool RenderManager::uploadTexture(int& textureID,
     return true;
 }
 
-void RenderManager::renderModelComponent(MDL3Model& model)
+void RenderManager::renderModelComponent(MDL3Model& model, ae::q20_12_t scale)
 {
+    if (scale.raw_value() != ONE_Q12)
+    {
+        glScalef32(scale.raw_value(), scale.raw_value(), scale.raw_value());
+    }
+
     for (const Node& node : model.nodes)
     {
-        for (const SubList_N& sl : node.subLists)
-        {
-            // Guard against texture ID's that are out of bounds or corrupted. Use no texture in that case.
-            const int textureID = sl.texSlot >= 0 && static_cast<size_t>(sl.texSlot) < model.textures.size()
-                                      ? model.textures[sl.texSlot].textureID
-                                      : -1;
-            renderDisplayList(sl.displayList.get(), textureID);
-        }
-    }
-}
-
-void RenderManager::renderModelNode(const Node& node, const etl::vector<MDL3Texture, 5>& textures)
-{
-    for (const SubList_N& sl : node.subLists)
-    {
-        // Guard against texture ID's that are out of bounds or corrupted. Use no texture in that case.
-        const int textureID =
-            sl.texSlot >= 0 && static_cast<size_t>(sl.texSlot) < textures.size() ? textures[sl.texSlot].textureID : -1;
-        renderDisplayList(sl.displayList.get(), textureID);
+        renderModelNode(node, model.textures);
     }
 }
 
@@ -243,6 +230,17 @@ void RenderManager::renderModelComponent(MDL3Model& model,
     }
 
     glPopMatrix(1);
+}
+
+void RenderManager::renderModelNode(const Node& node, const etl::vector<MDL3Texture, 5>& textures)
+{
+    for (const SubList_N& sl : node.subLists)
+    {
+        // Guard against texture ID's that are out of bounds or corrupted. Use no texture in that case.
+        const int textureID =
+            sl.texSlot >= 0 && static_cast<size_t>(sl.texSlot) < textures.size() ? textures[sl.texSlot].textureID : -1;
+        renderDisplayList(sl.displayList.get(), textureID);
+    }
 }
 
 void RenderManager::renderTexturedBillboard(
@@ -325,19 +323,35 @@ void RenderManager::translateMatrix(int32_t x, int32_t y, int32_t z)
     glTranslatef32(x, y, z);
 }
 
-void RenderManager::rotateMatrixEuler(int32_t x, int32_t y, int32_t z)
+void RenderManager::rotateMatrixEuler(ae::q20_12_t x, ae::q20_12_t y, ae::q20_12_t z)
+{
+    if (x.raw_value())
+    {
+        glRotatef32(x.raw_value(), 1, 0, 0);
+    }
+    if (y.raw_value())
+    {
+        glRotatef32(y.raw_value(), 0, 1, 0);
+    }
+    if (z.raw_value())
+    {
+        glRotatef32(z.raw_value(), 0, 0, 1);
+    }
+}
+
+void RenderManager::rotateMatrixEuler(ae::angle16_t x, ae::angle16_t y, ae::angle16_t z)
 {
     if (x)
     {
-        glRotatef32(x, 1, 0, 0);
+        glRotateXi(x);
     }
     if (y)
     {
-        glRotatef32(y, 0, 1, 0);
+        glRotateYi(y);
     }
     if (z)
     {
-        glRotatef32(z, 0, 0, 1);
+        glRotateZi(z);
     }
 }
 

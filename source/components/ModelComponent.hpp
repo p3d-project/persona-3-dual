@@ -7,6 +7,7 @@
 
 #pragma once
 #include "components/ModelAnimatorComponent.hpp"
+#include "components/MovementComponent.hpp"
 #include "managers/RenderManager.hpp"
 #include "types/aeTypes.hpp"
 
@@ -52,6 +53,22 @@ class ModelComponent : public ae::Component
      */
     void drawModel();
 
+    /**
+     * @brief Set the pointer to the MovementComponent for this entity
+     *
+     * @param movementComponent The movement component to use for this entity.
+     * @note This is built around the animated player model and is likely to be changed in the future. If there is no movement
+     * component, the model will be drawn at the origin (0, 0, 0)
+     */
+    void setMovementComponent(MovementComponent* movementComponent);
+
+    /**
+     * @brief Get the Animator Component object
+     *
+     * @return ModelAnimatorComponent* The associated ModelAnimatorComponent
+     */
+    ModelAnimatorComponent* getAnimatorComponent();
+
   protected:
     void submitToManager() override
     {
@@ -63,6 +80,8 @@ class ModelComponent : public ae::Component
 
     RenderManager& render = RenderManager::getInstance();
     bool isAnimated = false;
+    MathManager& math = MathManager::getInstance();
+    MovementComponent* movement = nullptr;
 
     /**
      * @brief Loads a texture header from the file buffer into memory.

@@ -12,6 +12,7 @@
 #include <aegis/component.hpp>
 #include <memory>
 #include <string>
+#include <vector>
 
 extern volatile int32_t frame;
 
@@ -60,6 +61,13 @@ class ModelAnimatorComponent : public ae::Component
      * @param loop Whether this animation should loop. If false, the animation will change to the animation at index 0, once this animation finishes.
      */
     void switchAnimation(uint8_t animIndex, bool loop = false);
+
+    /**
+     * @brief Gets the index of the current animation
+     *
+     * @return uint8_t The current animation's index
+     */
+    uint8_t getCurrentAnimationIndex() const;
 
   protected:
     void submitToManager() override
