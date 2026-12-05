@@ -76,25 +76,17 @@ inline int64_t isqrt64(int64_t v)
     return static_cast<int64_t>(x);
 }
 
-inline int16_t normComponent(int64_t raw12, int64_t lenRaw12)
+static inline int16_t clampToInt16(int32_t v)
 {
-    if (lenRaw12 <= 0)
-    {
-        return 0;
-    }
-
-    const int64_t num = raw12 << 12;
-    const int64_t rounded = (num >= 0) ? (num + lenRaw12 / 2) / lenRaw12 : (num - lenRaw12 / 2) / lenRaw12;
-
-    if (rounded > 32767)
+    if (v > 32767)
     {
         return 32767;
     }
-    if (rounded < -32768)
+    if (v < -32768)
     {
         return -32768;
     }
-    return static_cast<int16_t>(rounded);
+    return static_cast<int16_t>(v);
 }
 
 void RenderManager::initialize3DView(View3DConfig config)
@@ -462,28 +454,40 @@ QuaternionKey RenderManager::sampleQuaternion(const std::pmr::vector<QuaternionK
     {
         if (frame >= keys[i].frame && frame <= keys[i + 1].frame) // Find correct keyframe span
         {
+            if (frame == keys[i].frame)
+            {
+                return keys[i];
+            }
+            if (frame == keys[i + 1].frame)
+            {
+                return keys[i + 1];
+            }
+
             const int32_t span = static_cast<int32_t>(keys[i + 1].frame) - static_cast<int32_t>(keys[i].frame);
             if (span <= 0)
             {
                 return keys[i]; // Guard against division by zero or negative
             }
 
-            const ae::q20_12_t t =
-                ae::q20_12_t{static_cast<int32_t>(frame) - static_cast<int32_t>(keys[i].frame)} / ae::q20_12_t{span};
+            const int32_t elapsed = static_cast<int32_t>(frame) - static_cast<int32_t>(keys[i].frame);
+            const ae::q20_12_t t = ae::q20_12_t::from_raw_value(divf32(elapsed << 12, span << 12));
 
             // Interpolate between the two keys & return result
             const QuaternionKey& q1 = keys[i];
-            QuaternionKey q2 = keys[i + 1];
+            int16_t q2x = keys[i + 1].x;
+            int16_t q2y = keys[i + 1].y;
+            int16_t q2z = keys[i + 1].z;
+            int16_t q2w = keys[i + 1].w;
 
-            const int64_t dot = static_cast<int64_t>(q1.x) * q2.x + static_cast<int64_t>(q1.y) * q2.y +
-                                static_cast<int64_t>(q1.z) * q2.z + static_cast<int64_t>(q1.w) * q2.w;
+            const int64_t dot = static_cast<int64_t>(q1.x) * q2x + static_cast<int64_t>(q1.y) * q2y +
+                                static_cast<int64_t>(q1.z) * q2z + static_cast<int64_t>(q1.w) * q2w;
 
             if (dot < 0)
             {
-                q2.x = static_cast<int16_t>(-q2.x);
-                q2.y = static_cast<int16_t>(-q2.y);
-                q2.z = static_cast<int16_t>(-q2.z);
-                q2.w = static_cast<int16_t>(-q2.w);
+                q2x = static_cast<int16_t>(-q2x);
+                q2y = static_cast<int16_t>(-q2y);
+                q2z = static_cast<int16_t>(-q2z);
+                q2w = static_cast<int16_t>(-q2w);
             }
 
             // Unpack 4.12 values into q20_12_t
@@ -492,36 +496,42 @@ QuaternionKey RenderManager::sampleQuaternion(const std::pmr::vector<QuaternionK
             const ae::q20_12_t z1 = ae::q20_12_t::from_raw_value(q1.z);
             const ae::q20_12_t w1 = ae::q20_12_t::from_raw_value(q1.w);
 
-            const ae::q20_12_t x2 = ae::q20_12_t::from_raw_value(q2.x);
-            const ae::q20_12_t y2 = ae::q20_12_t::from_raw_value(q2.y);
-            const ae::q20_12_t z2 = ae::q20_12_t::from_raw_value(q2.z);
-            const ae::q20_12_t w2 = ae::q20_12_t::from_raw_value(q2.w);
+            const ae::q20_12_t x2 = ae::q20_12_t::from_raw_value(q2x);
+            const ae::q20_12_t y2 = ae::q20_12_t::from_raw_value(q2y);
+            const ae::q20_12_t z2 = ae::q20_12_t::from_raw_value(q2z);
+            const ae::q20_12_t w2 = ae::q20_12_t::from_raw_value(q2w);
 
-            // Linearly interpolate 120_12_t values
-            const ae::q20_12_t rx = x1 + t * (x2 - x1);
-            const ae::q20_12_t ry = y1 + t * (y2 - y1);
-            const ae::q20_12_t rz = z1 + t * (z2 - z1);
-            const ae::q20_12_t rw = w1 + t * (w2 - w1);
+            // Interpolate
+            const int32_t rx = (x1 + t * (x2 - x1)).raw_value();
+            const int32_t ry = (y1 + t * (y2 - y1)).raw_value();
+            const int32_t rz = (z1 + t * (z2 - z1)).raw_value();
+            const int32_t rw = (w1 + t * (w2 - w1)).raw_value();
 
-            const int64_t xRaw = static_cast<int64_t>(rx.raw_value());
-            const int64_t yRaw = static_cast<int64_t>(ry.raw_value());
-            const int64_t zRaw = static_cast<int64_t>(rz.raw_value());
-            const int64_t wRaw = static_cast<int64_t>(rw.raw_value());
+            // Length squared in 4.12 units: (raw^2) >> 12 gives 4.12 squared length (4096 = 1.0)
+            const int64_t lenSq12 = (static_cast<int64_t>(rx) * rx + static_cast<int64_t>(ry) * ry +
+                                     static_cast<int64_t>(rz) * rz + static_cast<int64_t>(rw) * rw) >>
+                                    12;
 
-            const int64_t lenSq24 = xRaw * xRaw + yRaw * yRaw + zRaw * zRaw + wRaw * wRaw;
-            const int64_t lenRaw12 = isqrt64(lenSq24);
-
-            if (lenRaw12 <= 0)
+            if (lenSq12 <= 0)
             {
                 return q1;
             }
 
+            // Compute reciprocal length in 4.12 (invLen12 = 4096 / sqrt(lenSq12))
+            const int32_t len12 = static_cast<int32_t>(isqrt64(lenSq12 << 12));
+            if (len12 <= 0)
+            {
+                return q1;
+            }
+
+            const int32_t invLen12 = divf32(ONE_Q12 << 12, len12 << 12);
+
             QuaternionKey result;
             result.frame = frame;
-            result.x = normComponent(xRaw, lenRaw12);
-            result.y = normComponent(yRaw, lenRaw12);
-            result.z = normComponent(zRaw, lenRaw12);
-            result.w = normComponent(wRaw, lenRaw12);
+            result.x = clampToInt16(static_cast<int32_t>((static_cast<int64_t>(rx) * invLen12) >> 12));
+            result.y = clampToInt16(static_cast<int32_t>((static_cast<int64_t>(ry) * invLen12) >> 12));
+            result.z = clampToInt16(static_cast<int32_t>((static_cast<int64_t>(rz) * invLen12) >> 12));
+            result.w = clampToInt16(static_cast<int32_t>((static_cast<int64_t>(rw) * invLen12) >> 12));
             return result;
         }
     }
