@@ -370,7 +370,7 @@ void ModelComponent::drawModelStatic()
     }
     else
     {
-        render.renderModelComponent(*model);
+        render.renderModelComponent(*model, model->scale);
     }
 }
 
@@ -398,10 +398,11 @@ void ModelComponent::drawModelAnimated()
     if (movement)
     {
         CharacterPosition charPos = movement->isCharacterAt();
+        ae::angle16_t facingAngle = math.degreesToCyclicAngle(charPos.facingAngle) + 16384;
         render.translateMatrix(charPos.x.raw_value(), charPos.y.raw_value(), charPos.z.raw_value());
-        render.rotateMatrixEuler(ae::angle16_t{0}, math.degreesToCyclicAngle(charPos.facingAngle), ae::angle16_t{0});
+        render.rotateMatrixEuler(ae::angle16_t{0}, facingAngle, ae::angle16_t{0});
     }
-    render.scaleMatrix(ae::q20_12_t{0.1});
+    render.scaleMatrix(model->scale);
     for (uint8_t rootIndex : model->roots)
     {
         drawNodeRecursive(rootIndex);
