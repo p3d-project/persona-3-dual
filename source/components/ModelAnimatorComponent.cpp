@@ -51,7 +51,6 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
 
     animArenaBuffer = std::make_unique<uint8_t[]>(ARENA_SIZE);
     animArena = std::make_unique<AnimArena>(animArenaBuffer.get(), ARENA_SIZE);
-    std::pmr::memory_resource* resource = &animArena->resource;
 
     animations.resize(animCount);
     for (uint32_t i = 0; i < animCount; i++)
