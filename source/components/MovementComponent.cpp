@@ -76,7 +76,7 @@ void MovementComponent::update(ae::q20_12_t)
             animationCtrl->set(walkAnim, true);
         }
 
-        if (animationCmpt && (animationCmpt->getCurrentAnimationIndex() != walkAnim))
+        if (Globals::enableCharacterAnim && animationCmpt && (animationCmpt->getCurrentAnimationIndex() != walkAnim))
         {
             animationCmpt->switchAnimation((uint8_t)walkAnim, true);
         }
@@ -97,7 +97,7 @@ void MovementComponent::update(ae::q20_12_t)
             animationCtrl->set(idleAnim, true);
         }
 
-        if (animationCmpt && (animationCmpt->getCurrentAnimationIndex() != idleAnim))
+        if (Globals::enableCharacterAnim && animationCmpt && (animationCmpt->getCurrentAnimationIndex() != idleAnim))
         {
             animationCmpt->switchAnimation((uint8_t)idleAnim, true);
         }

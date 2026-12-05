@@ -1,5 +1,6 @@
 #include "ModelAnimatorComponent.hpp"
 #include "core/logger.hpp"
+#include "menus/PauseMenu.hpp"
 
 constexpr size_t ARENA_SIZE = 419192; // Number fetched from a python test file
 
@@ -172,6 +173,7 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
         }
     }
     currentAnimFrameDuration = 60 / animations[0].fps;
+    PauseMenu::getInstance()->setAnimatorComponent(this);
     return true;
 }
 
@@ -212,7 +214,7 @@ void ModelAnimatorComponent::applyTransformationForNode(int nodeIndex)
 
 void ModelAnimatorComponent::switchAnimation(uint8_t animIndex, bool loop)
 {
-    if (animIndex < animations.size())
+    if (animIndex < MAX_ANIMATIONS)
     {
         currentAnimationIndex = animIndex;
         currentFrame = 0;

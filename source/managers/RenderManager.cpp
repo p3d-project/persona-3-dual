@@ -180,8 +180,13 @@ bool RenderManager::uploadTexture(int& textureID,
     return true;
 }
 
-void RenderManager::renderModelComponent(MDL3Model& model)
+void RenderManager::renderModelComponent(MDL3Model& model, ae::q20_12_t scale)
 {
+    if (scale.raw_value() != ONE_Q12)
+    {
+        glScalef32(scale.raw_value(), scale.raw_value(), scale.raw_value());
+    }
+
     for (const Node& node : model.nodes)
     {
         for (const SubListN& sl : node.subLists)
@@ -243,6 +248,17 @@ void RenderManager::renderModelComponent(MDL3Model& model,
     }
 
     glPopMatrix(1);
+}
+
+void RenderManager::renderModelNode(const Node& node, const etl::vector<MDL3Texture, 5>& textures)
+{
+    for (const SubList_N& sl : node.subLists)
+    {
+        // Guard against texture ID's that are out of bounds or corrupted. Use no texture in that case.
+        const int textureID =
+            sl.texSlot >= 0 && static_cast<size_t>(sl.texSlot) < textures.size() ? textures[sl.texSlot].textureID : -1;
+        renderDisplayList(sl.displayList.get(), textureID);
+    }
 }
 
 void RenderManager::renderTexturedBillboard(

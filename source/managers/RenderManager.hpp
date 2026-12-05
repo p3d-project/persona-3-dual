@@ -69,11 +69,12 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
      * @brief Renders a MDL3 model.
      *
      * @param model The 3D model to render.
+     * @param scale The scale of the model (default 1).
      *
      * @note This function will render the model at the origin (0, 0, 0) with no rotation or scaling applied.
      * It is intended for environment models. There is a separate function for rendering with transformations.
      */
-    void renderModelComponent(MDL3Model& model);
+    void renderModelComponent(MDL3Model& model, ae::q20_12_t scale = ae::q20_12_t{1});
 
     /**
      * @brief Renders a MDL3 model.
@@ -95,8 +96,6 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
                               uint32_t rotY,
                               uint32_t rotZ,
                               ae::q20_12_t scale = ae::q20_12_t{1});
-
-    void RenderModelNode(const Node& node, const std::vector<MDL3Texture>& textures);
 
     /**
      * @brief Renders a single node of a MDL3 model.
@@ -130,16 +129,6 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
      * Calls from outside of RenderManager should start using renderMeshComponent() instead.
      */
     void renderDisplayList(const void* displayList, const int texture);
-
-    // Todo: consider combined push and translate/rotate function
-
-    void TranslateMatrix(int32_t x, int32_t y, int32_t z);
-
-    void RotateMatrix(int32_t x, int32_t y, int32_t z, int32_t w);
-
-    void PushMatrix();
-
-    void PopMatrix();
 
     /**
      * @brief Moves the current matrix by the given coordinates.
