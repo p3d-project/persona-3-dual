@@ -160,50 +160,10 @@ endif()
 p3d_group_enabled(models P3D_RUN_MODELS)
 
 if(P3D_RUN_MODELS)
-    # Models .json -> source/models/*.hpp + data/models/<name>/<name>.bin
-    file(GLOB MODEL_JSON_FILES "${ASSETS_DIR}/models/*/*.json")
-    file(GLOB LEGACY_MODEL_HEADERS
-        "${SOURCE_DIR}/models/*.h"
-        "${SOURCE_DIR}/models/*.hh"
-        "${SOURCE_DIR}/models/*.hxx"
-    )
-
-    if(LEGACY_MODEL_HEADERS)
-        file(REMOVE ${LEGACY_MODEL_HEADERS})
-    endif()
-
-    foreach(model_json IN LISTS MODEL_JSON_FILES)
-        get_filename_component(model_dir "${model_json}" DIRECTORY)
-        get_filename_component(model_name "${model_dir}" NAME)
-
-        set(model_out_dir "${DATA_DIR}/models/${model_name}")
-        set(model_bin "${model_out_dir}/${model_name}.bin")
-        set(model_h_tmp "${model_out_dir}/${model_name}.hpp")
-        set(model_h_dst "${SOURCE_DIR}/models/${model_name}.hpp")
-
-        file(MAKE_DIRECTORY "${model_out_dir}")
-        file(MAKE_DIRECTORY "${SOURCE_DIR}/models")
-
-        p3d_run(
-            WORKING_DIRECTORY "${P3D_SOURCE_DIR}"
-            COMMAND "${P3D_PYTHON_EXECUTABLE}" "${TOOLS_DIR}/build_asset.py" "${model_json}" "${model_bin}"
-        )
-
-        if(EXISTS "${model_h_tmp}")
-            file(RENAME "${model_h_tmp}" "${model_h_dst}")
-        endif()
-
-        file(TOUCH "${model_h_dst}")
-    endforeach()
-endif()
-
-p3d_group_enabled(models_new P3D_RUN_MODELS_NEW)
-
-if(P3D_RUN_MODELS_NEW)
     file(GLOB MODEL_GLB_FILES "${ASSETS_DIR}/models/*.glb")
     foreach(model_glb IN LISTS MODEL_GLB_FILES)
-        get_filename_component(model_name_new "${model_glb}" NAME_WE)
-        set(model_out_file "${DATA_DIR}/models/${model_name_new}.mdl3")
+        get_filename_component(model_name "${model_glb}" NAME_WE)
+        set(model_out_file "${DATA_DIR}/models/${model_name}.mdl3")
 
         p3d_run(
             WORKING_DIRECTORY "${ASSETS_DIR}/models"
@@ -263,13 +223,12 @@ if(P3D_RUN_GRAPHICS)
         )
     endforeach()
 
-    # Environment/model texture paths resolve through IOManager's self-named fallback.
-    file(GLOB_RECURSE ENV_MODEL_PNG_FILES
+    # Environment texture paths resolve through IOManager's self-named fallback.
+    file(GLOB_RECURSE ENV_PNG_FILES
         "${ASSETS_DIR}/environments/*.png"
-        "${ASSETS_DIR}/models/*.png"
     )
 
-    foreach(png IN LISTS ENV_MODEL_PNG_FILES)
+    foreach(png IN LISTS ENV_PNG_FILES)
         file(RELATIVE_PATH rel "${ASSETS_DIR}" "${png}")
         get_filename_component(rel_dir "${rel}" DIRECTORY)
         get_filename_component(stem "${png}" NAME_WE)
