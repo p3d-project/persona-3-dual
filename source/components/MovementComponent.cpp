@@ -76,6 +76,11 @@ void MovementComponent::update(ae::q20_12_t)
             animationCtrl->set(walkAnim, true);
         }
 
+        if (animationCmpt && (animationCmpt->getCurrentAnimationIndex() != walkAnim))
+        {
+            animationCmpt->switchAnimation((uint8_t)walkAnim, true);
+        }
+
         // normalize diagonal movement to prevent faster speed
         if (deltaX != ae::q20_12_t{0} && deltaZ != ae::q20_12_t{0})
         {
@@ -90,6 +95,11 @@ void MovementComponent::update(ae::q20_12_t)
         if (Globals::enableCharacterAnim && (animationCtrl->getCurrentAnimIndex() != idleAnim))
         {
             animationCtrl->set(idleAnim, true);
+        }
+
+        if (animationCmpt && (animationCmpt->getCurrentAnimationIndex() != idleAnim))
+        {
+            animationCmpt->switchAnimation((uint8_t)idleAnim, true);
         }
     }
     animationCtrl->play();
@@ -171,6 +181,11 @@ TileType MovementComponent::isTileAt(int tileX, int tileZ)
 
     // else use collision data
     return (TileType)config.collisionMap[(tileZ * config.mapWidth) + tileX];
+}
+
+void MovementComponent::setAnimatorComponent(ModelAnimatorComponent* animation)
+{
+    animationCmpt = animation;
 }
 
 bool MovementComponent::isTileWalkable(ae::q20_12_t worldX, ae::q20_12_t worldZ)

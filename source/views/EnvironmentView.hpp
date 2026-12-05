@@ -11,6 +11,7 @@
 // components
 #include "components/DialogueComponent.hpp"
 #include "components/GraphicsComponent.hpp"
+#include "components/ModelComponent.hpp"
 #include "components/MovementComponent.hpp"
 #include "components/MusicComponent.hpp"
 #include "components/SFXComponent.hpp"
@@ -171,6 +172,7 @@ class EnvironmentView : public BaseView
     TextComponent* text = nullptr;
     TextComponent* textSub = nullptr;
     TextComponent* textSubAlt = nullptr;
+    ModelComponent* modelCmpt = nullptr;
     TextComponent* textSubOptions = nullptr;
 
     AnimationController* animationCtrl = AnimationController::getInstance();
