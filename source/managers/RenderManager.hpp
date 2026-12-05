@@ -157,7 +157,16 @@ class RenderManager : public ae::Manager, public ae::Singleton<RenderManager>
      * @param y How much to rotate on the y-axis
      * @param z How much to rotate on the z axis
      */
-    void rotateMatrixEuler(int32_t x, int32_t y, int32_t z);
+    void rotateMatrixEuler(ae::q20_12_t x, ae::q20_12_t y, ae::q20_12_t z);
+
+    /**
+     * @brief Rotates the current matrix by the given euler angles.
+     *
+     * @param x How much to rotate on the x-axis
+     * @param y How much to rotate on the y-axis
+     * @param z How much to rotate on the z axis
+     */
+    void rotateMatrixEuler(ae::angle16_t x, ae::angle16_t y, ae::angle16_t z);
 
     /**
      * @brief Rotates the current matrix by the given quaternion values
