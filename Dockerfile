@@ -28,20 +28,20 @@ ENV DEBIAN_FRONTEND=noninteractive
 # ccache        – compiler cache for faster rebuilds (CI manages cache via actions/cache)
 # ninja-build   – fast multi-core build generator
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential=12.10ubuntu1 \
-    cmake=3.28.3-1build7 \
-    ninja-build=1.11.1-2 \
-    ffmpeg=7:6.1.1-3ubuntu5 \
-    mtools=4.0.43-1build1 \
-    libblas3=3.12.0-3build1.1 \
-    liblapack3=3.12.0-3build1.1 \
-    python3=3.12.3-0ubuntu2.1 \
-    python3-pip=24.0+dfsg-1ubuntu1.3 \
-    python3-venv=3.12.3-0ubuntu2.1 \
-    zip=3.0-13ubuntu0.2 \
-    gzip=1.12-1ubuntu3.2 \
-    git-lfs=3.4.1-1ubuntu0.4 \
-    ccache=4.9.1-1 \
+    build-essential \
+    cmake \
+    ninja-build \
+    ffmpeg \
+    mtools \
+    libblas3 \
+    liblapack3 \
+    python3 \
+    python3-pip \
+    python3-venv \
+    zip \
+    gzip \
+    git-lfs \
+    ccache \
     && git lfs install --system \
     && rm -rf /var/lib/apt/lists/*
 
