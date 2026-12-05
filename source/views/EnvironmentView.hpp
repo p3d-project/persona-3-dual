@@ -20,8 +20,6 @@
 #include "components/screens/DialogueScreen.hpp"
 #include "components/screens/MenuHUDScreen.hpp"
 #include "components/screens/PauseMenuScreen.hpp"
-// controllers
-#include "controllers/AnimationController.hpp"
 // managers
 #include "managers/RenderManager.hpp"
 //systems
@@ -175,7 +173,6 @@ class EnvironmentView : public BaseView
     ModelComponent* modelCmpt = nullptr;
     TextComponent* textSubOptions = nullptr;
 
-    AnimationController* animationCtrl = AnimationController::getInstance();
     MusicComponent* musicCmpt = nullptr;
     SFXComponent* sfxCmpt = nullptr;
 

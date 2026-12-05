@@ -1,7 +1,6 @@
 #include "EnvironmentView.hpp"
 #include "core/globals.hpp"
 #include "core/logger.hpp"
-#include "models/makoto.hpp"
 #include "systems/BattleSystem.hpp"
 
 #include <nds.h>
@@ -41,35 +40,6 @@ const unsigned int* EnvironmentView::loadBitmap(const std::string& path, Graphic
 {
     asset = graphics->loadGraphic(path);
     return reinterpret_cast<const unsigned int*>(asset.tiles);
-}
-
-void EnvironmentView::setupModel()
-{
-    GraphicAsset modelTextures[MODEL_MAKOTO_TEX_COUNT] = {};
-    const unsigned int* bitmapsMakoto[MODEL_MAKOTO_TEX_COUNT] = {nullptr};
-
-    const std::string basePath = fatBasePath + "models/makoto/";
-
-    // load textures
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_0] =
-        loadBitmap(basePath + "makoto_texture_0", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_0]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_1] =
-        loadBitmap(basePath + "makoto_texture_1", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_1]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_2] =
-        loadBitmap(basePath + "makoto_texture_2", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_2]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_3] =
-        loadBitmap(basePath + "makoto_texture_3", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_3]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_4] =
-        loadBitmap(basePath + "makoto_texture_4", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_4]);
-
-    makoto_loadTextures(*animationCtrl, (const unsigned int**)bitmapsMakoto);
-
-    // unload texture graphics
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_0]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_1]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_2]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_3]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_4]);
 }
 
 // -------------------------------------------------
@@ -198,11 +168,6 @@ void EnvironmentView::init()
 
     setupCamera();
     ae::broadcastEvent(Event::ConfigureCamera(camConfig));
-
-    // setup character model (identical across rooms)
-    std::string modelPath = fatBasePath + "models/";
-    animationCtrl->loadModel((modelPath + "makoto/makoto.bin").c_str());
-    setupModel();
 
     // setup main screen text engine
     int bgText = bgInit(3, BgType_Bmp8, BgSize_B8_256x256, 0, 0);
@@ -471,15 +436,6 @@ ViewState EnvironmentView::update()
         env.drawBillboards(Globals::enableBillboards, camPos.eye.x, camPos.eye.y, camPos.eye.z);
         glPopMatrix(1);
 
-        // model
-        glPushMatrix();
-
-        glTranslatef32(charPos.x.raw_value(), charPos.y.raw_value(), charPos.z.raw_value());
-        glRotateYi(MathManager::getInstance().degreesToCyclicAngle(charPos.facingAngle));
-        glPolyFmt(POLY_ALPHA(31) | POLY_CULL_BACK | POLY_FOG | POLY_ID(1));
-        animationCtrl->render();
-        glPopMatrix(1);
-
         glFlush(0);
 
         if (Globals::enableDebugPrint)
@@ -520,8 +476,6 @@ ViewState EnvironmentView::update()
         break;
     }
     }
-
-    animationCtrl->update();
 
     return ViewState::KEEP_CURRENT;
 }
@@ -565,9 +519,6 @@ void EnvironmentView::cleanup()
     dbEntry = nullptr;
 
     dialogueFirstLine = nullptr;
-
-    animationCtrl->unloadTextures();
-    animationCtrl->stop();
 
     env.cleanup();
 
