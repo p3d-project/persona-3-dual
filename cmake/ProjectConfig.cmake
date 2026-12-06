@@ -33,7 +33,15 @@ set(P3D_BLOCKSDS_LIBRARY_DIRS
 set(P3D_PROJECT_VENV_PYTHON "$ENV{HOME}/.venv/bin/python3")
 
 if(EXISTS "${P3D_PROJECT_VENV_PYTHON}")
-    set(Python3_EXECUTABLE "${P3D_PROJECT_VENV_PYTHON}" CACHE FILEPATH "Python interpreter for project tools" FORCE)
+    execute_process(
+        COMMAND "${P3D_PROJECT_VENV_PYTHON}" --version
+        RESULT_VARIABLE _P3D_VENV_PYTHON_RC
+        OUTPUT_QUIET
+        ERROR_QUIET
+    )
+    if(_P3D_VENV_PYTHON_RC EQUAL 0)
+        set(Python3_EXECUTABLE "${P3D_PROJECT_VENV_PYTHON}" CACHE FILEPATH "Python interpreter for project tools" FORCE)
+    endif()
 endif()
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
@@ -46,20 +54,12 @@ file(GLOB_RECURSE P3D_GAME_HEADERS CONFIGURE_DEPENDS
 )
 file(GLOB_RECURSE P3D_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/source/*.cpp)
 
-file(GLOB P3D_DIALOGUE_INPUTS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/assets/dialogue/*.dlg)
-set(P3D_GENERATED_DIALOGUE_SOURCES "")
-
-foreach(dlg IN LISTS P3D_DIALOGUE_INPUTS)
-    get_filename_component(dialogue_stem "${dlg}" NAME_WE)
-    list(APPEND P3D_GENERATED_DIALOGUE_SOURCES "${CMAKE_SOURCE_DIR}/source/dialogue/${dialogue_stem}_dialogue.cpp")
-endforeach()
-
 list(FILTER P3D_GAME_HEADERS EXCLUDE REGEX "/source/(maps|models|dialogue)/")
 list(FILTER P3D_GAME_SOURCES EXCLUDE REGEX "/source/(maps|models|dialogue)/")
 
 set(P3D_MAIN_CPP ${CMAKE_SOURCE_DIR}/source/main.cpp)
 
-if(P3D_BUILD_NDS OR P3D_BUILD_PC OR P3D_BUILD_WEB OR P3D_BUILD_3DS OR P3D_BUILD_ANDROID OR P3D_BUILD_IOS)
+if(P3D_BUILD_NDS OR P3D_BUILD_PC OR P3D_BUILD_WEB)
     set(P3D_GAME_LIBRARY_SOURCES ${P3D_GAME_SOURCES})
     list(REMOVE_ITEM P3D_GAME_LIBRARY_SOURCES ${P3D_MAIN_CPP})
     if(P3D_BUILD_NDS AND NOT P3D_USE_BUNDLED_AEGIS_ENGINE)
@@ -79,9 +79,7 @@ endif()
 
 if(P3D_USE_BUNDLED_AEGIS_ENGINE)
     set(AE_BUILD_NDS ${P3D_BUILD_NDS} CACHE BOOL "Build Aegis Engine NDS sources" FORCE)
-    if(P3D_BUILD_3DS)
-        set(AE_PLATFORM "3DS" CACHE STRING "Target HAL platform" FORCE)
-    elseif(P3D_BUILD_PC OR P3D_BUILD_WEB OR P3D_BUILD_ANDROID OR P3D_BUILD_IOS)
+    if(P3D_BUILD_PC OR P3D_BUILD_WEB)
         set(AE_PLATFORM "SDL3" CACHE STRING "Target HAL platform" FORCE)
     elseif(P3D_BUILD_NDS)
         set(AE_PLATFORM "NDS" CACHE STRING "Target HAL platform" FORCE)

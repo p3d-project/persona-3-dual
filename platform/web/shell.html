@@ -107,11 +107,16 @@
     function unlockWebAudio() {
       canvasEl.focus();
       try {
-        if (window.SDL3 && window.SDL3.audioContext && window.SDL3.audioContext.state === 'suspended') {
-          window.SDL3.audioContext.resume();
-        }
-        if (typeof Module !== 'undefined' && Module.SDL3 && Module.SDL3.audioContext && Module.SDL3.audioContext.state === 'suspended') {
-          Module.SDL3.audioContext.resume();
+        var ctx = (window.SDL3 && window.SDL3.audioContext)
+          || (typeof Module !== 'undefined' && Module.SDL3 && Module.SDL3.audioContext);
+        if (ctx) {
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+          if (ctx.state === 'running') {
+            window.removeEventListener('pointerdown', unlockWebAudio);
+            window.removeEventListener('keydown', unlockWebAudio);
+          }
         }
       } catch (e) {}
     }

@@ -33,22 +33,6 @@
             }
         },
         {
-            "name": "nds-debug",
-            "displayName": "NDS Debug",
-            "generator": "Ninja",
-            "binaryDir": "${sourceDir}/out/build/nds-debug",
-            "toolchainFile": "${sourceDir}/cmake/toolchains/blocksds-arm9.cmake",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug",
-                "CMAKE_C_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
-                "CMAKE_CXX_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
-                "P3D_BUILD_TESTS": "OFF",
-                "P3D_ENABLE_ASSETS": "ON",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_BUILD_NDS": "ON"
-            }
-        },
-        {
             "name": "nds-debug-sdcard",
             "displayName": "NDS Debug (with sdcard)",
             "generator": "Ninja",
@@ -56,8 +40,8 @@
             "toolchainFile": "${sourceDir}/cmake/toolchains/blocksds-arm9.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "CMAKE_C_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
-                "CMAKE_CXX_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
+                "CMAKE_C_FLAGS_DEBUG": "-O2 -DNDEBUG -ggdb",
+                "CMAKE_CXX_FLAGS_DEBUG": "-O2 -DNDEBUG -ggdb",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "ON",
                 "P3D_ENABLE_SDCARD": "ON",
@@ -185,36 +169,6 @@
             }
         },
         {
-            "name": "pc-macos-arm64",
-            "displayName": "PC macOS Apple Silicon (arm64, SDL3)",
-            "binaryDir": "${sourceDir}/out/build/pc-macos-arm64",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release",
-                "CMAKE_OSX_ARCHITECTURES": "arm64",
-                "P3D_BUILD_NDS": "OFF",
-                "P3D_BUILD_PC": "ON",
-                "P3D_BUILD_TESTS": "OFF",
-                "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
-            }
-        },
-        {
-            "name": "pc-macos-x86_64",
-            "displayName": "PC macOS Intel (x86_64, SDL3)",
-            "binaryDir": "${sourceDir}/out/build/pc-macos-x86_64",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release",
-                "CMAKE_OSX_ARCHITECTURES": "x86_64",
-                "P3D_BUILD_NDS": "OFF",
-                "P3D_BUILD_PC": "ON",
-                "P3D_BUILD_TESTS": "OFF",
-                "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
-            }
-        },
-        {
             "name": "pc-macos-universal",
             "displayName": "PC macOS Universal (arm64 + x86_64, SDL3)",
             "binaryDir": "${sourceDir}/out/build/pc-macos-universal",
@@ -255,96 +209,6 @@
                 "CMAKE_BUILD_TYPE": "Debug",
                 "P3D_BUILD_NDS": "OFF",
                 "P3D_BUILD_WEB": "ON",
-                "P3D_BUILD_TESTS": "OFF",
-                "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
-            }
-        },
-        {
-            "name": "3ds-release",
-            "displayName": "Nintendo 3DS Release (libctru + citro3d)",
-            "generator": "Ninja",
-            "binaryDir": "${sourceDir}/out/build/3ds-release",
-            "toolchainFile": "${sourceDir}/cmake/toolchains/3ds-devkitarm.cmake",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release",
-                "P3D_BUILD_NDS": "OFF",
-                "P3D_BUILD_3DS": "ON",
-                "P3D_BUILD_TESTS": "OFF",
-                "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
-            }
-        },
-        {
-            "name": "android-arm64",
-            "displayName": "Android arm64-v8a (NDK + SDL3)",
-            "generator": "Ninja",
-            "binaryDir": "${sourceDir}/out/build/android-arm64",
-            "toolchainFile": "$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release",
-                "ANDROID_ABI": "arm64-v8a",
-                "ANDROID_PLATFORM": "android-24",
-                "ANDROID_STL": "c++_shared",
-                "P3D_BUILD_NDS": "OFF",
-                "P3D_BUILD_ANDROID": "ON",
-                "P3D_BUILD_TESTS": "OFF",
-                "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
-            }
-        },
-        {
-            "name": "android-x86_64",
-            "displayName": "Android x86_64 (NDK + SDL3)",
-            "generator": "Ninja",
-            "binaryDir": "${sourceDir}/out/build/android-x86_64",
-            "toolchainFile": "$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release",
-                "ANDROID_ABI": "x86_64",
-                "ANDROID_PLATFORM": "android-24",
-                "ANDROID_STL": "c++_shared",
-                "P3D_BUILD_NDS": "OFF",
-                "P3D_BUILD_ANDROID": "ON",
-                "P3D_BUILD_TESTS": "OFF",
-                "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
-            }
-        },
-        {
-            "name": "ios-simulator",
-            "displayName": "iOS Simulator (macOS Xcode + SDL3)",
-            "generator": "Xcode",
-            "binaryDir": "${sourceDir}/out/build/ios-simulator",
-            "cacheVariables": {
-                "CMAKE_SYSTEM_NAME": "iOS",
-                "CMAKE_OSX_SYSROOT": "iphonesimulator",
-                "CMAKE_OSX_ARCHITECTURES": "arm64;x86_64",
-                "CMAKE_OSX_DEPLOYMENT_TARGET": "14.0",
-                "P3D_BUILD_NDS": "OFF",
-                "P3D_BUILD_IOS": "ON",
-                "P3D_BUILD_TESTS": "OFF",
-                "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
-            }
-        },
-        {
-            "name": "ios-device",
-            "displayName": "iOS Device arm64 (macOS Xcode + SDL3)",
-            "generator": "Xcode",
-            "binaryDir": "${sourceDir}/out/build/ios-device",
-            "cacheVariables": {
-                "CMAKE_SYSTEM_NAME": "iOS",
-                "CMAKE_OSX_SYSROOT": "iphoneos",
-                "CMAKE_OSX_ARCHITECTURES": "arm64",
-                "CMAKE_OSX_DEPLOYMENT_TARGET": "14.0",
-                "P3D_BUILD_NDS": "OFF",
-                "P3D_BUILD_IOS": "ON",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "OFF",
                 "P3D_ENABLE_SDCARD": "OFF",
@@ -406,7 +270,7 @@
         },
         {
             "name": "pc-debug",
-            "displayName": "Build Native PC Debug (SDL2 + OpenGL 3.3)",
+            "displayName": "Build Native PC Debug (SDL3 + OpenGL 3.3)",
             "configurePreset": "pc-debug",
             "targets": [
                 "p3d_pc"
@@ -414,7 +278,7 @@
         },
         {
             "name": "pc-release",
-            "displayName": "Build Native PC Release (SDL2 + OpenGL 3.3)",
+            "displayName": "Build Native PC Release (SDL3 + OpenGL 3.3)",
             "configurePreset": "pc-release",
             "targets": [
                 "p3d_pc"
@@ -445,22 +309,6 @@
             ]
         },
         {
-            "name": "pc-macos-arm64",
-            "displayName": "Build PC macOS arm64",
-            "configurePreset": "pc-macos-arm64",
-            "targets": [
-                "p3d_pc"
-            ]
-        },
-        {
-            "name": "pc-macos-x86_64",
-            "displayName": "Build PC macOS x86_64",
-            "configurePreset": "pc-macos-x86_64",
-            "targets": [
-                "p3d_pc"
-            ]
-        },
-        {
             "name": "pc-macos-universal",
             "displayName": "Build PC macOS Universal",
             "configurePreset": "pc-macos-universal",
@@ -482,46 +330,6 @@
             "configurePreset": "web-debug",
             "targets": [
                 "p3d_web"
-            ]
-        },
-        {
-            "name": "3ds-release",
-            "displayName": "Build Nintendo 3DS (.3dsx)",
-            "configurePreset": "3ds-release",
-            "targets": [
-                "p3d_3ds_3dsx"
-            ]
-        },
-        {
-            "name": "android-arm64",
-            "displayName": "Build Android arm64-v8a (libmain.so)",
-            "configurePreset": "android-arm64",
-            "targets": [
-                "p3d_android"
-            ]
-        },
-        {
-            "name": "android-x86_64",
-            "displayName": "Build Android x86_64 (libmain.so)",
-            "configurePreset": "android-x86_64",
-            "targets": [
-                "p3d_android"
-            ]
-        },
-        {
-            "name": "ios-simulator",
-            "displayName": "Build iOS Simulator (.app)",
-            "configurePreset": "ios-simulator",
-            "targets": [
-                "p3d_ios"
-            ]
-        },
-        {
-            "name": "ios-device",
-            "displayName": "Build iOS Device (.app)",
-            "configurePreset": "ios-device",
-            "targets": [
-                "p3d_ios"
             ]
         }
     ],

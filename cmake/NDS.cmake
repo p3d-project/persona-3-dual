@@ -122,6 +122,7 @@ else()
 endif()
 
 add_executable(p3d_arm9_elf ${P3D_MAIN_CPP} ${P3D_LINK_EXTRA_OBJECTS})
+# Link aegis::engine directly before the --start-group stdc++ block so GNU ld resolves libstdc++ symbols
 target_link_libraries(p3d_arm9_elf PRIVATE p3d_game)
 if(TARGET aegis::engine)
     target_link_libraries(p3d_arm9_elf PRIVATE aegis::engine)

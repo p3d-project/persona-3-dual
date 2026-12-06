@@ -3,10 +3,10 @@ name: Build ROM
 on:
   push:
     branches: [main, master]
-    paths-ignore: ['tools/**', 'docs/**', 'unistore/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
+    paths-ignore: ['tools/**', 'docs/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
   pull_request:
     branches: [main, master]
-    paths-ignore: ['tools/**', 'docs/**', 'unistore/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
+    paths-ignore: ['tools/**', 'docs/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
   workflow_dispatch:
 
 concurrency:
@@ -123,20 +123,6 @@ jobs:
           ccache -z  # Zero stats so per-run hit rate is visible in the log
 
       # --- 3. Build & compile ---
-      - name: Ensure required build tools are present
-        run: |
-          MISSING_PACKAGES=""
-          if ! command -v cmake >/dev/null 2>&1; then
-            MISSING_PACKAGES="${MISSING_PACKAGES} cmake"
-          fi
-          if ! command -v ninja >/dev/null 2>&1; then
-            MISSING_PACKAGES="${MISSING_PACKAGES} ninja-build"
-          fi
-          if [ -n "${MISSING_PACKAGES}" ]; then
-            apt-get update
-            apt-get install -y --no-install-recommends ${MISSING_PACKAGES}
-          fi
-
       - name: Generate version tag
         id: version
         if: github.event_name != 'pull_request'
@@ -271,7 +257,7 @@ jobs:
           cmake --build --preset build-aegis-engine-tests -j"$(nproc)"
           ctest --preset test-aegis-engine-host
 
-  # 4. Containerized Multi-Platform Builds (Linux x86_64/ARM64, Windows x86_64, 3DS, Android)
+  # 4. Containerized Multi-Platform PC Builds (Linux x86_64/ARM64, Windows x86_64)
   build-multiplatform-linux-container:
     needs: build
     runs-on: ubuntu-latest
@@ -293,12 +279,6 @@ jobs:
           - name: windows-x86_64
             preset: pc-windows-x86_64
             artifact: out/build/pc-windows-x86_64/persona-3-dual-pc.exe
-          - name: nintendo-3ds
-            preset: 3ds-release
-            artifact: out/build/3ds-release/persona-3-dual.3dsx
-          - name: android-arm64
-            preset: android-arm64
-            artifact: out/build/android-arm64/libmain.so
     steps:
       - uses: actions/checkout@v4
         with:
@@ -425,44 +405,21 @@ jobs:
               });
             }
 
-  # 6. Apple Platforms (macOS Universal & iOS Simulator/Device)
-  build-apple:
+  # 6. macOS Universal Build
+  build-macos:
     needs: build
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: macos-universal
-            preset: pc-macos-universal
-            artifact: out/build/pc-macos-universal/persona-3-dual-pc
-            extra_build_flags: ""
-          - name: ios-simulator
-            preset: ios-simulator
-            artifact: out/build/ios-simulator/Release-iphonesimulator/Persona3Dual.app
-            extra_build_flags: "-- -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO"
-          - name: ios-device
-            preset: ios-device
-            artifact: out/build/ios-device/Release-iphoneos/Persona3Dual.app
-            extra_build_flags: "-- -sdk iphoneos CODE_SIGNING_ALLOWED=NO"
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Download compiled data
-        uses: actions/download-artifact@v4
-        with:
-          name: p3d-compiled-data
-          path: ${{ github.workspace }}
-      - name: Extract compiled data
-        run: unzip -oq data.zip
-      - name: Configure and build ${{ matrix.name }}
+      - name: Configure and build macos-universal
         run: |
-          cmake --preset "${{ matrix.preset }}"
-          cmake --build --preset "${{ matrix.preset }}" --parallel ${{ matrix.extra_build_flags }}
-      - name: Upload ${{ matrix.name }} artifact
+          cmake --preset pc-macos-universal
+          cmake --build --preset pc-macos-universal --parallel
+      - name: Upload macos-universal artifact
         uses: actions/upload-artifact@v4
         with:
-          name: p3d-${{ matrix.name }}
-          path: ${{ matrix.artifact }}
+          name: p3d-macos-universal
+          path: out/build/pc-macos-universal/persona-3-dual-pc
           retention-days: 7

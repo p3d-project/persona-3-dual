@@ -14,9 +14,6 @@ if(NOT DEFINED P3D_GRIT_EXECUTABLE OR "${P3D_GRIT_EXECUTABLE}" STREQUAL "")
     set(P3D_GRIT_EXECUTABLE "grit")
 endif()
 
-if(NOT DEFINED P3D_PAWNCC_EXECUTABLE OR "${P3D_PAWNCC_EXECUTABLE}" STREQUAL "")
-    set(P3D_PAWNCC_EXECUTABLE "pawncc")
-endif()
 set(ASSETS_DIR "${P3D_SOURCE_DIR}/assets")
 set(DATA_DIR "${P3D_SOURCE_DIR}/data")
 set(SOURCE_DIR "${P3D_SOURCE_DIR}/source")
@@ -86,22 +83,6 @@ function(p3d_grit_flags_for_png png out_var)
 
     set(${out_var} ${grit_flags} PARENT_SCOPE)
 endfunction()
-
-p3d_group_enabled(dialogue P3D_RUN_DIALOGUE)
-
-if(P3D_RUN_DIALOGUE)
-    # Dialogue .dlg -> source/dialogue/*_dialogue.cpp
-    file(GLOB DIALOGUE_FILES "${ASSETS_DIR}/dialogue/*.dlg")
-
-    foreach(dlg IN LISTS DIALOGUE_FILES)
-        get_filename_component(stem "${dlg}" NAME_WE)
-        file(MAKE_DIRECTORY "${SOURCE_DIR}/dialogue")
-        p3d_run(
-            WORKING_DIRECTORY "${SOURCE_DIR}/dialogue"
-            COMMAND "${P3D_PYTHON_EXECUTABLE}" "${TOOLS_DIR}/build_asset.py" "${dlg}" "${stem}"
-        )
-    endforeach()
-endif()
 
 p3d_group_enabled(music P3D_RUN_MUSIC)
 

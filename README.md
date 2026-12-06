@@ -10,7 +10,7 @@ A Nintendo DS demake of **Persona 3**, developed in C++. Based on the **Persona 
 
 ![C++](https://img.shields.io/badge/C++-%2300599C.svg?logo=c%2B%2B&logoColor=white)
 ![Python](https://img.shields.io/badge/python-3670A0?logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-NDS%20%7C%20PC%20%7C%20Web%20%7C%203DS%20%7C%20Android%20%7C%20iOS-red?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-NDS%20%7C%20PC%20%7C%20Web-red?style=flat-square)
 ![Engine](https://img.shields.io/badge/engine-Aegis%20Engine%20(BlocksDS%20%2B%20SDL3)-blue)
 
 [![Discord](https://img.shields.io/discord/1498850477545357482?label=Discord&logo=discord&style=flat-square&color=5865F2)](https://discord.gg/CQnkc5gS6a)
@@ -26,7 +26,7 @@ See [Installing the Game](https://docs.p3dual.com/guides/install-game/) for deta
 
 ## Building & Running
 
-Persona 3 Dual uses **CMake Presets** and the **Aegis Engine** compile-time HAL (`NDS`, `NULL`, `SDL3`) to build for **Nintendo DS**, **Desktop PC** (Windows, Linux, macOS), **Web (Emscripten / WebGL 2.0)**, **Nintendo 3DS**, **Android**, and **iOS** using the exact same `data/` directory.
+Persona 3 Dual uses **CMake Presets** and the **Aegis Engine** compile-time HAL (`NDS`, `NULL`, `SDL3`) to build for **Nintendo DS**, **Desktop PC** (Windows, Linux, macOS), and **Web (Emscripten / WebGL 2.0)** using the exact same `data/` directory.
 
 ### Build Presets
 
@@ -39,13 +39,10 @@ Persona 3 Dual uses **CMake Presets** and the **Aegis Engine** compile-time HAL 
 | `pc-debug` / `pc-release` | Native PC (SDL3 + OpenGL 3.3) | Native Host or Docker | `out/build/pc-debug/persona-3-dual-pc` (`.exe` on Windows) |
 | `pc-windows-x86_64` | Windows x86_64 (MinGW-w64 + SDL3) | Docker / Dev Container | `out/build/pc-windows-x86_64/persona-3-dual-pc.exe` |
 | `pc-linux-x86_64` / `pc-linux-arm64` | Linux x86_64 / ARM64 (SDL3) | Docker / Dev Container | `out/build/pc-linux-*/persona-3-dual-pc` |
-| `pc-macos-arm64` / `pc-macos-x86_64` / `pc-macos-universal` | macOS (Apple Silicon / Intel / Universal2) | Native macOS / CI (`macos-latest`) | `out/build/pc-macos-*/persona-3-dual-pc` |
+| `pc-macos-universal` | macOS Universal2 (Apple Silicon + Intel) | Native macOS / CI (`macos-latest`) | `out/build/pc-macos-universal/persona-3-dual-pc` |
 | `web-release` / `web-debug` | Web (Emscripten + SDL3 + WebGL 2.0) | Docker / Dev Container | `out/build/web-release/index.html` (+ `.js`, `.wasm`, `.data`) |
-| `3ds-release` | Nintendo 3DS (`libctru` + `citro3d` PICA200 GPU) | Docker / Dev Container | `out/build/3ds-release/persona-3-dual.3dsx` |
-| `android-arm64` / `android-x86_64` | Android (NDK + SDL3) | Docker / Dev Container | `out/build/android-*/libmain.so` (or Gradle `.apk`) |
-| `ios-simulator` / `ios-device` | iOS (Xcode + SDL3 + GLES 3.0) | Native macOS / CI (`macos-latest`) | `out/build/ios-*/Debug-*/Persona3Dual.app` |
 
-> **Dev Container & Apple SDK Note:** The Dev Container ([Dockerfile](Dockerfile)) runs as `linux/amd64` (works natively on x86_64 and via Rosetta 2 on Apple Silicon Macs) and includes BlocksDS, Linux/Windows cross-compilers, Emscripten, devkitPro 3DS, and Android NDK. If you pull updates to `Dockerfile`, run **Dev Containers: Rebuild Container** in VS Code. Because Apple's `MacOSX.sdk` / `iPhoneOS.sdk` cannot be redistributed in Linux Docker images, build **macOS & iOS** natively on macOS (or via GitHub Actions `macos-latest`).
+> **Dev Container & macOS Note:** The Dev Container ([Dockerfile](Dockerfile)) includes BlocksDS (Nintendo DS), Linux/Windows cross-compilers, and Emscripten (Web). If you pull updates to `Dockerfile`, run **Dev Containers: Rebuild Container** in VS Code. Because Apple's `MacOSX.sdk` cannot be redistributed in Linux Docker images, build **macOS** natively on macOS (or via GitHub Actions `macos-latest`).
 
 ---
 
@@ -84,52 +81,7 @@ python3 -m http.server 8080 --directory out/build/web-release
 ```
 > **Live PR Previews:** Every Pull Request automatically builds the WebAssembly bundle and deploys it to a stable per-PR GitHub Pages URL (`https://<owner>.github.io/<repo>/pr-preview/pr-<NUMBER>/`). Pushing new commits to the PR updates the same URL in place, and closing the PR cleans it up automatically. Make sure **Settings → Pages → Source** is set to the `gh-pages` branch.
 
-#### 3. Nintendo 3DS (`.3dsx`)
-```bash
-# Inside Dev Container / Docker (with $DEVKITPRO active)
-cmake --preset 3ds-release
-cmake --build --preset 3ds-release --parallel
-```
-Copy `out/build/3ds-release/persona-3-dual.3dsx` and `data/` (plus `assets/sfx/` as `data/sfx/` for sound effects) to `sdmc:/3ds/persona-3-dual/` on your 3DS SD card (or Citra/Azahar `sdmc/3ds/persona-3-dual/`).
-
-#### 4. Android (`.so` / `.apk` & Android Studio)
-```bash
-# Direct NDK shared library build inside Dev Container / Docker
-cmake --preset android-arm64
-cmake --build --preset android-arm64 --parallel
-
-# Build debug APK via Gradle (bundles data/ into APK assets)
-cd platform/android && gradle assembleDebug
-```
-
-**Launching in Android Studio (Emulator or USB Device):**
-1. Open **Android Studio** → **Open** → select the `platform/android` folder in this repository.
-2. Wait for Gradle sync to finish (it compiles the CMake/SDL3 native library and bundles `data/` automatically).
-3. In the top toolbar, pick an **Android Emulator (AVD)** (e.g., Pixel API 34+, `arm64-v8a` on Apple Silicon or `x86_64` on Intel) or connect a physical Android device with USB Debugging enabled.
-4. Click **Run (▶)** to build, install, and launch `Persona 3 Dual`.
-
-**Or install & launch an already-built APK from Terminal (`adb`):**
-```bash
-adb install -r platform/android/app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n com.p3dproject.persona3dual/.MainActivity
-```
-
-#### 5. iOS (macOS + Xcode)
-```bash
-# Build for iOS Simulator (on native macOS host, not inside Dev Container)
-cmake --preset ios-simulator
-cmake --build --preset ios-simulator -- -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO
-
-# Launch in iOS Simulator from terminal
-open -a Simulator
-xcrun simctl install booted out/build/ios-simulator/Debug-iphonesimulator/Persona3Dual.app
-xcrun simctl launch --console booted com.p3dproject.persona3dual
-
-# Or open the generated Xcode project to run/sign on Simulator or an iPhone/iPad:
-open out/build/ios-simulator/persona_3_dual.xcodeproj
-```
-
-#### 6. Nintendo DS & Host Unit Tests (Docker / Dev Container)
+#### 3. Nintendo DS & Host Unit Tests (Docker / Dev Container)
 ```bash
 # Nintendo DS ROM + sdcard.img (Debug or Release)
 cmake --preset debug
@@ -139,9 +91,9 @@ cmake --build --preset debug --parallel
 cmake --preset host-debug && cmake --build --preset build-host-tests --parallel && ctest --preset test-host
 ```
 
-### Controls (PC / Web / Gamepad / Mobile)
+### Controls (PC / Web / Gamepad)
 
-| Action | Keyboard | Gamepad / 3DS | Touch |
+| Action | Keyboard | Gamepad | Touch |
 | --- | --- | --- | --- |
 | D-Pad | Arrow Keys or `W` / `J` / `K` / `L` | D-Pad | — |
 | A (Confirm) | `Z` or `Space` | East (A) | — |

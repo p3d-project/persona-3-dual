@@ -1,14 +1,11 @@
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.28)
 
 project(persona_3_dual LANGUAGES C CXX)
 
 option(P3D_BUILD_TESTS "Build host-side unit tests" ON)
-option(P3D_BUILD_NDS "Build Nintendo DS ROM target (WIP)" OFF)
+option(P3D_BUILD_NDS "Build Nintendo DS ROM target" OFF)
 option(P3D_BUILD_PC "Build native PC (SDL3 + OpenGL 3.3) executable" OFF)
 option(P3D_BUILD_WEB "Build WebAssembly (Emscripten + SDL3 + WebGL 2.0) bundle" OFF)
-option(P3D_BUILD_3DS "Build Nintendo 3DS (.3dsx) via devkitARM + SDL3" OFF)
-option(P3D_BUILD_ANDROID "Build Android shared library (libmain.so) via NDK + SDL3" OFF)
-option(P3D_BUILD_IOS "Build iOS (.app bundle) via Xcode + SDL3" OFF)
 option(P3D_ENABLE_ASSETS "Enable CMake-driven asset generation target" ON)
 option(P3D_ENABLE_SDCARD "Enable CMake-driven sdcard packaging target" ON)
 option(P3D_USE_BUNDLED_AEGIS_ENGINE "Use bundled libs/aegis_engine CMake target" ON)
@@ -52,16 +49,4 @@ endif()
 
 if(P3D_BUILD_WEB)
     include(cmake/Web.cmake)
-endif()
-
-if(P3D_BUILD_3DS)
-    include(cmake/N3DS.cmake)
-endif()
-
-if(P3D_BUILD_ANDROID)
-    include(cmake/Android.cmake)
-endif()
-
-if(P3D_BUILD_IOS)
-    include(cmake/iOS.cmake)
 endif()
