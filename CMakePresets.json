@@ -263,7 +263,7 @@
         },
         {
             "name": "3ds-release",
-            "displayName": "Nintendo 3DS Release (devkitARM + SDL3)",
+            "displayName": "Nintendo 3DS Release (libctru + citro3d)",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/out/build/3ds-release",
             "toolchainFile": "${sourceDir}/cmake/toolchains/3ds-devkitarm.cmake",

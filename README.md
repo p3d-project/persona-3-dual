@@ -41,7 +41,7 @@ Persona 3 Dual uses **CMake Presets** and the **Aegis Engine** compile-time HAL 
 | `pc-linux-x86_64` / `pc-linux-arm64` | Linux x86_64 / ARM64 (SDL3) | Docker / Dev Container | `out/build/pc-linux-*/persona-3-dual-pc` |
 | `pc-macos-arm64` / `pc-macos-x86_64` / `pc-macos-universal` | macOS (Apple Silicon / Intel / Universal2) | Native macOS / CI (`macos-latest`) | `out/build/pc-macos-*/persona-3-dual-pc` |
 | `web-release` / `web-debug` | Web (Emscripten + SDL3 + WebGL 2.0) | Docker / Dev Container | `out/build/web-release/index.html` (+ `.js`, `.wasm`, `.data`) |
-| `3ds-release` | Nintendo 3DS (`devkitARM` + SDL3) | Docker / Dev Container | `out/build/3ds-release/persona-3-dual.3dsx` |
+| `3ds-release` | Nintendo 3DS (`libctru` + `citro3d` PICA200 GPU) | Docker / Dev Container | `out/build/3ds-release/persona-3-dual.3dsx` |
 | `android-arm64` / `android-x86_64` | Android (NDK + SDL3) | Docker / Dev Container | `out/build/android-*/libmain.so` (or Gradle `.apk`) |
 | `ios-simulator` / `ios-device` | iOS (Xcode + SDL3 + GLES 3.0) | Native macOS / CI (`macos-latest`) | `out/build/ios-*/Debug-*/Persona3Dual.app` |
 
