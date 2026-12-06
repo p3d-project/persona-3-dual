@@ -4,7 +4,7 @@
  * @author  ggmini
  */
 
-#include "globals.hpp"
+#include "Globals.hpp"
 
 bool Globals::enableBillboards = true;
 bool Globals::enableDebugPrint = false;

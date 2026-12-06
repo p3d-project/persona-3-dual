@@ -9,7 +9,7 @@
 #include "data/SpriteDb.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
-#ifdef __NDS__
+#if defined(AE_PLATFORM_NDS) || defined(AE_PLATFORM_SDL2)
 #include "core/Globals.hpp"
 #include "core/Logger.hpp"
 #endif
@@ -23,7 +23,7 @@ bool loadAssetsDb(entt::registry& registry, const std::string& path)
     const auto* db = aegis::io::loadFlatBuffer<P3D::AssetsDb>(path, P3D::VerifyAssetsDbBuffer, buffer);
     if (!db)
     {
-#ifdef __NDS__
+#if defined(AE_PLATFORM_NDS) || defined(AE_PLATFORM_SDL2)
         logMessage(LogSeverity::ERROR, "Failed to load AssetsDb from: " + path);
 #endif
         return false;
@@ -43,7 +43,7 @@ const P3D::AssetsDb* getAssetsDb(const entt::registry& registry)
 
 } // namespace p3d::db
 
-#ifdef __NDS__
+#if defined(AE_PLATFORM_NDS) || defined(AE_PLATFORM_SDL2)
 namespace
 {
 const P3D::AudioEntry* findAudioEntry(AudioType type, int id)

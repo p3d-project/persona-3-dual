@@ -107,6 +107,21 @@
                 "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON",
                 "P3D_BUILD_AEGIS_ENGINE_TESTS": "ON"
             }
+        },
+        {
+            "name": "pc-debug",
+            "displayName": "Native PC Debug (SDL2 + OpenGL 3.3)",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/out/build/pc-debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
         }
     ],
     "buildPresets": [
@@ -159,6 +174,14 @@
             "configurePreset": "aegis-engine-host-debug",
             "targets": [
                 "aegis_engine_test"
+            ]
+        },
+        {
+            "name": "pc-debug",
+            "displayName": "Build Native PC Debug (SDL2 + OpenGL 3.3)",
+            "configurePreset": "pc-debug",
+            "targets": [
+                "p3d_pc"
             ]
         }
     ],

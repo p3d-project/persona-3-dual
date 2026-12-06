@@ -4,6 +4,7 @@ project(persona_3_dual LANGUAGES C CXX)
 
 option(P3D_BUILD_TESTS "Build host-side unit tests" ON)
 option(P3D_BUILD_NDS "Build Nintendo DS ROM target (WIP)" OFF)
+option(P3D_BUILD_PC "Build native PC (SDL2 + OpenGL 3.3) executable" OFF)
 option(P3D_ENABLE_ASSETS "Enable CMake-driven asset generation target" ON)
 option(P3D_ENABLE_SDCARD "Enable CMake-driven sdcard packaging target" ON)
 option(P3D_USE_BUNDLED_AEGIS_ENGINE "Use bundled libs/aegis_engine CMake target" ON)
@@ -39,4 +40,8 @@ endif()
 
 if(P3D_BUILD_NDS)
     include(cmake/NDS.cmake)
+endif()
+
+if(P3D_BUILD_PC)
+    include(cmake/PC.cmake)
 endif()
