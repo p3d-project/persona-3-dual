@@ -27,10 +27,19 @@ ENV DEBIAN_FRONTEND=noninteractive
 # git-lfs       – large file storage (LFS pointers resolved during CI checkout)
 # ccache        – compiler cache for faster rebuilds (CI manages cache via actions/cache)
 # ninja-build   – fast multi-core build generator
+# libsdl2-dev           – native Linux PC HAL backend (SDL2)
+# libgl-dev             – OpenGL 3.3 Core headers/loader for Linux PC builds
+# pkg-config            – library discovery for Linux PC builds
+# g++-mingw-w64-x86-64  – Windows x86_64 cross-compiler (produces standalone .exe)
+# g++-aarch64/x86-64    – Linux cross-architecture compiler (arm64 <-> x86_64)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     cmake \
     ninja-build \
+    pkg-config \
+    libsdl2-dev \
+    libgl-dev \
+    g++-mingw-w64-x86-64 \
     ffmpeg \
     mtools \
     libblas3 \
@@ -42,6 +51,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gzip \
     git-lfs \
     ccache \
+    && ARCH="$(dpkg --print-architecture)" \
+    && if [ "$ARCH" = "amd64" ]; then apt-get install -y --no-install-recommends g++-aarch64-linux-gnu; \
+       elif [ "$ARCH" = "arm64" ]; then apt-get install -y --no-install-recommends g++-x86-64-linux-gnu; fi \
     && git lfs install --system \
     && rm -rf /var/lib/apt/lists/*
 

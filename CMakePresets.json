@@ -111,10 +111,116 @@
         {
             "name": "pc-debug",
             "displayName": "Native PC Debug (SDL2 + OpenGL 3.3)",
-            "generator": "Unix Makefiles",
             "binaryDir": "${sourceDir}/out/build/pc-debug",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-release",
+            "displayName": "Native PC Release (SDL2 + OpenGL 3.3)",
+            "binaryDir": "${sourceDir}/out/build/pc-release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-windows-x86_64",
+            "displayName": "PC Windows x86_64 (MinGW-w64 cross-compile)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/pc-windows-x86_64",
+            "toolchainFile": "${sourceDir}/cmake/toolchains/windows-x86_64-mingw.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-linux-x86_64",
+            "displayName": "PC Linux x86_64 (SDL2 + OpenGL 3.3)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/pc-linux-x86_64",
+            "toolchainFile": "${sourceDir}/cmake/toolchains/linux-x86_64.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-linux-arm64",
+            "displayName": "PC Linux ARM64 (SDL2 + OpenGL 3.3)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/pc-linux-arm64",
+            "toolchainFile": "${sourceDir}/cmake/toolchains/linux-arm64.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-macos-arm64",
+            "displayName": "PC macOS Apple Silicon (arm64)",
+            "binaryDir": "${sourceDir}/out/build/pc-macos-arm64",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_OSX_ARCHITECTURES": "arm64",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-macos-x86_64",
+            "displayName": "PC macOS Intel (x86_64)",
+            "binaryDir": "${sourceDir}/out/build/pc-macos-x86_64",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_OSX_ARCHITECTURES": "x86_64",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-macos-universal",
+            "displayName": "PC macOS Universal (arm64 + x86_64)",
+            "binaryDir": "${sourceDir}/out/build/pc-macos-universal",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_OSX_ARCHITECTURES": "arm64;x86_64",
                 "P3D_BUILD_NDS": "OFF",
                 "P3D_BUILD_PC": "ON",
                 "P3D_BUILD_TESTS": "OFF",
@@ -180,6 +286,62 @@
             "name": "pc-debug",
             "displayName": "Build Native PC Debug (SDL2 + OpenGL 3.3)",
             "configurePreset": "pc-debug",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-release",
+            "displayName": "Build Native PC Release (SDL2 + OpenGL 3.3)",
+            "configurePreset": "pc-release",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-windows-x86_64",
+            "displayName": "Build PC Windows x86_64 (.exe)",
+            "configurePreset": "pc-windows-x86_64",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-linux-x86_64",
+            "displayName": "Build PC Linux x86_64",
+            "configurePreset": "pc-linux-x86_64",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-linux-arm64",
+            "displayName": "Build PC Linux ARM64",
+            "configurePreset": "pc-linux-arm64",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-macos-arm64",
+            "displayName": "Build PC macOS arm64",
+            "configurePreset": "pc-macos-arm64",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-macos-x86_64",
+            "displayName": "Build PC macOS x86_64",
+            "configurePreset": "pc-macos-x86_64",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-macos-universal",
+            "displayName": "Build PC macOS Universal",
+            "configurePreset": "pc-macos-universal",
             "targets": [
                 "p3d_pc"
             ]
