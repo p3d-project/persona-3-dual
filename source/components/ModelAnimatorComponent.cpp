@@ -55,7 +55,7 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
     animations.resize(animCount);
     for (uint32_t i = 0; i < animCount; i++)
     {
-        Animation_N& anim = animations[i];
+        AnimationN& anim = animations[i];
 
         if (fread(&anim.name, 1, 32, f) != 32 || fread(&anim.numFrames, sizeof(int16_t), 1, f) != 1 ||
             fread(&anim.fps, sizeof(int16_t), 1, f) != 1)
@@ -215,7 +215,7 @@ void ModelAnimatorComponent::switchAnimation(uint8_t animIndex, bool loop)
     }
 }
 
-inline const NodeTrack* ModelAnimatorComponent::findNodeTrack(const Animation_N* anim, int32_t nodeIndex) const
+inline const NodeTrack* ModelAnimatorComponent::findNodeTrack(const AnimationN* anim, int32_t nodeIndex) const
 {
     if (!anim)
     {

@@ -197,7 +197,7 @@ void RenderManager::renderModelComponent(MDL3Model& model)
 
 void RenderManager::renderModelNode(const Node& node, const etl::vector<MDL3Texture, 5>& textures)
 {
-    for (const SubList_N& sl : node.subLists)
+    for (const SubListN& sl : node.subLists)
     {
         // Guard against texture ID's that are out of bounds or corrupted. Use no texture in that case.
         const int textureID =

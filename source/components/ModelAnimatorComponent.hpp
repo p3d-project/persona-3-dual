@@ -18,7 +18,7 @@ extern volatile int32_t frame;
 class ModelAnimatorComponent : public ae::Component
 {
   public:
-    static constexpr ae::ComponentTypeID TYPE_ID = static_cast<ae::ComponentTypeID>(ComponentType::ModelAnimator);
+    static constexpr ae::ComponentTypeID TYPE_ID = static_cast<ae::ComponentTypeID>(ComponentType::MODELANIMATOR);
 
     void init() override
     {
@@ -69,7 +69,7 @@ class ModelAnimatorComponent : public ae::Component
   private:
     std::unique_ptr<uint8_t[]> animArenaBuffer;
     std::unique_ptr<AnimArena> animArena;
-    etl::vector<Animation_N, MAX_ANIMATIONS> animations;
+    etl::vector<AnimationN, MAX_ANIMATIONS> animations;
 
     /**
      * @brief Helper function with guards to get the correct Node Track.
@@ -78,7 +78,7 @@ class ModelAnimatorComponent : public ae::Component
      * @param nodeIndex The node to find the track for
      * @return const NodeTrack* A pointer to the desired NodeTrack.
      */
-    inline const NodeTrack* findNodeTrack(const Animation_N* anim, int32_t nodeIndex) const;
+    inline const NodeTrack* findNodeTrack(const AnimationN* anim, int32_t nodeIndex) const;
 
     uint8_t currentAnimationIndex = 0;
     int16_t currentFrame = 0;
