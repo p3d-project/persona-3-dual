@@ -7,7 +7,9 @@
 # ==========================================
 # Base stage - used by GitHub Actions CI and inherited by devcontainer
 # ==========================================
-FROM skylyrac/blocksds:dev-v1.23.0 AS base
+FROM --platform=linux/amd64 devkitpro/devkitarm:latest AS devkitarm
+
+FROM --platform=linux/amd64 skylyrac/blocksds:dev-v1.23.0 AS base
 
 LABEL maintainer="The P3D Project"
 LABEL description="Multi-platform build environment for Persona 3 Dual (NDS, PC, Web, 3DS, Android)"
@@ -20,6 +22,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
     wget \
+    gnupg \
+    xz-utils \
     unzip \
     cmake \
     ninja-build \
@@ -63,17 +67,13 @@ RUN git clone --depth 1 https://github.com/emscripten-core/emsdk.git "${EMSDK}" 
     && "${EMSDK}/emsdk" install latest \
     && "${EMSDK}/emsdk" activate latest \
     && rm -rf "${EMSDK}/.git"
+ENV EM_CONFIG=${EMSDK}/.emscripten
 ENV PATH="${EMSDK}:${EMSDK}/upstream/emscripten:${PATH}"
 
 # ---- Nintendo 3DS (devkitPro / devkitARM + libctru + citro3d) ----
 ENV DEVKITPRO=/opt/devkitpro
 ENV DEVKITARM=${DEVKITPRO}/devkitARM
-RUN wget -q https://apt.devkitpro.org/install-devkitpro-pacman -O /tmp/install-dkp.sh \
-    && chmod +x /tmp/install-dkp.sh \
-    && yes | /tmp/install-dkp.sh \
-    && dkp-pacman -Syu --noconfirm 3ds-dev \
-    && rm -f /tmp/install-dkp.sh \
-    && dkp-pacman -Scc --noconfirm
+COPY --from=devkitarm /opt/devkitpro /opt/devkitpro
 ENV PATH="${DEVKITPRO}/tools/bin:${DEVKITARM}/bin:${PATH}"
 
 # ---- Android (SDK command-line tools + NDK r27c + Platform 34) ----
@@ -84,7 +84,7 @@ RUN mkdir -p "${ANDROID_HOME}/cmdline-tools" \
     && unzip -q /tmp/cmdline-tools.zip -d "${ANDROID_HOME}/cmdline-tools" \
     && mv "${ANDROID_HOME}/cmdline-tools/cmdline-tools" "${ANDROID_HOME}/cmdline-tools/latest" \
     && rm -f /tmp/cmdline-tools.zip \
-    && yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null \
+    && (yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true) \
     && "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" \
         "platform-tools" \
         "platforms;android-34" \

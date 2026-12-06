@@ -489,7 +489,7 @@
             "displayName": "Build Nintendo 3DS (.3dsx)",
             "configurePreset": "3ds-release",
             "targets": [
-                "p3d_3ds"
+                "p3d_3ds_3dsx"
             ]
         },
         {
