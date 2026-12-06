@@ -18,6 +18,7 @@ enum class BattlePhase
     ChooseTarget,
     ConfirmAllOutAttack,
     ShowAlert,
+    EnemyTurn,
 };
 
 struct BattleContext
@@ -34,6 +35,7 @@ struct BattleContext
     const P3D::Battle::SkillDef* pendingSkill = nullptr;
     bool targetHeal = false;
     bool advanceAfterAlert = false;
+    bool endBattleAfterAlert = false;
 
     std::string headerText;
     std::string alertMessage;

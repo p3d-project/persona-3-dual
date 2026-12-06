@@ -74,7 +74,11 @@ AudioDBEntry getAudioDBEntry(AudioType type, int id)
 std::string getAudioFilepath(AudioType type, int id)
 {
     const auto* entry = findAudioEntry(type, id);
-    return (entry && entry->filename()) ? entry->filename()->str() : "";
+    if (!entry || !entry->filename() || entry->filename()->size() == 0)
+    {
+        return "";
+    }
+    return aegis::io::getBasePath() + "music/" + entry->filename()->str() + ".qoa";
 }
 
 ae::q20_12_t getLoopStart(AudioType type, int id)

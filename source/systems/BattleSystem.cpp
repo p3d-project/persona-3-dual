@@ -204,18 +204,64 @@ void showBattleAlert(entt::registry& registry,
                      BattleContext& ctx,
                      const std::string& msg,
                      BattlePhase returnPhase,
-                     bool advanceAfter = false)
+                     bool advanceAfter = false,
+                     bool endAfter = false)
 {
     ctx.phase = BattlePhase::ShowAlert;
     ctx.alertReturnPhase = returnPhase;
     ctx.advanceAfterAlert = advanceAfter;
+    ctx.endBattleAfterAlert = endAfter;
     ctx.alertMessage = msg;
     if (auto* listW = findUIWidget(registry, "battle_menu", "battle_list"))
     {
         if (auto* list = etl::get_if<UIList>(&listW->data()))
         {
+            list->headerText = etl::string_view();
+            list->blinkHeader = false;
             showUIListAlert(*list, etl::string_view(ctx.alertMessage.data(), ctx.alertMessage.size()), 120);
         }
+    }
+}
+
+void appendTurnResultText(std::string& out, const char* actorName, const TurnResult& res, const BattleActor* target)
+{
+    if (actorName && actorName[0] != '\0')
+    {
+        out += actorName;
+        if (!res.actionName.empty())
+        {
+            out += ": ";
+            out += res.actionName;
+        }
+        out += "\n";
+    }
+    else if (!res.actionName.empty())
+    {
+        out += res.actionName;
+        out += "\n";
+    }
+
+    if (res.hit && target && res.hpDelta != 0)
+    {
+        if (res.hpDelta < 0)
+        {
+            out += "Damage: " + std::to_string(-res.hpDelta) + "\n";
+        }
+        else
+        {
+            out += "HP healed: " + std::to_string(res.hpDelta) + "\n";
+        }
+        out += std::string(target->name) + " HP: " + std::to_string(target->hp) + "/" + std::to_string(target->maxHp) +
+               "\n";
+    }
+    else if (!res.hit && target)
+    {
+        out += "Missed!\n";
+    }
+
+    if (res.oneMore)
+    {
+        out += "One More!\n";
     }
 }
 
@@ -382,7 +428,11 @@ void advanceTurn(entt::registry& registry, BattleContext& ctx)
         {
             cur->guarding = false;
             cur->knockedDown = false;
-            if (!cur->isEnemy())
+            if (cur->isEnemy())
+            {
+                ctx.phase = BattlePhase::EnemyTurn;
+            }
+            else
             {
                 enterChooseAction(registry, ctx);
             }
@@ -391,34 +441,39 @@ void advanceTurn(entt::registry& registry, BattleContext& ctx)
     }
 }
 
-void handlePostAction(entt::registry& registry, BattleContext& ctx, const TurnResult& res)
+void handlePostAction(
+    entt::registry& registry, BattleContext& ctx, const std::string& summary, bool oneMore, bool isEnemyAction)
 {
+    std::string msg = summary;
     if (!firstAliveEnemy(registry, ctx))
     {
+        msg += "Victory!";
         ctx.result.playerDied = false;
-        endBattle(registry);
+        showBattleAlert(registry, ctx, msg, BattlePhase::Inactive, false, true);
         return;
     }
     if (!firstAliveParty(registry, ctx))
     {
+        msg += "Defeat...";
         ctx.result.playerDied = true;
-        endBattle(registry);
+        showBattleAlert(registry, ctx, msg, BattlePhase::Inactive, false, true);
         return;
     }
 
-    if (canTriggerAllOutAttack(registry, ctx))
+    if (!isEnemyAction && canTriggerAllOutAttack(registry, ctx))
     {
-        enterConfirmAllOutAttack(registry, ctx);
+        showBattleAlert(registry, ctx, msg, BattlePhase::ConfirmAllOutAttack, false, false);
         return;
     }
 
-    if (res.oneMore)
+    if (oneMore)
     {
-        enterChooseAction(registry, ctx);
+        showBattleAlert(
+            registry, ctx, msg, isEnemyAction ? BattlePhase::EnemyTurn : BattlePhase::ChooseAction, false, false);
     }
     else
     {
-        advanceTurn(registry, ctx);
+        showBattleAlert(registry, ctx, msg, BattlePhase::ChooseAction, true, false);
     }
 }
 
@@ -456,7 +511,8 @@ struct BattleMenuCallbacks
             case 2: // Guard
             {
                 const TurnResult res = resolveGuardAction(*actor);
-                handlePostAction(registry, *ctx, res);
+                std::string summary = std::string(actor->name) + " is guarding.\n";
+                handlePostAction(registry, *ctx, summary, res.oneMore, false);
                 break;
             }
             case 3: // Switch Persona
@@ -503,7 +559,8 @@ struct BattleMenuCallbacks
             const auto st = sk->skill_type();
             if (st == P3D::Battle::SkillType_MultiAttack || st == P3D::Battle::SkillType_MultiHeal)
             {
-                TurnResult aggRes{};
+                bool anyOneMore = false;
+                std::string summary;
                 const bool healMulti = (st == P3D::Battle::SkillType_MultiHeal);
                 for (entt::entity e : ctx->turnOrder)
                 {
@@ -515,13 +572,14 @@ struct BattleMenuCallbacks
                     if (healMulti ? !tgt->isEnemy() : tgt->isEnemy())
                     {
                         const TurnResult r = resolvePersonaAction(*actor, tgt, *sk);
+                        appendTurnResultText(summary, actor->name, r, tgt);
                         if (r.oneMore)
                         {
-                            aggRes.oneMore = true;
+                            anyOneMore = true;
                         }
                     }
                 }
-                handlePostAction(registry, *ctx, aggRes);
+                handlePostAction(registry, *ctx, summary, anyOneMore, false);
             }
             else
             {
@@ -583,7 +641,9 @@ struct BattleMenuCallbacks
             {
                 res = resolvePersonaAction(*actor, tgt, *ctx->pendingSkill);
             }
-            handlePostAction(registry, *ctx, res);
+            std::string summary;
+            appendTurnResultText(summary, actor->name, res, tgt);
+            handlePostAction(registry, *ctx, summary, res.oneMore, false);
             break;
         }
 
@@ -598,6 +658,7 @@ struct BattleMenuCallbacks
                         ++participants;
                     }
                 }
+                std::string summary = "All-Out Attack!\n";
                 for (entt::entity e : ctx->turnOrder)
                 {
                     if (auto* enemy = registry.try_get<BattleActor>(e); enemy && enemy->isEnemy() && enemy->hp > 0)
@@ -605,9 +666,11 @@ struct BattleMenuCallbacks
                         const std::uint32_t dmg = BattleCalcs::allOutAttack(*actor, *enemy, participants, nullptr);
                         enemy->hp = std::max<std::int32_t>(0, enemy->hp - static_cast<std::int32_t>(dmg));
                         enemy->knockedDown = false;
+                        summary += std::string(enemy->name) + ": -" + std::to_string(dmg) + " HP (" +
+                                   std::to_string(enemy->hp) + ")\n";
                     }
                 }
-                advanceTurn(registry, *ctx);
+                handlePostAction(registry, *ctx, summary, false, false);
             }
             else // No
             {
@@ -660,6 +723,12 @@ struct BattleMenuCallbacks
             return;
         }
         entt::registry& registry = *ctx->reg;
+        if (ctx->endBattleAfterAlert)
+        {
+            ctx->endBattleAfterAlert = false;
+            endBattle(registry);
+            return;
+        }
         if (ctx->advanceAfterAlert)
         {
             ctx->advanceAfterAlert = false;
@@ -676,6 +745,12 @@ struct BattleMenuCallbacks
             break;
         case BattlePhase::ChooseTarget:
             enterChooseTarget(registry, *ctx, ctx->targetHeal);
+            break;
+        case BattlePhase::ConfirmAllOutAttack:
+            enterConfirmAllOutAttack(registry, *ctx);
+            break;
+        case BattlePhase::EnemyTurn:
+            ctx->phase = BattlePhase::EnemyTurn;
             break;
         case BattlePhase::ChooseAction:
         default:
@@ -819,7 +894,11 @@ bool startBattle(entt::registry& registry,
     }
 
     const auto& first = registry.get<BattleActor>(ctx.turnOrder.front());
-    if (!first.isEnemy())
+    if (first.isEnemy())
+    {
+        ctx.phase = BattlePhase::EnemyTurn;
+    }
+    else
     {
         enterChooseAction(registry, ctx);
     }
@@ -867,6 +946,11 @@ void battleSystem(entt::registry& registry)
         return;
     }
 
+    if (ctx->phase == BattlePhase::ShowAlert)
+    {
+        return;
+    }
+
     auto* actor = registry.try_get<BattleActor>(ctx->turnOrder[ctx->currentTurnIndex]);
     if (!actor || actor->hp <= 0)
     {
@@ -881,12 +965,14 @@ void battleSystem(entt::registry& registry)
         if (target && skill)
         {
             const TurnResult res = resolveEnemyAction(*actor, *target, *skill);
-            if (res.oneMore)
-            {
-                return;
-            }
+            std::string summary;
+            appendTurnResultText(summary, actor->name, res, target);
+            handlePostAction(registry, *ctx, summary, res.oneMore, true);
         }
-        advanceTurn(registry, *ctx);
+        else
+        {
+            advanceTurn(registry, *ctx);
+        }
         return;
     }
 
