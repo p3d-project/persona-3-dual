@@ -113,6 +113,7 @@ int main(int argc, char* argv[])
         auto& uiCtx = getOrCreateUIContext(registry);
         uiCtx.keysDown = systemKeysDown;
         uiCtx.keysHeld = systemKeysHeld;
+        uiCtx.keysConsumed = 0;
         uiCtx.dt = dt;
 
         // Deterministic Aegis Engine 2 ECS system loop

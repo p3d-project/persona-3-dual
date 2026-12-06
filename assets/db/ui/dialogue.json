@@ -1,5 +1,10 @@
 {
   "name": "dialogue",
+  "clear_text_on_hide": true,
+  "affine_transforms": [
+    { "angle": 8192, "sx": 256, "sy": 256 },
+    { "angle": 24576, "sx": 256, "sy": 256 }
+  ],
   "root": {
     "id": "root",
     "x": 0,
@@ -7,55 +12,108 @@
     "widget_type": "UIEmptyDef",
     "widget": {},
     "children": [
+      { "id": "dlg_0",  "x": 0,   "y": 133, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/blue-block/blue-block", "alt_palette_path": "graphics/Dialogue/sprites/edge-green/edge-green", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "copy_palette": true, "priority": 2, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_1",  "x": 32,  "y": 133, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/blue-block/blue-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 2, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_2",  "x": 64,  "y": 133, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/blue-block/blue-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 2, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_3",  "x": 96,  "y": 133, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/blue-block/blue-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 2, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_4",  "x": 128, "y": 133, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/blue-block/blue-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 2, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_5",  "x": 160, "y": 133, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/blue-block/blue-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 2, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_6",  "x": 192, "y": 133, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/blue-block/blue-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 2, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_7",  "x": 224, "y": 133, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/blue-block/blue-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 2, "affine_index": 0, "sub_screen": true } },
+
+      { "id": "dlg_8",  "x": 224, "y": 149, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/corner/corner", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_9",  "x": 0,   "y": 149, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/corner/corner", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": -1, "hflip": true, "vflip": false, "sub_screen": true } },
+      { "id": "dlg_10", "x": 0,   "y": 176, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/corner/corner", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": -1, "hflip": true, "vflip": true, "sub_screen": true } },
+      { "id": "dlg_11", "x": 224, "y": 176, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/corner/corner", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": -1, "hflip": false, "vflip": true, "sub_screen": true } },
+
+      { "id": "dlg_12", "x": 32,  "y": 149, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_13", "x": 64,  "y": 149, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_14", "x": 96,  "y": 149, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_15", "x": 128, "y": 149, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_16", "x": 160, "y": 149, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_17", "x": 192, "y": 149, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+
+      { "id": "dlg_18", "x": 32,  "y": 176, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": -1, "hflip": false, "vflip": true, "sub_screen": true } },
+      { "id": "dlg_19", "x": 64,  "y": 176, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": -1, "hflip": false, "vflip": true, "sub_screen": true } },
+      { "id": "dlg_20", "x": 96,  "y": 176, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": -1, "hflip": false, "vflip": true, "sub_screen": true } },
+      { "id": "dlg_21", "x": 128, "y": 176, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": -1, "hflip": false, "vflip": true, "sub_screen": true } },
+      { "id": "dlg_22", "x": 160, "y": 176, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": -1, "hflip": false, "vflip": true, "sub_screen": true } },
+      { "id": "dlg_23", "x": 192, "y": 176, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": -1, "hflip": false, "vflip": true, "sub_screen": true } },
+
+      { "id": "dlg_24", "x": -8,  "y": 165, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 1, "sub_screen": true } },
+      { "id": "dlg_25", "x": 231, "y": 165, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/edge/edge", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 2, "sub_screen": true } },
+
+      { "id": "dlg_26", "x": 0,   "y": 165, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/white-block/white-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_27", "x": 32,  "y": 165, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/white-block/white-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_28", "x": 64,  "y": 165, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/white-block/white-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_29", "x": 96,  "y": 165, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/white-block/white-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_30", "x": 128, "y": 165, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/white-block/white-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_31", "x": 160, "y": 165, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/white-block/white-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_32", "x": 192, "y": 165, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/white-block/white-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+      { "id": "dlg_33", "x": 224, "y": 165, "widget_type": "UISpriteDef", "widget": { "asset_path": "graphics/Dialogue/sprites/white-block/white-block", "sprite_width": 32, "sprite_height": 16, "color_format": 16, "palette_slot": 0, "priority": 1, "affine_index": 0, "sub_screen": true } },
+
+      {
+        "id": "dialogue_bust",
+        "x": 0,
+        "y": 0,
+        "widget_type": "UISpriteGroupDef",
+        "widget": {
+          "palette_slot": 1,
+          "sub_screen": true,
+          "max_sprites": 12
+        }
+      },
       {
         "id": "dialogue_speaker",
-        "x": 16,
-        "y": 112,
-        "widget_type": "UITextBoxDef",
+        "x": 8,
+        "y": 128,
+        "widget_type": "UILabelDef",
         "widget": {
           "text": "",
-          "font_name": "noto-sans-jp-black",
-          "font_size": 16,
-          "width": 160,
-          "height": 20,
-          "color": 236,
-          "typewriter": false,
+          "color": 243,
           "sub_screen": true,
-          "use_alt_font": true
+          "bold": true,
+          "font_role": 1
         }
       },
       {
         "id": "dialogue_body",
-        "x": 16,
-        "y": 134,
+        "x": 8,
+        "y": 154,
         "widget_type": "UITextBoxDef",
         "widget": {
           "text": "",
           "font_name": "cosmetica",
           "font_size": 12,
-          "width": 224,
-          "height": 52,
-          "color": 236,
+          "width": 240,
+          "height": 32,
+          "color": 235,
           "typewriter": true,
           "hyphenate": true,
           "sub_screen": true,
-          "use_alt_font": false
+          "use_alt_font": false,
+          "font_role": 0,
+          "clear_before_draw": false
         }
       },
       {
         "id": "dialogue_choices",
-        "x": 24,
-        "y": 32,
+        "x": 128,
+        "y": 50,
         "visible": false,
         "widget_type": "UIListDef",
         "widget": {
           "items": [],
           "selected_index": 0,
-          "visible_count": 3,
-          "line_spacing": 18,
+          "visible_count": 4,
+          "line_spacing": 12,
           "color": 236,
-          "selected_color": 237,
-          "sub_screen": true
+          "selected_color": 251,
+          "sub_screen": true,
+          "font_role": 0,
+          "clear_width": 128,
+          "clear_before_draw": true,
+          "slide_anim": false
         }
       }
     ]

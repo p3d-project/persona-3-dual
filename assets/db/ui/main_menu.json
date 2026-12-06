@@ -1,5 +1,6 @@
 {
   "name": "main_menu",
+  "clear_text_on_hide": true,
   "root": {
     "id": "root",
     "x": 0,
@@ -9,28 +10,26 @@
     "children": [
       {
         "id": "main_menu_list",
-        "x": 20,
-        "y": 32,
+        "x": 10,
+        "y": 12,
         "widget_type": "UIListDef",
         "widget": {
           "items": ["Load Game", "Settings", "Return to Title"],
           "selected_index": 0,
-          "visible_count": 6,
-          "line_spacing": 20,
+          "visible_count": 15,
+          "line_spacing": 12,
           "color": 236,
-          "selected_color": 237,
-          "sub_screen": true
-        }
-      },
-      {
-        "id": "version_label",
-        "x": 204,
-        "y": 174,
-        "widget_type": "UILabelDef",
-        "widget": {
-          "text": "v2.0.0",
-          "color": 255,
-          "sub_screen": true
+          "selected_color": 251,
+          "sub_screen": true,
+          "font_role": 0,
+          "clear_width": 256,
+          "clear_before_draw": true,
+          "slide_anim": true,
+          "slide_from_x": -8,
+          "slide_duration_ms": 140,
+          "move_sfx_id": 1,
+          "select_sfx_id": 2,
+          "cancel_sfx_id": 0
         }
       }
     ]

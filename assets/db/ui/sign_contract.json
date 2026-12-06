@@ -1,5 +1,6 @@
 {
   "name": "sign_contract",
+  "clear_text_on_hide": true,
   "root": {
     "id": "root",
     "x": 0,
@@ -14,33 +15,23 @@
         "widget_type": "UIImageDef",
         "widget": {
           "asset_path": "graphics/SignContractView/backgrounds/base/base",
+          "alt_asset_path": "graphics/SignContractView/backgrounds/shift/shift",
           "width": 256,
           "height": 192,
           "sub_screen": true,
-          "bg_layer": -1
+          "bg_layer": 0
         }
       },
       {
-        "id": "contract_name",
-        "x": 40,
-        "y": 32,
-        "widget_type": "UILabelDef",
-        "widget": {
-          "text": "Makoto",
-          "color": 236,
-          "sub_screen": true
-        }
-      },
-      {
-        "id": "contract_keyboard",
+        "id": "contract_name_entry",
         "x": 0,
-        "y": 80,
-        "widget_type": "UIKeyboardDef",
+        "y": 0,
+        "widget_type": "UINameEntryDef",
         "widget": {
-          "bg_path": "graphics/SignContractView/backgrounds/base/base",
-          "shift_bg_path": "graphics/SignContractView/backgrounds/shift/shift",
-          "caps_bg_path": "graphics/SignContractView/backgrounds/shift/shift",
-          "max_length": 12
+          "bg_widget_id": "contract_bg",
+          "touch_sfx_id": 1,
+          "cursor_color": 243,
+          "text_color": 236
         }
       }
     ]

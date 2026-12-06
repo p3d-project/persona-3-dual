@@ -20,12 +20,14 @@
     "bg_init_sub": [
       { "layer": 0, "type": "Text4bpp", "size": "T_256x256", "map_base": 0, "tile_base": 1, "clear_map_bytes": 2048 },
       { "layer": 1, "type": "Text4bpp", "size": "T_256x256", "map_base": 4, "tile_base": 3, "clear_map_bytes": 2048 },
+      { "layer": 2, "type": "Text4bpp", "size": "T_256x256", "map_base": 2, "tile_base": 2, "clear_map_bytes": 2048 },
       { "layer": 3, "type": "Bmp8",     "size": "B8_256x256", "map_base": 4, "tile_base": 0 }
     ],
     "bg_set_priority": [
       { "bg_id": 0, "priority": 2 },
       { "bg_id": 4, "priority": 1 },
       { "bg_id": 5, "priority": 3 },
+      { "bg_id": 6, "priority": 2 },
       { "bg_id": 7, "priority": 0 }
     ]
   },
@@ -56,6 +58,10 @@
       "text": { "font_name_path": "noto-sans-jp-black", "font_size": 16, "is_sub": true, "load_default_palette": true, "bg_id": 7, "ui_role": 3 }
     },
     {
+      "name": "overworld_sub_text_options",
+      "text": { "font_name_path": "noto-sans-jp-extra-bold", "font_size": 19, "is_sub": true, "load_default_palette": false, "bg_id": 7, "ui_role": 4 }
+    },
+    {
       "name": "player",
       "movement": {
         "speed": 123,
@@ -80,6 +86,7 @@
     "loop_start_time": 0,
     "loop_end_time": -4096
   },
+  "sfx_preload": [0, 1, 2],
   "ui_bindings": [
     { "name": "menu_hud",   "path": "ui/menu_hud.bin",   "initially_visible": true  },
     { "name": "pause_menu", "path": "ui/pause_menu.bin", "initially_visible": false }

@@ -8,6 +8,7 @@
     "vram_set_bank_a": "MAIN_BG",
     "vram_set_bank_c": "SUB_BG",
     "vram_set_bank_d": "MAIN_BG_0x06020000",
+    "backdrop_color_sub": 36864,
     "set_brightness": { "screen": "Both", "level": -16 },
     "bg_init": [
       {
@@ -72,23 +73,6 @@
       "start_value": -16,
       "end_value": 0,
       "duration_raw": 3277
-    }
-  ],
-  "input_transitions": [
-    {
-      "keys": "KEY_START KEY_A",
-      "sfx_id": 2,
-      "pause_music": true,
-      "fade_out_raw": 3482,
-      "next_scene": "scenes/cutscene_2.bin",
-      "event_id": "sign_contract_confirm",
-      "only_when_idle": true
-    },
-    {
-      "keys": "KEY_TOUCH",
-      "sfx_id": 1,
-      "pause_music": false,
-      "only_when_idle": true
     }
   ]
 }

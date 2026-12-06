@@ -1,5 +1,6 @@
 {
   "name": "battle_menu",
+  "clear_text_on_hide": true,
   "root": {
     "id": "root",
     "x": 0,
@@ -8,34 +9,28 @@
     "widget": {},
     "children": [
       {
-        "id": "battle_status",
-        "x": 12,
-        "y": 12,
-        "widget_type": "UITextBoxDef",
-        "widget": {
-          "text": "Battle Start!",
-          "font_name": "cosmetica",
-          "font_size": 12,
-          "width": 232,
-          "height": 48,
-          "color": 236,
-          "typewriter": false,
-          "sub_screen": true
-        }
-      },
-      {
         "id": "battle_list",
-        "x": 20,
-        "y": 72,
+        "x": 10,
+        "y": 12,
         "widget_type": "UIListDef",
         "widget": {
-          "items": ["Attack", "Skill", "Persona", "Guard", "Escape"],
+          "items": [],
           "selected_index": 0,
-          "visible_count": 5,
-          "line_spacing": 18,
+          "visible_count": 15,
+          "line_spacing": 12,
           "color": 236,
-          "selected_color": 237,
-          "sub_screen": true
+          "selected_color": 251,
+          "sub_screen": true,
+          "font_role": 0,
+          "clear_width": 256,
+          "clear_before_draw": true,
+          "slide_anim": true,
+          "slide_from_x": -8,
+          "slide_duration_ms": 140,
+          "blink_header": true,
+          "move_sfx_id": 1,
+          "select_sfx_id": 2,
+          "cancel_sfx_id": 0
         }
       }
     ]

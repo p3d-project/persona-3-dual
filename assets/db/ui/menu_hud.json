@@ -1,5 +1,6 @@
 {
   "name": "menu_hud",
+  "clear_text_on_hide": true,
   "root": {
     "id": "root",
     "x": 0,
@@ -17,28 +18,138 @@
           "width": 256,
           "height": 192,
           "sub_screen": true,
-          "bg_layer": -1
+          "bg_layer": 0,
+          "copy_to_sprite_palette": true
         }
       },
       {
-        "id": "hud_location",
-        "x": 16,
-        "y": 14,
-        "widget_type": "UILabelDef",
+        "id": "hud_moon",
+        "x": 206,
+        "y": 20,
+        "widget_type": "UISpriteDef",
         "widget": {
-          "text": "Iwatodai",
-          "color": 236,
+          "asset_path": "graphics/MenuHUD/sprites/moon-0/moon-0",
+          "sprite_width": 32,
+          "sprite_height": 32,
+          "color_format": 16,
+          "palette_slot": 0,
+          "priority": 1,
+          "affine_index": 0,
+          "size_double": true,
           "sub_screen": true
         }
       },
       {
+        "id": "hud_time_0",
+        "x": 112,
+        "y": -5,
+        "widget_type": "UISpriteDef",
+        "widget": {
+          "asset_path": "graphics/MenuHUD/sprites/early-morning-0-0/early-morning-0-0",
+          "sprite_width": 64,
+          "sprite_height": 32,
+          "color_format": 16,
+          "palette_slot": 0,
+          "priority": 1,
+          "affine_index": 0,
+          "size_double": true,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "hud_time_1",
+        "x": 176,
+        "y": -5,
+        "widget_type": "UISpriteDef",
+        "widget": {
+          "asset_path": "graphics/MenuHUD/sprites/early-morning-1-0/early-morning-1-0",
+          "sprite_width": 64,
+          "sprite_height": 32,
+          "color_format": 16,
+          "palette_slot": 0,
+          "priority": 1,
+          "affine_index": 0,
+          "size_double": true,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "hud_skills",
+        "x": 25,
+        "y": 130,
+        "widget_type": "UISpriteDef",
+        "widget": {
+          "asset_path": "graphics/MenuHUD/sprites/skills-level/skills-level",
+          "sprite_width": 16,
+          "sprite_height": 16,
+          "color_format": 16,
+          "palette_slot": 0,
+          "priority": 1,
+          "affine_index": 0,
+          "size_double": true,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "hud_location",
+        "x": 5,
+        "y": 6,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "Dorm",
+          "color": 236,
+          "sub_screen": true,
+          "clear_x": 3,
+          "clear_y": 3,
+          "clear_w": 134,
+          "clear_h": 19,
+          "font_role": 0
+        }
+      },
+      {
+        "id": "hud_date",
+        "x": 208,
+        "y": 5,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "12/31",
+          "color": 236,
+          "sub_screen": true,
+          "font_role": 0
+        }
+      },
+      {
+        "id": "hud_day",
+        "x": 243,
+        "y": 5,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "Sa",
+          "color": 236,
+          "sub_screen": true,
+          "font_role": 0
+        }
+      },
+      {
+        "id": "hud_full_moon_days",
+        "x": 243,
+        "y": 64,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "30",
+          "color": 236,
+          "sub_screen": true,
+          "font_role": 0
+        }
+      },
+      {
         "id": "hud_pause_touch",
-        "x": 190,
-        "y": 150,
+        "x": 207,
+        "y": 173,
         "widget_type": "UITouchAreaDef",
         "widget": {
-          "width": 66,
-          "height": 42,
+          "width": 41,
+          "height": 14,
           "action_id": "open_pause"
         }
       }

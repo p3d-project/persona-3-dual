@@ -9,13 +9,39 @@
 namespace p3d
 {
 
+enum class BattlePhase
+{
+    Inactive = 0,
+    ChooseAction,
+    ChooseSkill,
+    ChoosePersona,
+    ChooseTarget,
+    ConfirmAllOutAttack,
+    ShowAlert,
+};
+
 struct BattleContext
 {
+    entt::registry* reg = nullptr;
     bool active = false;
+    BattlePhase phase = BattlePhase::Inactive;
+    BattlePhase alertReturnPhase = BattlePhase::ChooseAction;
+
     std::vector<entt::entity> turnOrder;
     std::size_t currentTurnIndex = 0;
 
-    std::string statusText;
+    int pendingAction = -1; // 0 = Attack, 1 = Persona Skill
+    const P3D::Battle::SkillDef* pendingSkill = nullptr;
+    bool targetHeal = false;
+    bool advanceAfterAlert = false;
+
+    std::string headerText;
+    std::string alertMessage;
+    std::vector<std::string> optionLabels;
+    std::vector<entt::entity> targetEntities;
+    std::vector<const P3D::Battle::SkillDef*> skillOptions;
+    std::vector<std::uint8_t> personaIndices;
+
     BattleResult result{};
 };
 
@@ -30,7 +56,7 @@ bool startBattle(entt::registry& registry,
                  BattleStartCondition condition = BattleStartCondition::Even);
 
 /**
- * @brief Ends the active battle, destroys BattleActor entities, and restores the overworld HUD.
+ * @brief Ends the active battle, destroys BattleActor entities, restores overworld HUD & BGM.
  */
 void endBattle(entt::registry& registry);
 

@@ -1,4 +1,5 @@
 #include "systems/GameFlowSystem.hpp"
+#include "components/MovementComponent.hpp"
 #include "core/globals.hpp"
 #include "scene.hpp"
 #include "systems/AudioSystem.hpp"
@@ -11,21 +12,37 @@
 
 #include <cstdio>
 #include <cstring>
+#include <etl/stack.h>
 #include <string>
 
 namespace p3d
 {
 namespace
 {
+enum class MainMenuId
+{
+    Root = 0,
+    LoadGame,
+    Settings,
+};
+
+struct MainMenuFrame
+{
+    MainMenuId id = MainMenuId::Root;
+    int selectedIndex = 0;
+    int scrollOffset = 0;
+};
+
 struct GameFlowContext
 {
     entt::registry* reg = nullptr;
-    int mainMenuDepth = 0;
+    MainMenuId currentMenu = MainMenuId::Root;
+    etl::stack<MainMenuFrame, 5> menuStack;
     std::string versionString;
 
-    void setMainMenuItems(int depth)
+    void applyMainMenu(MainMenuId id, int selectedIndex = 0, int scrollOffset = 0)
     {
-        mainMenuDepth = depth;
+        currentMenu = id;
         auto* listW = findUIWidget(*reg, "main_menu", "main_menu_list");
         if (!listW)
         {
@@ -38,13 +55,13 @@ struct GameFlowContext
         }
 
         list->items.clear();
-        if (depth == 0)
+        if (id == MainMenuId::Root)
         {
             list->items.push_back("Load Game");
             list->items.push_back("Settings");
             list->items.push_back("Return to Title");
         }
-        else
+        else if (id == MainMenuId::LoadGame)
         {
             list->items.push_back("Start Game");
             list->items.push_back("Iwatodai Dorm");
@@ -53,32 +70,55 @@ struct GameFlowContext
             list->items.push_back("Paulownia Mall");
             list->items.push_back("Sign Contract");
         }
-        list->selectedIndex = 0;
-        list->scrollOffset = 0;
+        else if (id == MainMenuId::Settings)
+        {
+            list->items.push_back(etl::string_view(versionString.data(), versionString.size()));
+        }
+
+        list->selectedIndex = selectedIndex;
+        list->scrollOffset = scrollOffset;
+        list->active = true;
         list->dirty = true;
     }
 
-    void onMainMenuMove(int)
+    void pushMainMenu(MainMenuId nextId)
     {
-        aegis::audio::playSFX(static_cast<SFXId>(SFX::SFX_1), 255, 128);
+        int prevSelected = 0;
+        int prevScroll = 0;
+        if (auto* listW = findUIWidget(*reg, "main_menu", "main_menu_list"))
+        {
+            if (auto* list = etl::get_if<UIList>(&listW->data()))
+            {
+                prevSelected = list->selectedIndex;
+                prevScroll = list->scrollOffset;
+            }
+        }
+        if (!menuStack.full())
+        {
+            menuStack.push(MainMenuFrame{currentMenu, prevSelected, prevScroll});
+        }
+        applyMainMenu(nextId, 0, 0);
     }
 
     void onMainMenuSelect(int selected)
     {
-        aegis::audio::playSFX(static_cast<SFXId>(SFX::SFX_2), 255, 128);
-        if (mainMenuDepth == 0)
+        if (currentMenu == MainMenuId::Root)
         {
             if (selected == 0)
             {
-                setMainMenuItems(1);
+                pushMainMenu(MainMenuId::LoadGame);
+            }
+            else if (selected == 1)
+            {
+                pushMainMenu(MainMenuId::Settings);
             }
             else if (selected == 2)
             {
                 aegis::audio::pauseAudio();
-                requestSceneTransition(*reg, "scenes/intro.bin", 2458);
+                requestSceneTransition(*reg, "scenes/intro.bin", 3277);
             }
         }
-        else
+        else if (currentMenu == MainMenuId::LoadGame)
         {
             static constexpr const char* kLevelScenes[] = {
                 "scenes/cutscene_1.bin",
@@ -91,33 +131,49 @@ struct GameFlowContext
             if (selected >= 0 && selected < 6)
             {
                 aegis::audio::pauseAudio();
-                requestSceneTransition(*reg, kLevelScenes[selected], 2458);
+                requestSceneTransition(*reg, kLevelScenes[selected], 3277);
             }
         }
     }
 
     void onMainMenuCancel()
     {
-        aegis::audio::playSFX(static_cast<SFXId>(SFX::SFX_0), 255, 128);
-        if (mainMenuDepth > 0)
+        if (!menuStack.empty())
         {
-            setMainMenuItems(0);
+            const MainMenuFrame prev = menuStack.top();
+            menuStack.pop();
+            applyMainMenu(prev.id, prev.selectedIndex, prev.scrollOffset);
         }
         else
         {
             aegis::audio::pauseAudio();
-            requestSceneTransition(*reg, "scenes/intro.bin", 2458);
+            requestSceneTransition(*reg, "scenes/intro.bin", 3277);
         }
     }
 
-    void onContractSubmit(etl::string_view typedName)
+    void onHudPauseTouch(int, int)
     {
-        if (!typedName.empty())
+        if (!isDialogueActive(*reg) && !isBattleActive(*reg) && !isPauseMenuActive(*reg))
         {
-            std::memset(saveData.firstName, ' ', sizeof(saveData.firstName));
-            const std::size_t copyLen =
-                typedName.size() < sizeof(saveData.firstName) ? typedName.size() : sizeof(saveData.firstName);
-            std::memcpy(saveData.firstName, typedName.data(), copyLen);
+            openPauseMenu(*reg);
+        }
+    }
+
+    void onContractConfirm(etl::string_view lastName, etl::string_view firstName)
+    {
+        std::memset(saveData.lastName, ' ', sizeof(saveData.lastName));
+        if (!lastName.empty())
+        {
+            const std::size_t len =
+                lastName.size() < sizeof(saveData.lastName) ? lastName.size() : sizeof(saveData.lastName);
+            std::memcpy(saveData.lastName, lastName.data(), len);
+        }
+        std::memset(saveData.firstName, ' ', sizeof(saveData.firstName));
+        if (!firstName.empty())
+        {
+            const std::size_t len =
+                firstName.size() < sizeof(saveData.firstName) ? firstName.size() : sizeof(saveData.firstName);
+            std::memcpy(saveData.firstName, firstName.data(), len);
         }
         aegis::save::writeSave(&saveData);
         aegis::audio::stopSFX();
@@ -133,46 +189,94 @@ bool isAnyModalActive(const entt::registry& registry)
 
 void bindMainMenuUI(entt::registry& registry, GameFlowContext& ctx)
 {
-    char buf[16];
+    char buf[24];
     std::snprintf(buf,
                   sizeof(buf),
-                  "v%u.%u.%u",
+                  "Version %u.%u.%u",
                   static_cast<unsigned>(gameVersion.majorVersion),
                   static_cast<unsigned>(gameVersion.minorVersion),
                   static_cast<unsigned>(gameVersion.patchVersion));
     ctx.versionString = buf;
+    ctx.menuStack.clear();
+    ctx.applyMainMenu(MainMenuId::Root, 0, 0);
 
-    if (auto* verW = findUIWidget(registry, "main_menu", "version_label"))
-    {
-        if (auto* lbl = etl::get_if<UILabel>(&verW->data()))
-        {
-            lbl->text = etl::string_view(ctx.versionString.data(), ctx.versionString.size());
-            lbl->dirty = true;
-        }
-    }
-
-    ctx.setMainMenuItems(0);
     if (auto* listW = findUIWidget(registry, "main_menu", "main_menu_list"))
     {
         if (auto* list = etl::get_if<UIList>(&listW->data()))
         {
-            list->onMove = etl::delegate<void(int)>::create<GameFlowContext, &GameFlowContext::onMainMenuMove>(ctx);
             list->onSelect = etl::delegate<void(int)>::create<GameFlowContext, &GameFlowContext::onMainMenuSelect>(ctx);
             list->onCancel = etl::delegate<void()>::create<GameFlowContext, &GameFlowContext::onMainMenuCancel>(ctx);
         }
     }
 }
 
-void bindSignContractUI(entt::registry& registry, GameFlowContext& ctx)
+void bindMenuHudUI(entt::registry& registry, GameFlowContext& ctx)
 {
-    if (auto* kbW = findUIWidget(registry, "sign_contract", "contract_keyboard"))
+    if (auto* touchW = findUIWidget(registry, "menu_hud", "hud_pause_touch"))
     {
-        if (auto* kb = etl::get_if<UIKeyboard>(&kbW->data()))
+        if (auto* ta = etl::get_if<UITouchArea>(&touchW->data()))
         {
-            kb->onSubmit =
-                etl::delegate<void(etl::string_view)>::create<GameFlowContext, &GameFlowContext::onContractSubmit>(ctx);
+            ta->onTouch =
+                etl::delegate<void(int, int)>::create<GameFlowContext, &GameFlowContext::onHudPauseTouch>(ctx);
         }
     }
+}
+
+void bindSignContractUI(entt::registry& registry, GameFlowContext& ctx)
+{
+    if (auto* neW = findUIWidget(registry, "sign_contract", "contract_name_entry"))
+    {
+        if (auto* ne = etl::get_if<UINameEntry>(&neW->data()))
+        {
+            ne->loadNames(saveData.lastName, saveData.firstName);
+            ne->onConfirm = etl::delegate<void(
+                etl::string_view, etl::string_view)>::create<GameFlowContext, &GameFlowContext::onContractConfirm>(ctx);
+        }
+    }
+}
+
+void renderOverworldDebugPrint(entt::registry& registry)
+{
+    if (!Globals::enableDebugPrint || isAnyModalActive(registry))
+    {
+        return;
+    }
+    if ((frame % 60) != 30)
+    {
+        return;
+    }
+
+    auto* uiCtx = registry.ctx().find<UIContext>();
+    if (!uiCtx || !uiCtx->textSub)
+    {
+        return;
+    }
+
+    MovementComponent* movement = nullptr;
+    for (auto [entity, mov] : registry.view<MovementComponent>().each())
+    {
+        movement = &mov;
+        break;
+    }
+    if (!movement)
+    {
+        return;
+    }
+
+    uiCtx->textSub->clearArea(4, 120, 196, 68);
+    char line[64];
+    const CharacterPosition pos = movement->isCharacterAt();
+    std::snprintf(line,
+                  sizeof(line),
+                  "Pos: %d, %d, %d",
+                  static_cast<int>(pos.x),
+                  static_cast<int>(pos.y),
+                  static_cast<int>(pos.z));
+    uiCtx->textSub->drawText(line, 4, 122, TextColor::White);
+
+    std::snprintf(
+        line, sizeof(line), "Tile: %d  Frm: %d", static_cast<int>(movement->isTileAt()), static_cast<int>(frame));
+    uiCtx->textSub->drawText(line, 4, 138, TextColor::White);
 }
 } // namespace
 
@@ -200,11 +304,17 @@ void gameFlowSystem(entt::registry& registry)
         if (ev.eventId == "scene_loaded")
         {
             if (isDialogueActive(registry))
+            {
                 endDialogue(registry);
+            }
             if (isBattleActive(registry))
+            {
                 endBattle(registry);
+            }
             if (isPauseMenuActive(registry))
+            {
                 closePauseMenu(registry);
+            }
 
             if (ev.target == "scenes/main_menu.bin")
             {
@@ -214,10 +324,10 @@ void gameFlowSystem(entt::registry& registry)
             {
                 bindSignContractUI(registry, ctx);
             }
-        }
-        else if (ev.eventId == "sign_contract_confirm")
-        {
-            aegis::save::writeSave(&saveData);
+            else
+            {
+                bindMenuHudUI(registry, ctx);
+            }
         }
         else if (ev.eventId == "open_pause")
         {
@@ -232,6 +342,8 @@ void gameFlowSystem(entt::registry& registry)
             startBattle(registry, "player", {"junpei", "yukari"}, {"cowardly_maya", "merciless_maya"});
         }
     }
+
+    renderOverworldDebugPrint(registry);
 }
 
 } // namespace p3d

@@ -169,11 +169,14 @@ TEST(DataDbTest, AllDataDrivenUIScreensLoadIntoUIContext)
     }
 
     EXPECT_NE(findUIWidget(reg, "menu_hud", "hud_location"), nullptr);
+    EXPECT_NE(findUIWidget(reg, "menu_hud", "hud_pause_touch"), nullptr);
+    EXPECT_NE(findUIWidget(reg, "dialogue", "dialogue_speaker"), nullptr);
     EXPECT_NE(findUIWidget(reg, "dialogue", "dialogue_body"), nullptr);
+    EXPECT_NE(findUIWidget(reg, "dialogue", "dialogue_bust"), nullptr);
     EXPECT_NE(findUIWidget(reg, "pause_menu", "pause_list"), nullptr);
-    EXPECT_NE(findUIWidget(reg, "sign_contract", "contract_keyboard"), nullptr);
+    EXPECT_NE(findUIWidget(reg, "pause_menu", "pause_sel_0"), nullptr);
+    EXPECT_NE(findUIWidget(reg, "sign_contract", "contract_name_entry"), nullptr);
     EXPECT_NE(findUIWidget(reg, "main_menu", "main_menu_list"), nullptr);
-    EXPECT_NE(findUIWidget(reg, "main_menu", "version_label"), nullptr);
     EXPECT_NE(findUIWidget(reg, "battle_menu", "battle_list"), nullptr);
 }
 
