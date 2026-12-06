@@ -250,17 +250,6 @@ void RenderManager::renderModelComponent(MDL3Model& model,
     glPopMatrix(1);
 }
 
-void RenderManager::renderModelNode(const Node& node, const etl::vector<MDL3Texture, 5>& textures)
-{
-    for (const SubList_N& sl : node.subLists)
-    {
-        // Guard against texture ID's that are out of bounds or corrupted. Use no texture in that case.
-        const int textureID =
-            sl.texSlot >= 0 && static_cast<size_t>(sl.texSlot) < textures.size() ? textures[sl.texSlot].textureID : -1;
-        renderDisplayList(sl.displayList.get(), textureID);
-    }
-}
-
 void RenderManager::renderTexturedBillboard(
     BillboardData bb, const int texture, bool faceCamera, ae::q20_12_t camX, ae::q20_12_t camY, ae::q20_12_t camZ)
 {
