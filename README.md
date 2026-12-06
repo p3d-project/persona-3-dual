@@ -10,8 +10,8 @@ A Nintendo DS demake of **Persona 3**, developed in C++. Based on the **Persona 
 
 ![C++](https://img.shields.io/badge/C++-%2300599C.svg?logo=c%2B%2B&logoColor=white)
 ![Python](https://img.shields.io/badge/python-3670A0?logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-Nintendo%20DS-red?style=flat-square)
-![Architecture](https://img.shields.io/badge/architecture-ARM9/ARM7-blue)
+![Platform](https://img.shields.io/badge/platform-NDS%20%7C%20PC%20%7C%20Web-red?style=flat-square)
+![Engine](https://img.shields.io/badge/engine-Aegis%20Engine%20(BlocksDS%20%2B%20SDL3)-blue)
 
 [![Discord](https://img.shields.io/discord/1498850477545357482?label=Discord&logo=discord&style=flat-square&color=5865F2)](https://discord.gg/CQnkc5gS6a)
 
@@ -21,6 +21,88 @@ A Nintendo DS demake of **Persona 3**, developed in C++. Based on the **Persona 
 
 ## Installing the Game
 See [Installing the Game](https://docs.p3dual.com/guides/install-game/) for details
+
+---
+
+## Building & Running
+
+Persona 3 Dual uses **CMake Presets** and the **Aegis Engine** compile-time HAL (`NDS`, `NULL`, `SDL3`) to build for **Nintendo DS**, **Desktop PC** (Windows, Linux, macOS), and **Web (Emscripten / WebGL 2.0)** using the exact same `data/` directory.
+
+### Build Presets
+
+| Preset | Target Platform | Where to Run | Output |
+| --- | --- | --- | --- |
+| `default` / `release` | Nintendo DS (Release + `sdcard.img`) | Docker / Dev Container (BlocksDS) | `persona-3-dual.nds`, `sdcard.img` |
+| `debug` | Nintendo DS (Debug + `sdcard.img`) | Docker / Dev Container (BlocksDS) | `persona-3-dual.nds`, `sdcard.img` |
+| `host-debug` | Game Unit Tests (`test-host`) | Docker or Native Host | `out/build/host-debug/tests/p3d_tests` |
+| `aegis-engine-host-debug` | Engine Unit Tests (`test-aegis-engine-host`) | Docker or Native Host | `out/build/aegis-host-debug/.../aegis_engine_test` |
+| `pc-debug` / `pc-release` | Native PC (SDL3 + OpenGL 3.3) | Native Host or Docker | `out/build/pc-debug/persona-3-dual-pc` (`.exe` on Windows) |
+| `pc-windows-x86_64` | Windows x86_64 (MinGW-w64 + SDL3) | Docker / Dev Container | `out/build/pc-windows-x86_64/persona-3-dual-pc.exe` |
+| `pc-linux-x86_64` / `pc-linux-arm64` | Linux x86_64 / ARM64 (SDL3) | Docker / Dev Container | `out/build/pc-linux-*/persona-3-dual-pc` |
+| `pc-macos-universal` | macOS Universal2 (Apple Silicon + Intel) | Native macOS / CI (`macos-latest`) | `out/build/pc-macos-universal/persona-3-dual-pc` |
+| `web-release` / `web-debug` | Web (Emscripten + SDL3 + WebGL 2.0) | Docker / Dev Container | `out/build/web-release/index.html` (+ `.js`, `.wasm`, `.data`) |
+
+> **Dev Container & macOS Note:** The Dev Container ([Dockerfile](Dockerfile)) includes BlocksDS (Nintendo DS), Linux/Windows cross-compilers, and Emscripten (Web). If you pull updates to `Dockerfile`, run **Dev Containers: Rebuild Container** in VS Code. Because Apple's `MacOSX.sdk` cannot be redistributed in Linux Docker images, build **macOS** natively on macOS (or via GitHub Actions `macos-latest`).
+
+---
+
+### Building & Launching by Platform
+
+Make sure your compiled `data/` directory exists (generated via `cmake --preset host-assets && cmake --build --preset build-assets` or a prior NDS build). CMake automatically fetches and builds **SDL3** via `FetchContent` if not already installed.
+
+#### 1. Desktop PC (Windows, Linux, macOS)
+```bash
+# macOS / Linux (native)
+cmake --preset pc-debug
+cmake --build --preset pc-debug --parallel
+./out/build/pc-debug/persona-3-dual-pc --data ./data
+
+# Windows (PowerShell — MSVC puts the exe under Debug/, MinGW/Ninja directly under pc-debug/)
+cmake --preset pc-debug
+cmake --build --preset pc-debug --parallel
+.\out\build\pc-debug\Debug\persona-3-dual-pc.exe --data .\data
+# (or .\out\build\pc-debug\persona-3-dual-pc.exe --data .\data with Ninja/MinGW)
+
+# Cross-compile Windows .exe or Linux binaries inside the Dev Container / Docker
+cmake --preset pc-windows-x86_64 && cmake --build --preset pc-windows-x86_64 --parallel
+cmake --preset pc-linux-x86_64   && cmake --build --preset pc-linux-x86_64 --parallel
+cmake --preset pc-linux-arm64    && cmake --build --preset pc-linux-arm64 --parallel
+```
+
+#### 2. Web (Emscripten / WebGL 2.0 — Demos & Live PR Previews)
+```bash
+# Inside Dev Container / Docker (with $EMSDK active)
+cmake --preset web-release
+cmake --build --preset web-release --parallel
+
+# Launch locally in your browser
+python3 -m http.server 8080 --directory out/build/web-release
+# Open http://localhost:8080/
+```
+> **Live PR Previews:** Every Pull Request automatically builds the WebAssembly bundle and deploys it to a stable per-PR GitHub Pages URL (`https://<owner>.github.io/<repo>/pr-preview/pr-<NUMBER>/`). Pushing new commits to the PR updates the same URL in place, and closing the PR cleans it up automatically. Make sure **Settings → Pages → Source** is set to the `gh-pages` branch.
+
+#### 3. Nintendo DS & Host Unit Tests (Docker / Dev Container)
+```bash
+# Nintendo DS ROM + sdcard.img (Debug or Release)
+cmake --preset debug
+cmake --build --preset debug --parallel
+
+# Host unit tests
+cmake --preset host-debug && cmake --build --preset build-host-tests --parallel && ctest --preset test-host
+```
+
+### Controls (PC / Web / Gamepad)
+
+| Action | Keyboard | Gamepad | Touch |
+| --- | --- | --- | --- |
+| D-Pad | Arrow Keys or `W` / `J` / `K` / `L` | D-Pad | — |
+| A (Confirm) | `Z` or `Space` | East (A) | — |
+| B (Cancel) | `X`, `Backspace`, or `Esc` | South (B) | — |
+| X (Pause Menu) | `S` | North (X) | — |
+| Y | `A` | West (Y) | — |
+| L / R (Camera) | `Q` / `E` | L / R Shoulders | — |
+| Start / Select | `Enter` or `P` / `Tab` | Start / Select | — |
+| Touchscreen | Left-click & drag on bottom screen | — | Tap & drag on bottom half |
 
 ---
 
@@ -36,7 +118,7 @@ See [Installing the Game](https://docs.p3dual.com/guides/install-game/) for deta
 ## Legal
 > Disclaimer: This section is inspired by the [FEMC Reloaded project](https://github.com/MadMax1960/Femc-Reloaded-Project)
 
-**TLDR**: This is a fan project and is not affiliated with or endorsed by Atlus or Sega. We (the team & the project) will not accept any monetary donations or funding for this project, nor will we make money from this project. We (the team & the project) do not enable, condone, or endorce piracy.
+**TLDR**: This is a fan project and is not affiliated with or endorsed by Atlus or Sega. We (the team & the project) will not accept any monetary donations or funding for this project, nor will we make money from this project. We (the team & the project) do not enable, condone, or endorse piracy.
 
 ### Intellectual Property & Copyright
 This game is a labor of love created to celebrate Persona 3 and share our collective creativity within the fan community, not to infringe on the rights of the original creators.
@@ -56,7 +138,7 @@ The open-source license applied to this codebase **does not** extend to any copy
 ### Libraries
 **[BlocksDS](https://blocksds.skylyrac.net/)**
 -  Copyright © 2023-2026 Authors of BlocksDS
-- Licensed under the C BY-SA 4.0 License
+- Licensed under the CC BY-SA 4.0 License
 
 **[Aegis Engine](https://github.com/p3d-project/aegis-engine)**
 - Copyright © 2026 The P3D Project

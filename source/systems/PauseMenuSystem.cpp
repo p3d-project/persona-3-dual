@@ -10,13 +10,13 @@
 #include "core/Globals.hpp"
 #include "core/Logger.hpp"
 #include "data/AudioDb.hpp"
+#include "hal/Input.hpp"
 #include "systems/AudioSystem.hpp"
 #include "systems/SaveSystem.hpp"
 #include "types/P3DAudioTypes.hpp"
 #include "ui/UI.hpp"
 
 #include <etl/array.h>
-#include <nds.h>
 
 namespace p3d
 {
@@ -340,7 +340,9 @@ void showPauseAlert(entt::registry& registry, etl::string_view message, int fram
 
 void transitionFromPause(entt::registry& registry, const char* sceneRelPath)
 {
-    consumeUIKeys(registry, KEY_A | KEY_B | KEY_X);
+    consumeUIKeys(registry,
+                  aegis::hal::keyBit(aegis::hal::Key::A) | aegis::hal::keyBit(aegis::hal::Key::B) |
+                      aegis::hal::keyBit(aegis::hal::Key::X));
     aegis::audio::pauseAudio();
     closePauseMenu(registry);
     requestSceneTransition(registry, sceneRelPath, 2048);
@@ -552,7 +554,7 @@ void PauseMenuContext::onCancel()
     }
     else
     {
-        consumeUIKeys(registry, KEY_X | KEY_B);
+        consumeUIKeys(registry, aegis::hal::keyBit(aegis::hal::Key::X) | aegis::hal::keyBit(aegis::hal::Key::B));
         closePauseMenu(registry);
     }
 }
@@ -633,10 +635,10 @@ void pauseMenuSystem(entt::registry& registry)
         }
     }
 
-    if (!alertActive && (systemKeysDown & KEY_X) != 0)
+    if (!alertActive && (systemKeysDown & aegis::hal::keyBit(aegis::hal::Key::X)) != 0)
     {
         aegis::audio::playSFX(static_cast<SFXId>(SFX::SFX_0), 255, 128);
-        consumeUIKeys(registry, KEY_X | KEY_B);
+        consumeUIKeys(registry, aegis::hal::keyBit(aegis::hal::Key::X) | aegis::hal::keyBit(aegis::hal::Key::B));
         closePauseMenu(registry);
     }
 }

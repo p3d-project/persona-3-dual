@@ -9,6 +9,7 @@
 #include "core/Globals.hpp"
 #include "core/Logger.hpp"
 #include "data/SpriteDb.hpp"
+#include "hal/Input.hpp"
 #include "ui/UI.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
@@ -18,7 +19,6 @@
 #include <cstring>
 #include <etl/string_view.h>
 #include <etl/vector.h>
-#include <nds.h>
 
 namespace p3d
 {
@@ -298,7 +298,7 @@ void DialogueContext::onChoiceSelect(int selected)
     {
         return;
     }
-    consumeUIKeys(*reg, KEY_A);
+    consumeUIKeys(*reg, aegis::hal::keyBit(aegis::hal::Key::A));
     if (selected >= 0 && static_cast<std::size_t>(selected) < choiceTargets.size())
     {
         const auto* next = graph->nodes()->LookupByKey(choiceTargets[selected]);
@@ -441,7 +441,9 @@ void dialogueSystem(entt::registry& registry)
         setDialogueBoxOffsetY(registry, static_cast<int>(ctx->panelOffsetY));
         if (!ctx->panelHandle.isValid())
         {
-            consumeUIKeys(registry, KEY_A | KEY_B | KEY_START);
+            consumeUIKeys(registry,
+                          aegis::hal::keyBit(aegis::hal::Key::A) | aegis::hal::keyBit(aegis::hal::Key::B) |
+                              aegis::hal::keyBit(aegis::hal::Key::START));
             endDialogue(registry);
         }
         return;
@@ -453,9 +455,9 @@ void dialogueSystem(entt::registry& registry)
         return;
     }
 
-    if ((systemKeysDown & KEY_START) != 0)
+    if ((systemKeysDown & aegis::hal::keyBit(aegis::hal::Key::START)) != 0)
     {
-        consumeUIKeys(registry, KEY_START);
+        consumeUIKeys(registry, aegis::hal::keyBit(aegis::hal::Key::START));
         beginClosingDialogue(registry, *ctx);
         return;
     }
@@ -482,14 +484,14 @@ void dialogueSystem(entt::registry& registry)
         return;
     }
 
-    const bool pressedA = (systemKeysDown & KEY_A) != 0;
-    const bool pressedB = (systemKeysDown & KEY_B) != 0;
+    const bool pressedA = (systemKeysDown & aegis::hal::keyBit(aegis::hal::Key::A)) != 0;
+    const bool pressedB = (systemKeysDown & aegis::hal::keyBit(aegis::hal::Key::B)) != 0;
     if (!pressedA && !pressedB)
     {
         return;
     }
 
-    consumeUIKeys(registry, KEY_A | KEY_B);
+    consumeUIKeys(registry, aegis::hal::keyBit(aegis::hal::Key::A) | aegis::hal::keyBit(aegis::hal::Key::B));
 
     if (uiCtx && uiCtx->textSub && !uiCtx->textSub->appearTextDone())
     {

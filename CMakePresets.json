@@ -2,7 +2,7 @@
     "version": 6,
     "cmakeMinimumRequired": {
         "major": 3,
-        "minor": 23,
+        "minor": 28,
         "patch": 0
     },
     "configurePresets": [
@@ -33,22 +33,6 @@
             }
         },
         {
-            "name": "nds-debug",
-            "displayName": "NDS Debug",
-            "generator": "Ninja",
-            "binaryDir": "${sourceDir}/out/build/nds-debug",
-            "toolchainFile": "${sourceDir}/cmake/toolchains/blocksds-arm9.cmake",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug",
-                "CMAKE_C_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
-                "CMAKE_CXX_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
-                "P3D_BUILD_TESTS": "OFF",
-                "P3D_ENABLE_ASSETS": "ON",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_BUILD_NDS": "ON"
-            }
-        },
-        {
             "name": "nds-debug-sdcard",
             "displayName": "NDS Debug (with sdcard)",
             "generator": "Ninja",
@@ -56,8 +40,8 @@
             "toolchainFile": "${sourceDir}/cmake/toolchains/blocksds-arm9.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "CMAKE_C_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
-                "CMAKE_CXX_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
+                "CMAKE_C_FLAGS_DEBUG": "-O2 -DNDEBUG -ggdb",
+                "CMAKE_CXX_FLAGS_DEBUG": "-O2 -DNDEBUG -ggdb",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "ON",
                 "P3D_ENABLE_SDCARD": "ON",
@@ -106,6 +90,129 @@
                 "P3D_ENABLE_SDCARD": "OFF",
                 "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON",
                 "P3D_BUILD_AEGIS_ENGINE_TESTS": "ON"
+            }
+        },
+        {
+            "name": "pc-debug",
+            "displayName": "Native PC Debug (SDL3 + OpenGL 3.3)",
+            "binaryDir": "${sourceDir}/out/build/pc-debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-release",
+            "displayName": "Native PC Release (SDL3 + OpenGL 3.3)",
+            "binaryDir": "${sourceDir}/out/build/pc-release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-windows-x86_64",
+            "displayName": "PC Windows x86_64 (MinGW-w64 + SDL3)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/pc-windows-x86_64",
+            "toolchainFile": "${sourceDir}/cmake/toolchains/windows-x86_64-mingw.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-linux-x86_64",
+            "displayName": "PC Linux x86_64 (SDL3 + OpenGL 3.3)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/pc-linux-x86_64",
+            "toolchainFile": "${sourceDir}/cmake/toolchains/linux-x86_64.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-linux-arm64",
+            "displayName": "PC Linux ARM64 (SDL3 + OpenGL 3.3)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/pc-linux-arm64",
+            "toolchainFile": "${sourceDir}/cmake/toolchains/linux-arm64.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "pc-macos-universal",
+            "displayName": "PC macOS Universal (arm64 + x86_64, SDL3)",
+            "binaryDir": "${sourceDir}/out/build/pc-macos-universal",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_OSX_ARCHITECTURES": "arm64;x86_64",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_PC": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "web-release",
+            "displayName": "Web Release (Emscripten + SDL3 + WebGL 2.0)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/web-release",
+            "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_WEB": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+            }
+        },
+        {
+            "name": "web-debug",
+            "displayName": "Web Debug (Emscripten + SDL3 + WebGL 2.0)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/web-debug",
+            "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "P3D_BUILD_NDS": "OFF",
+                "P3D_BUILD_WEB": "ON",
+                "P3D_BUILD_TESTS": "OFF",
+                "P3D_ENABLE_ASSETS": "OFF",
+                "P3D_ENABLE_SDCARD": "OFF",
+                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
             }
         }
     ],
@@ -159,6 +266,70 @@
             "configurePreset": "aegis-engine-host-debug",
             "targets": [
                 "aegis_engine_test"
+            ]
+        },
+        {
+            "name": "pc-debug",
+            "displayName": "Build Native PC Debug (SDL3 + OpenGL 3.3)",
+            "configurePreset": "pc-debug",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-release",
+            "displayName": "Build Native PC Release (SDL3 + OpenGL 3.3)",
+            "configurePreset": "pc-release",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-windows-x86_64",
+            "displayName": "Build PC Windows x86_64 (.exe)",
+            "configurePreset": "pc-windows-x86_64",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-linux-x86_64",
+            "displayName": "Build PC Linux x86_64",
+            "configurePreset": "pc-linux-x86_64",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-linux-arm64",
+            "displayName": "Build PC Linux ARM64",
+            "configurePreset": "pc-linux-arm64",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "pc-macos-universal",
+            "displayName": "Build PC macOS Universal",
+            "configurePreset": "pc-macos-universal",
+            "targets": [
+                "p3d_pc"
+            ]
+        },
+        {
+            "name": "web-release",
+            "displayName": "Build Web Release (Emscripten)",
+            "configurePreset": "web-release",
+            "targets": [
+                "p3d_web"
+            ]
+        },
+        {
+            "name": "web-debug",
+            "displayName": "Build Web Debug (Emscripten)",
+            "configurePreset": "web-debug",
+            "targets": [
+                "p3d_web"
             ]
         }
     ],

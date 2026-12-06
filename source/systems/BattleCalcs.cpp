@@ -12,10 +12,6 @@
 #include <cstring>
 #include <fpm/math.hpp>
 
-#ifdef __NDS__
-#include "core/Logger.hpp"
-#endif
-
 namespace p3d
 {
 namespace
