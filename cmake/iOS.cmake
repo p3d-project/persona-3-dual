@@ -21,3 +21,12 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/data")
         COMMENT "Copying game data into iOS .app bundle"
     )
 endif()
+
+if(EXISTS "${CMAKE_SOURCE_DIR}/assets/sfx")
+    add_custom_command(TARGET p3d_ios POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_SOURCE_DIR}/assets/sfx"
+            "$<TARGET_BUNDLE_CONTENT_DIR:p3d_ios>/data/sfx"
+        COMMENT "Copying SFX WAV files into iOS .app bundle"
+    )
+endif()

@@ -13,6 +13,15 @@
 #include "hal/Input.hpp"
 #include "hal/System.hpp"
 
+#if defined(AE_PLATFORM_SDL3) && (defined(__ANDROID__) || defined(__APPLE__))
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
+#if defined(__ANDROID__) || (defined(__APPLE__) && TARGET_OS_IPHONE)
+#include <SDL3/SDL_main.h>
+#endif
+#endif
+
 #ifdef AE_PLATFORM_NDS
 extern "C"
 {
@@ -85,8 +94,11 @@ int main(int argc, char* argv[])
 {
     if (!aegis::hal::initSystem(argc, argv, fatBasePath))
     {
-        aegis::hal::fatalError(
-            "Platform initialization failed!\nPlease ensure the data folder or sdcard.img is accessible.");
+#ifdef AE_PLATFORM_NDS
+        aegis::hal::fatalError("FAT initialization failed!\nPlease ensure sdcard.img or your SD card is accessible.");
+#else
+        aegis::hal::fatalError("SDL3 platform initialization failed!\nCheck video/graphics driver and data folder.");
+#endif
         return 1;
     }
 

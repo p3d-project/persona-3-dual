@@ -3,6 +3,7 @@ if(NOT DEFINED ENV{DEVKITPRO})
 endif()
 
 set(NINTENDO_3DS TRUE)
+set(CMAKE_CXX_FLAGS_INIT "${CMAKE_CXX_FLAGS_INIT} -Wno-psabi")
 if(EXISTS "$ENV{DEVKITPRO}/cmake/3DS.cmake")
     include("$ENV{DEVKITPRO}/cmake/3DS.cmake")
 else()

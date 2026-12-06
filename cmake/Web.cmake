@@ -19,7 +19,12 @@ target_link_options(p3d_web PRIVATE
 
 if(EXISTS "${CMAKE_SOURCE_DIR}/data")
     target_link_options(p3d_web PRIVATE
-        "--preload-file"
-        "${CMAKE_SOURCE_DIR}/data@/data"
+        "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/data@/data"
+    )
+endif()
+
+if(EXISTS "${CMAKE_SOURCE_DIR}/assets/sfx")
+    target_link_options(p3d_web PRIVATE
+        "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/assets/sfx@/data/sfx"
     )
 endif()

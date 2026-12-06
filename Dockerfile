@@ -71,10 +71,11 @@ ENV EM_CONFIG=${EMSDK}/.emscripten
 ENV PATH="${EMSDK}:${EMSDK}/upstream/emscripten:${PATH}"
 
 # ---- Nintendo 3DS (devkitPro / devkitARM + libctru + citro3d) ----
+# Append devkitARM AFTER BlocksDS/Wonderful in PATH so NDS builds always use BlocksDS's arm-none-eabi-gcc & tools.
 ENV DEVKITPRO=/opt/devkitpro
 ENV DEVKITARM=${DEVKITPRO}/devkitARM
 COPY --from=devkitarm /opt/devkitpro /opt/devkitpro
-ENV PATH="${DEVKITPRO}/tools/bin:${DEVKITARM}/bin:${PATH}"
+ENV PATH="${PATH}:${DEVKITPRO}/tools/bin:${DEVKITARM}/bin"
 
 # ---- Android (SDK command-line tools + NDK r27c + Platform 34) ----
 ENV ANDROID_HOME=/opt/android-sdk
