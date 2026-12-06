@@ -5,6 +5,7 @@
  */
 
 #include "systems/DialogueSystem.hpp"
+#include "components/TextComponent.hpp"
 #include "core/Globals.hpp"
 #include "core/Logger.hpp"
 #include "data/SpriteDb.hpp"
