@@ -188,6 +188,6 @@ struct RawTrackRotationData
 
 namespace
 {
-constexpr PositionKey defaultPositionKey{0, 0, 0, 0};
-constexpr QuaternionKey defaultQuaternionKey{0, 0, 0, 0, 4096};
+constexpr PositionKey DEFAULT_POSITION_KEY{0, 0, 0, 0};
+constexpr QuaternionKey DEFAULT_QUATERNION_KEY{0, 0, 0, 0, 4096};
 }; // namespace

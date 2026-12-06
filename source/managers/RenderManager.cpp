@@ -400,7 +400,7 @@ PositionKey RenderManager::samplePosition(const std::pmr::vector<PositionKey>& k
 {
     if (keys.empty())
     {
-        return defaultPositionKey; // Guard against empty keys
+        return DEFAULT_POSITION_KEY; // Guard against empty keys
     }
     if (keys.size() == 1 || frame < keys.front().frame)
     {
@@ -439,7 +439,7 @@ QuaternionKey RenderManager::sampleQuaternion(const std::pmr::vector<QuaternionK
 {
     if (keys.empty())
     {
-        return defaultQuaternionKey; // Guard against empty keys
+        return DEFAULT_QUATERNION_KEY; // Guard against empty keys
     }
     if (keys.size() == 1 || frame <= keys.front().frame)
     {
