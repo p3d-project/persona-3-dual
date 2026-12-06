@@ -9,12 +9,10 @@
 #include "types/CameraTypes.hpp"
 #include "types/MovementTypes.hpp"
 
-#include "core/routerIDs.hpp"
 #include <aegis/component.hpp>
-#include <aegis/ndsTypes.hpp>
 #include <aegis/types.hpp>
 
-#include "controllers/AnimationController.hpp"
+#include "components/ModelAnimatorComponent.hpp"
 #include "managers/MathManager.hpp"
 #include "systems/CameraSystem.hpp"
 
@@ -76,6 +74,13 @@ class MovementComponent : public ae::Component
      */
     TileType isTileAt();
 
+    /**
+     * @brief Set the Animation Component object for this actor
+     *
+     * @param animation The animation component to use for this actor.
+     */
+    void setAnimatorComponent(ModelAnimatorComponent* animation);
+
   protected:
     void submitToManager() override
     {
@@ -85,7 +90,7 @@ class MovementComponent : public ae::Component
     ae::q20_12_t getGroundHeight(ae::q20_12_t x, ae::q20_12_t z) const;
 
     MathManager& math = MathManager::getInstance();
-    AnimationController* animationCtrl = AnimationController::getInstance();
+    ModelAnimatorComponent* animationCmpt = nullptr;
 
     MovementConfig config;
     CameraMode cameraMode = CameraMode::STATIC;

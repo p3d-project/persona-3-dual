@@ -1,5 +1,6 @@
 #include "ModelAnimatorComponent.hpp"
 #include "core/logger.hpp"
+#include "menus/PauseMenu.hpp"
 
 constexpr size_t ARENA_SIZE = 419192; // Number fetched from a python test file
 
@@ -68,6 +69,12 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
         if (fread(&trackCount, sizeof(uint32_t), 1, f) != 1)
         {
             logMessage(LogSeverity::ERROR, "Failed to read track count for animation " + std::to_string(i));
+            return false;
+        }
+        if (trackCount > MAX_NODE_TRACKS)
+        {
+            logMessage(LogSeverity::ERROR,
+                       "Animation " + std::to_string(i) + " has too many tracks: " + std::to_string(trackCount));
             return false;
         }
         if (trackCount > MAX_NODE_TRACKS)
@@ -166,6 +173,7 @@ bool ModelAnimatorComponent::loadAnimations(FILE* f, uint32_t animCount)
         }
     }
     currentAnimFrameDuration = 60 / animations[0].fps;
+    PauseMenu::getInstance()->setAnimatorComponent(this);
     return true;
 }
 
@@ -206,7 +214,7 @@ void ModelAnimatorComponent::applyTransformationForNode(int nodeIndex)
 
 void ModelAnimatorComponent::switchAnimation(uint8_t animIndex, bool loop)
 {
-    if (animIndex < animations.size())
+    if (animIndex < MAX_ANIMATIONS)
     {
         currentAnimationIndex = animIndex;
         currentFrame = 0;
@@ -229,4 +237,9 @@ inline const NodeTrack* ModelAnimatorComponent::findNodeTrack(const AnimationN* 
         }
     }
     return nullptr;
+}
+
+uint8_t ModelAnimatorComponent::getCurrentAnimationIndex() const
+{
+    return currentAnimationIndex;
 }
