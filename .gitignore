@@ -54,3 +54,6 @@ sdcard.img.idx
 .idea/
 out/
 compile_commands.json
+
+/data/sfx/*
+!/data/sfx/.gitkeep
