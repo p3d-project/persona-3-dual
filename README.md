@@ -92,15 +92,26 @@ cmake --build --preset 3ds-release --parallel
 ```
 Copy `out/build/3ds-release/persona-3-dual.3dsx` and `data/` (plus `assets/sfx/` as `data/sfx/` for sound effects) to `sdmc:/3ds/persona-3-dual/` on your 3DS SD card (or Citra/Azahar `sdmc/3ds/persona-3-dual/`).
 
-#### 4. Android (`.so` / `.apk`)
+#### 4. Android (`.so` / `.apk` & Android Studio)
 ```bash
 # Direct NDK shared library build inside Dev Container / Docker
 cmake --preset android-arm64
 cmake --build --preset android-arm64 --parallel
 
-# Full debug APK via Gradle (bundles data/ into assets)
+# Build debug APK via Gradle (bundles data/ into APK assets)
 cd platform/android && gradle assembleDebug
-adb install app/build/outputs/apk/debug/app-debug.apk
+```
+
+**Launching in Android Studio (Emulator or USB Device):**
+1. Open **Android Studio** → **Open** → select the `platform/android` folder in this repository.
+2. Wait for Gradle sync to finish (it compiles the CMake/SDL3 native library and bundles `data/` automatically).
+3. In the top toolbar, pick an **Android Emulator (AVD)** (e.g., Pixel API 34+, `arm64-v8a` on Apple Silicon or `x86_64` on Intel) or connect a physical Android device with USB Debugging enabled.
+4. Click **Run (▶)** to build, install, and launch `Persona 3 Dual`.
+
+**Or install & launch an already-built APK from Terminal (`adb`):**
+```bash
+adb install -r platform/android/app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n com.p3dproject.persona3dual/.MainActivity
 ```
 
 #### 5. iOS (macOS + Xcode)

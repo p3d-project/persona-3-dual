@@ -14,6 +14,7 @@ target_link_options(p3d_web PRIVATE
     -sFULL_ES3=1
     -sALLOW_MEMORY_GROWTH=1
     -sINITIAL_MEMORY=67108864
+    -Wno-version-check
     "--shell-file=${CMAKE_SOURCE_DIR}/platform/web/shell.html"
 )
 
