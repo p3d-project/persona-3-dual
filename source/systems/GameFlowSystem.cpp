@@ -7,6 +7,7 @@
 #include "systems/GameFlowSystem.hpp"
 #include "Scene.hpp"
 #include "components/MovementComponent.hpp"
+#include "components/TextComponent.hpp"
 #include "core/Globals.hpp"
 #include "systems/AudioSystem.hpp"
 #include "systems/BattleSystem.hpp"
