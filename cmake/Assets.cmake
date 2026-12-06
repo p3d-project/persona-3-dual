@@ -26,7 +26,7 @@ file(GLOB_RECURSE P3D_ASSET_TOOL_INPUTS CONFIGURE_DEPENDS
 function(p3d_add_asset_group group_name)
     set(options)
     set(oneValueArgs COMMENT)
-    set(multiValueArgs PATTERNS)
+    set(multiValueArgs PATTERNS OUTPUTS)
     cmake_parse_arguments(P3D_GROUP "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
     if(NOT P3D_GROUP_PATTERNS)
@@ -38,7 +38,7 @@ function(p3d_add_asset_group group_name)
     set(P3D_GROUP_TARGET p3d_assets_${group_name})
 
     add_custom_command(
-        OUTPUT ${P3D_GROUP_STAMP}
+        OUTPUT ${P3D_GROUP_STAMP} ${P3D_GROUP_OUTPUTS}
         COMMAND ${CMAKE_COMMAND}
         -DP3D_SOURCE_DIR=${CMAKE_SOURCE_DIR}
         -DP3D_PYTHON_EXECUTABLE=${Python3_EXECUTABLE}
@@ -82,6 +82,8 @@ p3d_add_asset_group(video
 )
 p3d_add_asset_group(environments
     COMMENT "Generating environment assets"
+    OUTPUTS
+    ${CMAKE_SOURCE_DIR}/source/data/environmentDb.cpp
     PATTERNS
     ${CMAKE_SOURCE_DIR}/assets/environments/*/*.obj
     ${CMAKE_SOURCE_DIR}/assets/environments/*/*.png
