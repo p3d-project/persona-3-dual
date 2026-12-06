@@ -1,11 +1,11 @@
 /**
- * @file    audioDb.hpp
+ * @file    AudioDb.hpp
  * @brief   Declares Persona 3 Dual music category enums and audio database lookup functions.
  * @author  Taha Rashid (TheBossT910 / thebosst)
  */
 
 #pragma once
-#include "types/types.hpp"
+#include "types/Types.hpp"
 #include <string>
 
 enum class AudioType

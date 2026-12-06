@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "types/types.hpp"
+#include "types/Types.hpp"
 #include "uiAnimation/UIAnimationHandle.hpp"
 
 #include <entt/entt.hpp>

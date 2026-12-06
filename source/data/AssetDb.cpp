@@ -5,13 +5,13 @@
  */
 
 #include "data/AssetDb.hpp"
-#include "data/audioDb.hpp"
-#include "data/spriteDb.hpp"
+#include "data/AudioDb.hpp"
+#include "data/SpriteDb.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
 #ifdef __NDS__
-#include "core/globals.hpp"
-#include "core/logger.hpp"
+#include "core/Globals.hpp"
+#include "core/Logger.hpp"
 #endif
 
 namespace p3d::db

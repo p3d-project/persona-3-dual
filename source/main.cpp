@@ -7,9 +7,9 @@
 #include <cstdio>
 #include <string>
 
-#include "core/globals.hpp"
-#include "core/logger.hpp"
-#include "core/timer.hpp"
+#include "core/Globals.hpp"
+#include "core/Logger.hpp"
+#include "core/Timer.hpp"
 #include <fat.h>
 #include <maxmod9.h>
 #include <nds.h>
@@ -24,13 +24,13 @@ extern "C"
 #include "data/BattleDb.hpp"
 
 // Aegis Engine 2 scene & ECS systems + P3D domain systems
-#include "scene.hpp"
+#include "Scene.hpp"
 #include "systems/BattleSystem.hpp"
 #include "systems/DialogueSystem.hpp"
 #include "systems/GameFlowSystem.hpp"
 #include "systems/PauseMenuSystem.hpp"
-#include "systems/systems.hpp"
-#include "ui/ui.hpp"
+#include "systems/Systems.hpp"
+#include "ui/UI.hpp"
 
 // Aegis Engine 2 ECS registry & player entity
 entt::registry registry;

@@ -5,10 +5,10 @@
  */
 
 #include "systems/DialogueSystem.hpp"
-#include "core/globals.hpp"
-#include "core/logger.hpp"
-#include "data/spriteDb.hpp"
-#include "ui/ui.hpp"
+#include "core/Globals.hpp"
+#include "core/Logger.hpp"
+#include "data/SpriteDb.hpp"
+#include "ui/UI.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
 #include <algorithm>

@@ -1,14 +1,14 @@
+#include "Scene.hpp"
 #include "data/AssetDb.hpp"
+#include "data/AudioDb.hpp"
 #include "data/BattleDb.hpp"
-#include "data/audioDb.hpp"
-#include "data/spriteDb.hpp"
+#include "data/SpriteDb.hpp"
 #include "dialogueTypes_generated.h"
 #include "environmentTypes_generated.h"
 #include "mapTypes_generated.h"
 #include "modelMeta_generated.h"
-#include "scene.hpp"
 #include "scenes_generated.h"
-#include "ui/ui.hpp"
+#include "ui/UI.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
 #include <entt/entt.hpp>

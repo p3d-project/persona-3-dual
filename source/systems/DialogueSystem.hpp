@@ -7,7 +7,7 @@
 #pragma once
 
 #include "dialogueTypes_generated.h"
-#include "types/types.hpp"
+#include "types/Types.hpp"
 #include "uiAnimation/UIAnimationHandle.hpp"
 
 #include <cstdint>

@@ -1,5 +1,5 @@
 /**
- * @file    spriteDb.hpp
+ * @file    SpriteDb.hpp
  * @brief   Declares Persona 3 Dual sprite category enums and filename lookup functions.
  * @author  Gozuken
  */

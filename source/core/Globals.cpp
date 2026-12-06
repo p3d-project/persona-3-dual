@@ -1,5 +1,5 @@
 /**
- * @file    globals.cpp
+ * @file    Globals.cpp
  * @brief   Defines global runtime flags for Persona 3 Dual.
  * @author  ggmini
  */

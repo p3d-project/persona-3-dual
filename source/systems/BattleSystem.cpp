@@ -5,13 +5,13 @@
  */
 
 #include "systems/BattleSystem.hpp"
-#include "core/globals.hpp"
-#include "core/logger.hpp"
+#include "Scene.hpp"
+#include "core/Globals.hpp"
+#include "core/Logger.hpp"
+#include "data/AudioDb.hpp"
 #include "data/BattleDb.hpp"
-#include "data/audioDb.hpp"
-#include "scene.hpp"
 #include "systems/AudioSystem.hpp"
-#include "ui/ui.hpp"
+#include "ui/UI.hpp"
 
 #include <algorithm>
 #include <cstdlib>

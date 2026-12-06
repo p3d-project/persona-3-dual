@@ -5,16 +5,16 @@
  */
 
 #include "systems/GameFlowSystem.hpp"
+#include "Scene.hpp"
 #include "components/MovementComponent.hpp"
-#include "core/globals.hpp"
-#include "scene.hpp"
+#include "core/Globals.hpp"
 #include "systems/AudioSystem.hpp"
 #include "systems/BattleSystem.hpp"
 #include "systems/DialogueSystem.hpp"
 #include "systems/PauseMenuSystem.hpp"
 #include "systems/SaveSystem.hpp"
-#include "systems/systems.hpp"
-#include "ui/ui.hpp"
+#include "systems/Systems.hpp"
+#include "ui/UI.hpp"
 
 #include <cstdio>
 #include <cstring>

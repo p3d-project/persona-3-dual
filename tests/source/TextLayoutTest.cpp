@@ -1,5 +1,5 @@
 /**
- * @file test_text_layout.cpp
+ * @file TextLayoutTest.cpp
  * @brief Unit tests for the TextLayout utilities.
  *
  * @author Oles Gedz (olesgedz)

@@ -12,7 +12,7 @@
 #include <fpm/math.hpp>
 
 #ifdef __NDS__
-#include "core/logger.hpp"
+#include "core/Logger.hpp"
 #endif
 
 namespace p3d

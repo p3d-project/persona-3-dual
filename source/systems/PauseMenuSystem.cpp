@@ -5,14 +5,14 @@
  */
 
 #include "systems/PauseMenuSystem.hpp"
+#include "Scene.hpp"
 #include "controllers/AnimationController.hpp"
-#include "core/globals.hpp"
-#include "core/logger.hpp"
-#include "data/audioDb.hpp"
-#include "scene.hpp"
+#include "core/Globals.hpp"
+#include "core/Logger.hpp"
+#include "data/AudioDb.hpp"
 #include "systems/AudioSystem.hpp"
 #include "systems/SaveSystem.hpp"
-#include "ui/ui.hpp"
+#include "ui/UI.hpp"
 
 #include <etl/array.h>
 #include <nds.h>

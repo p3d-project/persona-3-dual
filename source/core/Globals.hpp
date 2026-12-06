@@ -1,5 +1,5 @@
 /**
- * @file    globals.hpp
+ * @file    Globals.hpp
  * @brief   Holds global runtime variables and the Aegis Engine 2 ECS registry.
  * @author  Taha Rashid (TheBossT910 / thebosst)
  */

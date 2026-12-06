@@ -7,7 +7,7 @@
 #pragma once
 
 #include "assetsDb_generated.h"
-#include "types/types.hpp"
+#include "types/Types.hpp"
 
 #include <cstdint>
 #include <entt/entt.hpp>
