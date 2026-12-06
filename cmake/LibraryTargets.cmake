@@ -30,12 +30,14 @@ if(TARGET p3d_qoa)
     target_link_libraries(p3d_game PUBLIC p3d_qoa)
 endif()
 
-target_sources(p3d_game
-    PUBLIC
-    FILE_SET p3d_game_headers TYPE HEADERS
-    BASE_DIRS ${CMAKE_SOURCE_DIR}/source
-    FILES ${P3D_GAME_HEADERS}
-)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.23)
+    target_sources(p3d_game
+        PUBLIC
+        FILE_SET p3d_game_headers TYPE HEADERS
+        BASE_DIRS ${CMAKE_SOURCE_DIR}/source
+        FILES ${P3D_GAME_HEADERS}
+    )
+endif()
 
 target_include_directories(p3d_game
     PUBLIC
