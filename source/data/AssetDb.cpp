@@ -1,3 +1,9 @@
+/**
+ * @file    AssetDb.cpp
+ * @brief   Implements FlatBuffers AssetsDb loading and audio/sprite path lookups.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #include "data/AssetDb.hpp"
 #include "data/audioDb.hpp"
 #include "data/spriteDb.hpp"

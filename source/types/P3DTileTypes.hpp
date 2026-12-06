@@ -1,3 +1,9 @@
+/**
+ * @file    P3DTileTypes.hpp
+ * @brief   Defines Persona 3 Dual overworld interaction tile identifiers.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #pragma once
 
 #include "types/MovementTypes.hpp"

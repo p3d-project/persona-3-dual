@@ -1,3 +1,9 @@
+/**
+ * @file    PauseMenuSystem.hpp
+ * @brief   Declares the pause menu state, submenu identifiers, and ECS system entrypoint.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #pragma once
 
 #include "types/types.hpp"
@@ -10,31 +16,31 @@
 namespace p3d
 {
 
-enum class PauseMenuId
+enum class PauseMenuId : uint8_t
 {
-    Root = 0,
-    Debug,
-    View,
-    Cutscene,
-    Music,
-    BattleMusic,
-    LocationMusic,
-    MenuMusic,
-    OtherMusic,
-    CharacterAnim,
-    Skill,
-    SkillsList,
-    Item,
-    Persona,
-    Equip,
-    Status,
-    SLink,
-    System,
+    ROOT = 0,
+    DEBUG,
+    VIEW,
+    CUTSCENE,
+    MUSIC,
+    BATTLE_MUSIC,
+    LOCATION_MUSIC,
+    MENU_MUSIC,
+    OTHER_MUSIC,
+    CHARACTER_ANIM,
+    SKILL,
+    SKILLS_LIST,
+    ITEM,
+    PERSONA,
+    EQUIP,
+    STATUS,
+    S_LINK,
+    SYSTEM,
 };
 
 struct PauseMenuFrame
 {
-    PauseMenuId id = PauseMenuId::Root;
+    PauseMenuId id = PauseMenuId::ROOT;
     int selectedIndex = 0;
     int scrollOffset = 0;
 };
@@ -43,7 +49,7 @@ struct PauseMenuContext
 {
     entt::registry* reg = nullptr;
     bool active = false;
-    PauseMenuId currentMenu = PauseMenuId::Root;
+    PauseMenuId currentMenu = PauseMenuId::ROOT;
     etl::stack<PauseMenuFrame, 5> menuStack;
     std::string cameraOptionLabel = "Camera: Follow";
 

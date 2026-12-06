@@ -1,3 +1,9 @@
+/**
+ * @file    PauseMenuSystem.cpp
+ * @brief   Implements the hierarchical pause menu, selector jiggle animation, and debug tools.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #include "systems/PauseMenuSystem.hpp"
 #include "controllers/AnimationController.hpp"
 #include "core/globals.hpp"
@@ -76,19 +82,19 @@ void updateCameraLabel(PauseMenuContext& ctx)
 {
     switch (getCameraSystem().getMode())
     {
-    case CameraMode::Follow:
+    case CameraMode::FOLLOW:
         ctx.cameraOptionLabel = "Camera: Follow";
         break;
-    case CameraMode::Static:
+    case CameraMode::STATIC:
         ctx.cameraOptionLabel = "Camera: Static";
         break;
     case CameraMode::CCTV:
         ctx.cameraOptionLabel = "Camera: CCTV";
         break;
-    case CameraMode::Free:
+    case CameraMode::FREE:
         ctx.cameraOptionLabel = "Camera: Free";
         break;
-    case CameraMode::Path:
+    case CameraMode::PATH:
         ctx.cameraOptionLabel = "Camera: Path";
         break;
     default:
@@ -142,25 +148,25 @@ void triggerSelectorJiggle(entt::registry& registry, PauseMenuContext& ctx)
                                        .from(ae::q20_12_t{0})
                                        .to(ae::q20_12_t{-2})
                                        .duration(40)
-                                       .ease(UIEase::OutQuad)
+                                       .ease(UIEase::OUT_QUAD)
                                        .build())
                            .append(anim.animate(ctx.jiggleOffsetY)
                                        .from(ae::q20_12_t{-2})
                                        .to(ae::q20_12_t{2})
                                        .duration(70)
-                                       .ease(UIEase::InOutQuad)
+                                       .ease(UIEase::IN_OUT_QUAD)
                                        .build())
                            .append(anim.animate(ctx.jiggleOffsetY)
                                        .from(ae::q20_12_t{2})
                                        .to(ae::q20_12_t{-1})
                                        .duration(50)
-                                       .ease(UIEase::InOutQuad)
+                                       .ease(UIEase::IN_OUT_QUAD)
                                        .build())
                            .append(anim.animate(ctx.jiggleOffsetY)
                                        .from(ae::q20_12_t{-1})
                                        .to(ae::q20_12_t{0})
                                        .duration(40)
-                                       .ease(UIEase::OutQuad)
+                                       .ease(UIEase::OUT_QUAD)
                                        .build())
                            .start();
 }
@@ -217,10 +223,10 @@ void applyPauseMenu(
 
     switch (id)
     {
-    case PauseMenuId::Root:
+    case PauseMenuId::ROOT:
         pushAll(kRootOptions);
         break;
-    case PauseMenuId::Debug:
+    case PauseMenuId::DEBUG:
         updateCameraLabel(ctx);
         list->items.push_back("Switch View");
         list->items.push_back("Play Cutscene");
@@ -230,48 +236,48 @@ void applyPauseMenu(
         list->items.push_back("Play Animations");
         list->items.push_back(etl::string_view(ctx.cameraOptionLabel.data(), ctx.cameraOptionLabel.size()));
         break;
-    case PauseMenuId::View:
+    case PauseMenuId::VIEW:
         pushAll(kViewOptions);
         break;
-    case PauseMenuId::Cutscene:
+    case PauseMenuId::CUTSCENE:
         pushAll(kCutsceneOptions);
         break;
-    case PauseMenuId::Music:
+    case PauseMenuId::MUSIC:
         pushAll(kMusicOptions);
         break;
-    case PauseMenuId::BattleMusic:
+    case PauseMenuId::BATTLE_MUSIC:
         pushAll(kBattleMusicOptions);
         break;
-    case PauseMenuId::LocationMusic:
+    case PauseMenuId::LOCATION_MUSIC:
         pushAll(kLocationMusicOptions);
         break;
-    case PauseMenuId::MenuMusic:
+    case PauseMenuId::MENU_MUSIC:
         pushAll(kMenuMusicOptions);
         break;
-    case PauseMenuId::OtherMusic:
+    case PauseMenuId::OTHER_MUSIC:
         pushAll(kOtherMusicOptions);
         break;
-    case PauseMenuId::CharacterAnim:
+    case PauseMenuId::CHARACTER_ANIM:
         pushAll(kCharacterAnimOptions);
         break;
-    case PauseMenuId::Skill:
-    case PauseMenuId::Equip:
-    case PauseMenuId::Status:
+    case PauseMenuId::SKILL:
+    case PauseMenuId::EQUIP:
+    case PauseMenuId::STATUS:
         pushAll(kPartyOptions);
         break;
-    case PauseMenuId::SkillsList:
+    case PauseMenuId::SKILLS_LIST:
         pushAll(kSkillActions);
         break;
-    case PauseMenuId::Item:
+    case PauseMenuId::ITEM:
         pushAll(kItemOptions);
         break;
-    case PauseMenuId::Persona:
+    case PauseMenuId::PERSONA:
         pushAll(kPersonaOptions);
         break;
-    case PauseMenuId::SLink:
+    case PauseMenuId::S_LINK:
         pushAll(kSLinkOptions);
         break;
-    case PauseMenuId::System:
+    case PauseMenuId::SYSTEM:
         pushAll(kSystemOptions);
         break;
     }
@@ -353,46 +359,46 @@ struct PauseMenuCallbacks
 
         switch (ctx->currentMenu)
         {
-        case PauseMenuId::Root:
+        case PauseMenuId::ROOT:
             switch (selected)
             {
             case 0:
-                pushPauseMenu(registry, *ctx, PauseMenuId::Debug);
+                pushPauseMenu(registry, *ctx, PauseMenuId::DEBUG);
                 break;
             case 1:
-                pushPauseMenu(registry, *ctx, PauseMenuId::Skill);
+                pushPauseMenu(registry, *ctx, PauseMenuId::SKILL);
                 break;
             case 2:
-                pushPauseMenu(registry, *ctx, PauseMenuId::Item);
+                pushPauseMenu(registry, *ctx, PauseMenuId::ITEM);
                 break;
             case 3:
-                pushPauseMenu(registry, *ctx, PauseMenuId::Persona);
+                pushPauseMenu(registry, *ctx, PauseMenuId::PERSONA);
                 break;
             case 4:
-                pushPauseMenu(registry, *ctx, PauseMenuId::Equip);
+                pushPauseMenu(registry, *ctx, PauseMenuId::EQUIP);
                 break;
             case 5:
-                pushPauseMenu(registry, *ctx, PauseMenuId::Status);
+                pushPauseMenu(registry, *ctx, PauseMenuId::STATUS);
                 break;
             case 6:
-                pushPauseMenu(registry, *ctx, PauseMenuId::SLink);
+                pushPauseMenu(registry, *ctx, PauseMenuId::S_LINK);
                 break;
             case 7:
-                pushPauseMenu(registry, *ctx, PauseMenuId::System);
+                pushPauseMenu(registry, *ctx, PauseMenuId::SYSTEM);
                 break;
             default:
                 break;
             }
             break;
 
-        case PauseMenuId::Debug:
+        case PauseMenuId::DEBUG:
             switch (selected)
             {
             case 0:
-                pushPauseMenu(registry, *ctx, PauseMenuId::View);
+                pushPauseMenu(registry, *ctx, PauseMenuId::VIEW);
                 break;
             case 1:
-                pushPauseMenu(registry, *ctx, PauseMenuId::Cutscene);
+                pushPauseMenu(registry, *ctx, PauseMenuId::CUTSCENE);
                 break;
             case 2:
                 Globals::enableBillboards = !Globals::enableBillboards;
@@ -403,15 +409,15 @@ struct PauseMenuCallbacks
                 showPauseAlert(registry, Globals::enableDebugPrint ? "Debug Print: ON" : "Debug Print: OFF", 90);
                 break;
             case 4:
-                pushPauseMenu(registry, *ctx, PauseMenuId::Music);
+                pushPauseMenu(registry, *ctx, PauseMenuId::MUSIC);
                 break;
             case 5:
-                pushPauseMenu(registry, *ctx, PauseMenuId::CharacterAnim);
+                pushPauseMenu(registry, *ctx, PauseMenuId::CHARACTER_ANIM);
                 break;
             case 6:
             {
                 static constexpr etl::array<CameraMode, 4> kModes = {
-                    CameraMode::Free, CameraMode::Static, CameraMode::CCTV, CameraMode::Follow};
+                    CameraMode::FREE, CameraMode::STATIC, CameraMode::CCTV, CameraMode::FOLLOW};
                 CameraSystem& cam = getCameraSystem();
                 const CameraMode cur = cam.getMode();
                 std::size_t idx = 0;
@@ -433,7 +439,7 @@ struct PauseMenuCallbacks
                         prevScr = l->scrollOffset;
                     }
                 }
-                applyPauseMenu(registry, *ctx, PauseMenuId::Debug, prevSel, prevScr);
+                applyPauseMenu(registry, *ctx, PauseMenuId::DEBUG, prevSel, prevScr);
                 break;
             }
             default:
@@ -441,66 +447,66 @@ struct PauseMenuCallbacks
             }
             break;
 
-        case PauseMenuId::View:
+        case PauseMenuId::VIEW:
             if (selected >= 0 && selected < static_cast<int>(kViewScenes.size()))
             {
                 transitionFromPause(registry, kViewScenes[selected]);
             }
             break;
 
-        case PauseMenuId::Cutscene:
+        case PauseMenuId::CUTSCENE:
             if (selected >= 0 && selected < static_cast<int>(kCutsceneScenes.size()))
             {
                 transitionFromPause(registry, kCutsceneScenes[selected]);
             }
             break;
 
-        case PauseMenuId::Music:
+        case PauseMenuId::MUSIC:
             switch (selected)
             {
             case 0:
-                pushPauseMenu(registry, *ctx, PauseMenuId::BattleMusic);
+                pushPauseMenu(registry, *ctx, PauseMenuId::BATTLE_MUSIC);
                 break;
             case 1:
-                pushPauseMenu(registry, *ctx, PauseMenuId::LocationMusic);
+                pushPauseMenu(registry, *ctx, PauseMenuId::LOCATION_MUSIC);
                 break;
             case 2:
-                pushPauseMenu(registry, *ctx, PauseMenuId::MenuMusic);
+                pushPauseMenu(registry, *ctx, PauseMenuId::MENU_MUSIC);
                 break;
             case 3:
-                pushPauseMenu(registry, *ctx, PauseMenuId::OtherMusic);
+                pushPauseMenu(registry, *ctx, PauseMenuId::OTHER_MUSIC);
                 break;
             default:
                 break;
             }
             break;
 
-        case PauseMenuId::BattleMusic:
+        case PauseMenuId::BATTLE_MUSIC:
             playPauseMusic(registry, AudioType::BATTLE, static_cast<int>(BattleAudio::MASS_DESTRUCTION));
             break;
 
-        case PauseMenuId::LocationMusic:
+        case PauseMenuId::LOCATION_MUSIC:
             if (selected >= 0 && selected < 4)
             {
                 playPauseMusic(registry, AudioType::LOCATION, selected);
             }
             break;
 
-        case PauseMenuId::MenuMusic:
+        case PauseMenuId::MENU_MUSIC:
             if (selected >= 0 && selected < 3)
             {
                 playPauseMusic(registry, AudioType::MENU, selected);
             }
             break;
 
-        case PauseMenuId::OtherMusic:
+        case PauseMenuId::OTHER_MUSIC:
             if (selected >= 0 && selected < 5)
             {
                 playPauseMusic(registry, AudioType::OTHER, selected);
             }
             break;
 
-        case PauseMenuId::CharacterAnim:
+        case PauseMenuId::CHARACTER_ANIM:
         {
             auto* animCtrl = AnimationController::getInstance();
             animCtrl->stop();
@@ -517,20 +523,20 @@ struct PauseMenuCallbacks
             break;
         }
 
-        case PauseMenuId::Skill:
-            pushPauseMenu(registry, *ctx, PauseMenuId::SkillsList);
+        case PauseMenuId::SKILL:
+            pushPauseMenu(registry, *ctx, PauseMenuId::SKILLS_LIST);
             break;
 
-        case PauseMenuId::SkillsList:
-        case PauseMenuId::Item:
-        case PauseMenuId::Persona:
-        case PauseMenuId::Equip:
-        case PauseMenuId::Status:
-        case PauseMenuId::SLink:
+        case PauseMenuId::SKILLS_LIST:
+        case PauseMenuId::ITEM:
+        case PauseMenuId::PERSONA:
+        case PauseMenuId::EQUIP:
+        case PauseMenuId::STATUS:
+        case PauseMenuId::S_LINK:
             showPauseAlert(registry, "Function not available", 120);
             break;
 
-        case PauseMenuId::System:
+        case PauseMenuId::SYSTEM:
             if (selected == 4) // Save Data
             {
                 aegis::save::writeSave(&saveData);
@@ -613,7 +619,7 @@ void openPauseMenu(entt::registry& registry)
         }
     }
 
-    applyPauseMenu(registry, ctx, PauseMenuId::Root, 0, 0);
+    applyPauseMenu(registry, ctx, PauseMenuId::ROOT, 0, 0);
     markPauseLabelsDirty(registry);
 }
 

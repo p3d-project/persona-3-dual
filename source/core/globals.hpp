@@ -1,19 +1,17 @@
 /**
- * @file globals.hpp
- * @brief Holds global variables and Aegis Engine 2 ECS registry
+ * @file    globals.hpp
+ * @brief   Holds global runtime variables and the Aegis Engine 2 ECS registry.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
  */
 
 #pragma once
+#include <cstdint>
 #include <entt/entt.hpp>
 #include <string>
 
 #include "components/GraphicsComponent.hpp"
-#include "components/ModelComponent.hpp"
 #include "components/MovementComponent.hpp"
-#include "components/MusicComponent.hpp"
-#include "components/SFXComponent.hpp"
 #include "components/TextComponent.hpp"
-#include "components/UIAnimationComponent.hpp"
 
 #include "systems/AudioSystem.hpp"
 #include "systems/CameraSystem.hpp"
@@ -30,8 +28,8 @@
 
 // variables
 extern volatile int32_t frame;
-extern volatile u32 systemKeysDown;
-extern volatile u32 systemKeysHeld;
+extern volatile uint32_t systemKeysDown;
+extern volatile uint32_t systemKeysHeld;
 extern std::string fatBasePath;
 extern inline constexpr GameVersion gameVersion{2, 0, 0};
 extern Save saveData;

@@ -1,3 +1,9 @@
+/**
+ * @file    spriteDb.hpp
+ * @brief   Declares Persona 3 Dual sprite category enums and filename lookup functions.
+ * @author  Gozuken
+ */
+
 #pragma once
 
 #include <string>

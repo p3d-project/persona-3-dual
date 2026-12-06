@@ -1,3 +1,9 @@
+/**
+ * @file    BattleDb.cpp
+ * @brief   Implements FlatBuffers BattleDb loading into the ECS registry context.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #include "data/BattleDb.hpp"
 #include "utils/FlatBufferLoader.hpp"
 

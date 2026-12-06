@@ -1,3 +1,9 @@
+/**
+ * @file    P3DSaveTypes.hpp
+ * @brief   Defines the Persona 3 Dual save file layout.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #pragma once
 
 #include "types/SaveTypes.hpp"

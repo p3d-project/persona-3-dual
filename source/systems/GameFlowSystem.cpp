@@ -1,3 +1,9 @@
+/**
+ * @file    GameFlowSystem.cpp
+ * @brief   Implements Persona 3 Dual game flow events, MainMenu, MenuHUD, and SignContract bindings.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #include "systems/GameFlowSystem.hpp"
 #include "components/MovementComponent.hpp"
 #include "core/globals.hpp"
@@ -12,6 +18,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <etl/array.h>
 #include <etl/stack.h>
 #include <string>
 
@@ -19,16 +26,16 @@ namespace p3d
 {
 namespace
 {
-enum class MainMenuId
+enum class MainMenuId : uint8_t
 {
-    Root = 0,
-    LoadGame,
-    Settings,
+    ROOT = 0,
+    LOAD_GAME,
+    SETTINGS,
 };
 
 struct MainMenuFrame
 {
-    MainMenuId id = MainMenuId::Root;
+    MainMenuId id = MainMenuId::ROOT;
     int selectedIndex = 0;
     int scrollOffset = 0;
 };
@@ -36,7 +43,7 @@ struct MainMenuFrame
 struct GameFlowContext
 {
     entt::registry* reg = nullptr;
-    MainMenuId currentMenu = MainMenuId::Root;
+    MainMenuId currentMenu = MainMenuId::ROOT;
     etl::stack<MainMenuFrame, 5> menuStack;
     std::string versionString;
 
@@ -55,13 +62,13 @@ struct GameFlowContext
         }
 
         list->items.clear();
-        if (id == MainMenuId::Root)
+        if (id == MainMenuId::ROOT)
         {
             list->items.push_back("Load Game");
             list->items.push_back("Settings");
             list->items.push_back("Return to Title");
         }
-        else if (id == MainMenuId::LoadGame)
+        else if (id == MainMenuId::LOAD_GAME)
         {
             list->items.push_back("Start Game");
             list->items.push_back("Iwatodai Dorm");
@@ -70,7 +77,7 @@ struct GameFlowContext
             list->items.push_back("Paulownia Mall");
             list->items.push_back("Sign Contract");
         }
-        else if (id == MainMenuId::Settings)
+        else if (id == MainMenuId::SETTINGS)
         {
             list->items.push_back(etl::string_view(versionString.data(), versionString.size()));
         }
@@ -102,15 +109,15 @@ struct GameFlowContext
 
     void onMainMenuSelect(int selected)
     {
-        if (currentMenu == MainMenuId::Root)
+        if (currentMenu == MainMenuId::ROOT)
         {
             if (selected == 0)
             {
-                pushMainMenu(MainMenuId::LoadGame);
+                pushMainMenu(MainMenuId::LOAD_GAME);
             }
             else if (selected == 1)
             {
-                pushMainMenu(MainMenuId::Settings);
+                pushMainMenu(MainMenuId::SETTINGS);
             }
             else if (selected == 2)
             {
@@ -118,7 +125,7 @@ struct GameFlowContext
                 requestSceneTransition(*reg, "scenes/intro.bin", 3277);
             }
         }
-        else if (currentMenu == MainMenuId::LoadGame)
+        else if (currentMenu == MainMenuId::LOAD_GAME)
         {
             static constexpr const char* kLevelScenes[] = {
                 "scenes/cutscene_1.bin",
@@ -198,7 +205,7 @@ void bindMainMenuUI(entt::registry& registry, GameFlowContext& ctx)
                   static_cast<unsigned>(gameVersion.patchVersion));
     ctx.versionString = buf;
     ctx.menuStack.clear();
-    ctx.applyMainMenu(MainMenuId::Root, 0, 0);
+    ctx.applyMainMenu(MainMenuId::ROOT, 0, 0);
 
     if (auto* listW = findUIWidget(registry, "main_menu", "main_menu_list"))
     {
@@ -272,11 +279,11 @@ void renderOverworldDebugPrint(entt::registry& registry)
                   static_cast<int>(pos.x),
                   static_cast<int>(pos.y),
                   static_cast<int>(pos.z));
-    uiCtx->textSub->drawText(line, 4, 122, TextColor::White);
+    uiCtx->textSub->drawText(line, 4, 122, TextColor::WHITE);
 
     std::snprintf(
         line, sizeof(line), "Tile: %d  Frm: %d", static_cast<int>(movement->isTileAt()), static_cast<int>(frame));
-    uiCtx->textSub->drawText(line, 4, 138, TextColor::White);
+    uiCtx->textSub->drawText(line, 4, 138, TextColor::WHITE);
 }
 } // namespace
 
@@ -339,7 +346,9 @@ void gameFlowSystem(entt::registry& registry)
         }
         else if (ev.eventId == "battle")
         {
-            startBattle(registry, "player", {"junpei", "yukari"}, {"cowardly_maya", "merciless_maya"});
+            static constexpr etl::array<const char*, 2> kParty = {"junpei", "yukari"};
+            static constexpr etl::array<const char*, 2> kEnemies = {"cowardly_maya", "merciless_maya"};
+            startBattle(registry, "player", kParty, kEnemies);
         }
     }
 

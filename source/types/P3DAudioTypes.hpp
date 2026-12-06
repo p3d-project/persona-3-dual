@@ -1,3 +1,9 @@
+/**
+ * @file    P3DAudioTypes.hpp
+ * @brief   Defines Persona 3 Dual sound effect enum identifiers.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #pragma once
 
 #include "types/AudioTypes.hpp"

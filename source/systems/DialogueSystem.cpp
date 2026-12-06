@@ -1,3 +1,9 @@
+/**
+ * @file    DialogueSystem.cpp
+ * @brief   Implements data-driven dialogue playback, bust loading, and choice branching.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #include "systems/DialogueSystem.hpp"
 #include "core/globals.hpp"
 #include "core/logger.hpp"
@@ -5,6 +11,7 @@
 #include "ui/ui.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <etl/vector.h>
@@ -59,11 +66,11 @@ void setDialogueBoxOffsetY(entt::registry& registry, int offsetY)
 
 void beginClosingDialogue(entt::registry& registry, DialogueContext& ctx)
 {
-    if (ctx.phase == DialoguePhase::Closing || ctx.phase == DialoguePhase::Inactive)
+    if (ctx.phase == DialoguePhase::CLOSING || ctx.phase == DialoguePhase::INACTIVE)
     {
         return;
     }
-    ctx.phase = DialoguePhase::Closing;
+    ctx.phase = DialoguePhase::CLOSING;
     ctx.showingChoices = false;
     ctx.currentBustId = -1;
     clearUIText(registry);
@@ -85,7 +92,7 @@ void beginClosingDialogue(entt::registry& registry, DialogueContext& ctx)
                               .from(ctx.panelOffsetY)
                               .to(ae::q20_12_t{40})
                               .duration(180)
-                              .ease(UIEase::InCubic)
+                              .ease(UIEase::IN_CUBIC)
                               .start();
     }
     else
@@ -176,7 +183,7 @@ void applyNodeToWidgets(entt::registry& registry, DialogueContext& ctx, const Ty
         if (auto* lbl = etl::get_if<UILabel>(&speakerW->data()))
         {
             lbl->text = etl::string_view(ctx.speakerText.data(), ctx.speakerText.size());
-            lbl->color = static_cast<std::uint8_t>(TextColor::RichBlue);
+            lbl->color = static_cast<std::uint8_t>(TextColor::RICH_BLUE);
             lbl->bold = true;
             lbl->dirty = true;
         }
@@ -214,12 +221,18 @@ void showNodeChoices(entt::registry& registry, DialogueContext& ctx)
 
     ctx.choiceLabels.clear();
     ctx.choiceTargets.clear();
-    for (flatbuffers::uoffset_t i = 0; i < ctx.currentNode->choices()->size(); ++i)
+    for (flatbuffers::uoffset_t i = 0; i < ctx.currentNode->choices()->size() && !ctx.choiceLabels.full(); ++i)
     {
         const auto* ch = ctx.currentNode->choices()->Get(i);
         if (ch)
         {
-            ctx.choiceLabels.push_back(ch->label() ? ch->label()->str() : "");
+            etl::string<64> label;
+            if (ch->label())
+            {
+                const std::size_t len = std::min<std::size_t>(ch->label()->size(), label.max_size());
+                label.assign(ch->label()->c_str(), len);
+            }
+            ctx.choiceLabels.push_back(label);
             ctx.choiceTargets.push_back(ch->next_node());
         }
     }
@@ -230,7 +243,7 @@ void showNodeChoices(entt::registry& registry, DialogueContext& ctx)
     {
         if (auto* lbl = etl::get_if<UILabel>(&speakerW->data()))
         {
-            lbl->color = static_cast<std::uint8_t>(TextColor::DualGreen);
+            lbl->color = static_cast<std::uint8_t>(TextColor::DUAL_GREEN);
             lbl->dirty = true;
         }
     }
@@ -294,7 +307,7 @@ bool startDialogue(entt::registry& registry, const std::string& binPath)
     {
         logMessage(LogSeverity::ERROR, "DialogueSystem: failed to load " + binPath);
         ctx.active = false;
-        ctx.phase = DialoguePhase::Inactive;
+        ctx.phase = DialoguePhase::INACTIVE;
         return false;
     }
 
@@ -302,12 +315,12 @@ bool startDialogue(entt::registry& registry, const std::string& binPath)
     if (!start)
     {
         ctx.active = false;
-        ctx.phase = DialoguePhase::Inactive;
+        ctx.phase = DialoguePhase::INACTIVE;
         return false;
     }
 
     ctx.active = true;
-    ctx.phase = DialoguePhase::Opening;
+    ctx.phase = DialoguePhase::OPENING;
     ctx.currentNode = start;
     ctx.currentBustId = -1;
     ctx.showingChoices = false;
@@ -356,12 +369,12 @@ bool startDialogue(entt::registry& registry, const std::string& binPath)
                               .from(ae::q20_12_t{40})
                               .to(ae::q20_12_t{0})
                               .duration(220)
-                              .ease(UIEase::OutCubic)
+                              .ease(UIEase::OUT_CUBIC)
                               .start();
     }
     else
     {
-        ctx.phase = DialoguePhase::Active;
+        ctx.phase = DialoguePhase::ACTIVE;
         applyNodeToWidgets(registry, ctx, start);
     }
 
@@ -375,7 +388,7 @@ void endDialogue(entt::registry& registry)
         ctx->panelHandle.cancel();
         ctx->panelOffsetY = ae::q20_12_t{0};
         ctx->active = false;
-        ctx->phase = DialoguePhase::Inactive;
+        ctx->phase = DialoguePhase::INACTIVE;
         ctx->currentNode = nullptr;
         ctx->currentBustId = -1;
         ctx->showingChoices = false;
@@ -400,19 +413,19 @@ void dialogueSystem(entt::registry& registry)
         return;
     }
 
-    if (ctx->phase == DialoguePhase::Opening)
+    if (ctx->phase == DialoguePhase::OPENING)
     {
         setDialogueBoxOffsetY(registry, static_cast<int>(ctx->panelOffsetY));
         if (!ctx->panelHandle.isValid())
         {
             setDialogueBoxOffsetY(registry, 0);
-            ctx->phase = DialoguePhase::Active;
+            ctx->phase = DialoguePhase::ACTIVE;
             applyNodeToWidgets(registry, *ctx, ctx->currentNode);
         }
         return;
     }
 
-    if (ctx->phase == DialoguePhase::Closing)
+    if (ctx->phase == DialoguePhase::CLOSING)
     {
         setDialogueBoxOffsetY(registry, static_cast<int>(ctx->panelOffsetY));
         if (!ctx->panelHandle.isValid())

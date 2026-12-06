@@ -1,3 +1,9 @@
+/**
+ * @file    BattleDb.hpp
+ * @brief   Declares FlatBuffers BattleDb loading and access helpers.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #pragma once
 
 #include "battleDb_generated.h"

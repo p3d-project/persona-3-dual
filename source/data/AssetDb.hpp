@@ -1,3 +1,9 @@
+/**
+ * @file    AssetDb.hpp
+ * @brief   Declares FlatBuffers AssetsDb loading and lookup helpers.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #pragma once
 
 #include "assetsDb_generated.h"

@@ -1,3 +1,9 @@
+/**
+ * @file    main.cpp
+ * @brief   Persona 3 Dual Nintendo DS entry point and deterministic ECS main loop.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #include <cstdio>
 #include <string>
 
@@ -32,8 +38,8 @@ entt::entity player = entt::null;
 
 // Hardware / runtime globals
 volatile int32_t frame = 0;
-volatile u32 systemKeysDown = 0;
-volatile u32 systemKeysHeld = 0;
+volatile uint32_t systemKeysDown = 0;
+volatile uint32_t systemKeysHeld = 0;
 std::string fatBasePath = "fat:/data/";
 Save saveData;
 

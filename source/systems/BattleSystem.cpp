@@ -1,3 +1,9 @@
+/**
+ * @file    BattleSystem.cpp
+ * @brief   Implements turn-based combat flow, enemy AI, and battle_menu UI state.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #include "systems/BattleSystem.hpp"
 #include "core/globals.hpp"
 #include "core/logger.hpp"
@@ -9,6 +15,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <cstring>
 #include <nds.h>
 
 namespace p3d
@@ -168,9 +175,9 @@ const P3D::Battle::PersonaDef* getActivePersona(const P3D::Battle::BattleDb& db,
     return pid ? db.personas()->LookupByKey(pid->c_str()) : nullptr;
 }
 
-void pushListToWidget(entt::registry& registry, BattleContext& ctx, const std::string& header)
+void pushListToWidget(entt::registry& registry, BattleContext& ctx, etl::string_view header)
 {
-    ctx.headerText = header;
+    ctx.headerText.assign(header.data(), std::min<std::size_t>(header.size(), ctx.headerText.max_size()));
     auto* listW = findUIWidget(registry, "battle_menu", "battle_list");
     if (!listW)
     {
@@ -198,6 +205,18 @@ void pushListToWidget(entt::registry& registry, BattleContext& ctx, const std::s
     list->dirty = true;
 }
 
+void pushOptionLabel(BattleContext& ctx, const char* text)
+{
+    if (ctx.optionLabels.full() || text == nullptr)
+    {
+        return;
+    }
+    etl::string<32> entry;
+    const std::size_t len = std::strlen(text);
+    entry.assign(text, std::min<std::size_t>(len, entry.max_size()));
+    ctx.optionLabels.push_back(entry);
+}
+
 void enterChooseAction(entt::registry& registry, BattleContext& ctx);
 
 void showBattleAlert(entt::registry& registry,
@@ -207,7 +226,7 @@ void showBattleAlert(entt::registry& registry,
                      bool advanceAfter = false,
                      bool endAfter = false)
 {
-    ctx.phase = BattlePhase::ShowAlert;
+    ctx.phase = BattlePhase::SHOW_ALERT;
     ctx.alertReturnPhase = returnPhase;
     ctx.advanceAfterAlert = advanceAfter;
     ctx.endBattleAfterAlert = endAfter;
@@ -278,7 +297,7 @@ void enterChooseAction(entt::registry& registry, BattleContext& ctx)
         return;
     }
 
-    ctx.phase = BattlePhase::ChooseAction;
+    ctx.phase = BattlePhase::CHOOSE_ACTION;
     ctx.pendingAction = -1;
     ctx.pendingSkill = nullptr;
     ctx.optionLabels.clear();
@@ -310,21 +329,21 @@ void enterChooseSkill(entt::registry& registry, BattleContext& ctx)
         {
             const auto* sid = persona->skill_ids()->Get(i);
             const auto* sk = sid ? db->skills()->LookupByKey(sid->c_str()) : nullptr;
-            if (sk)
+            if (sk && !ctx.skillOptions.full())
             {
                 ctx.skillOptions.push_back(sk);
-                ctx.optionLabels.push_back(sk->name() ? sk->name()->str() : "Skill");
+                pushOptionLabel(ctx, sk->name() ? sk->name()->c_str() : "Skill");
             }
         }
     }
 
     if (ctx.skillOptions.empty())
     {
-        showBattleAlert(registry, ctx, "No skills available", BattlePhase::ChooseAction);
+        showBattleAlert(registry, ctx, "No skills available", BattlePhase::CHOOSE_ACTION);
         return;
     }
 
-    ctx.phase = BattlePhase::ChooseSkill;
+    ctx.phase = BattlePhase::CHOOSE_SKILL;
     pushListToWidget(registry, ctx, "Skills");
 }
 
@@ -334,7 +353,7 @@ void enterChoosePersona(entt::registry& registry, BattleContext& ctx)
     const auto* actor = registry.try_get<BattleActor>(ctx.turnOrder[ctx.currentTurnIndex]);
     if (!db || !actor || !actor->charDef || !actor->charDef->persona_ids() || !db->personas())
     {
-        showBattleAlert(registry, ctx, "Cannot switch Persona", BattlePhase::ChooseAction);
+        showBattleAlert(registry, ctx, "Cannot switch Persona", BattlePhase::CHOOSE_ACTION);
         return;
     }
 
@@ -344,20 +363,20 @@ void enterChoosePersona(entt::registry& registry, BattleContext& ctx)
     {
         const auto* pid = actor->charDef->persona_ids()->Get(i);
         const auto* p = pid ? db->personas()->LookupByKey(pid->c_str()) : nullptr;
-        if (p)
+        if (p && !ctx.personaIndices.full())
         {
-            ctx.personaIndices.push_back(static_cast<std::uint8_t>(i));
-            ctx.optionLabels.push_back(p->name() ? p->name()->str() : "Persona");
+            ctx.personaIndices.push_back(static_cast<uint8_t>(i));
+            pushOptionLabel(ctx, p->name() ? p->name()->c_str() : "Persona");
         }
     }
 
     if (ctx.personaIndices.empty())
     {
-        showBattleAlert(registry, ctx, "No Personas available", BattlePhase::ChooseAction);
+        showBattleAlert(registry, ctx, "No Personas available", BattlePhase::CHOOSE_ACTION);
         return;
     }
 
-    ctx.phase = BattlePhase::ChoosePersona;
+    ctx.phase = BattlePhase::CHOOSE_PERSONA;
     pushListToWidget(registry, ctx, "Persona");
 }
 
@@ -374,10 +393,10 @@ void enterChooseTarget(entt::registry& registry, BattleContext& ctx, bool healTa
         {
             continue;
         }
-        if (healTarget ? !a->isEnemy() : a->isEnemy())
+        if ((healTarget ? !a->isEnemy() : a->isEnemy()) && !ctx.targetEntities.full())
         {
             ctx.targetEntities.push_back(e);
-            ctx.optionLabels.push_back(a->name);
+            pushOptionLabel(ctx, a->name);
         }
     }
 
@@ -387,13 +406,13 @@ void enterChooseTarget(entt::registry& registry, BattleContext& ctx, bool healTa
         return;
     }
 
-    ctx.phase = BattlePhase::ChooseTarget;
+    ctx.phase = BattlePhase::CHOOSE_TARGET;
     pushListToWidget(registry, ctx, "Target");
 }
 
 void enterConfirmAllOutAttack(entt::registry& registry, BattleContext& ctx)
 {
-    ctx.phase = BattlePhase::ConfirmAllOutAttack;
+    ctx.phase = BattlePhase::CONFIRM_ALL_OUT_ATTACK;
     ctx.optionLabels.clear();
     ctx.optionLabels.push_back("Yes");
     ctx.optionLabels.push_back("No");
@@ -430,7 +449,7 @@ void advanceTurn(entt::registry& registry, BattleContext& ctx)
             cur->knockedDown = false;
             if (cur->isEnemy())
             {
-                ctx.phase = BattlePhase::EnemyTurn;
+                ctx.phase = BattlePhase::ENEMY_TURN;
             }
             else
             {
@@ -449,31 +468,31 @@ void handlePostAction(
     {
         msg += "Victory!";
         ctx.result.playerDied = false;
-        showBattleAlert(registry, ctx, msg, BattlePhase::Inactive, false, true);
+        showBattleAlert(registry, ctx, msg, BattlePhase::INACTIVE, false, true);
         return;
     }
     if (!firstAliveParty(registry, ctx))
     {
         msg += "Defeat...";
         ctx.result.playerDied = true;
-        showBattleAlert(registry, ctx, msg, BattlePhase::Inactive, false, true);
+        showBattleAlert(registry, ctx, msg, BattlePhase::INACTIVE, false, true);
         return;
     }
 
     if (!isEnemyAction && canTriggerAllOutAttack(registry, ctx))
     {
-        showBattleAlert(registry, ctx, msg, BattlePhase::ConfirmAllOutAttack, false, false);
+        showBattleAlert(registry, ctx, msg, BattlePhase::CONFIRM_ALL_OUT_ATTACK, false, false);
         return;
     }
 
     if (oneMore)
     {
         showBattleAlert(
-            registry, ctx, msg, isEnemyAction ? BattlePhase::EnemyTurn : BattlePhase::ChooseAction, false, false);
+            registry, ctx, msg, isEnemyAction ? BattlePhase::ENEMY_TURN : BattlePhase::CHOOSE_ACTION, false, false);
     }
     else
     {
-        showBattleAlert(registry, ctx, msg, BattlePhase::ChooseAction, true, false);
+        showBattleAlert(registry, ctx, msg, BattlePhase::CHOOSE_ACTION, true, false);
     }
 }
 
@@ -496,7 +515,7 @@ struct BattleMenuCallbacks
 
         switch (ctx->phase)
         {
-        case BattlePhase::ChooseAction:
+        case BattlePhase::CHOOSE_ACTION:
             switch (selected)
             {
             case 0: // Attack
@@ -522,7 +541,7 @@ struct BattleMenuCallbacks
                 }
                 else
                 {
-                    showBattleAlert(registry, *ctx, "Only the leader can switch", BattlePhase::ChooseAction);
+                    showBattleAlert(registry, *ctx, "Only the leader can switch", BattlePhase::CHOOSE_ACTION);
                 }
                 break;
             default:
@@ -530,7 +549,7 @@ struct BattleMenuCallbacks
             }
             break;
 
-        case BattlePhase::ChooseSkill:
+        case BattlePhase::CHOOSE_SKILL:
         {
             if (selected < 0 || static_cast<std::size_t>(selected) >= ctx->skillOptions.size())
             {
@@ -542,7 +561,7 @@ struct BattleMenuCallbacks
             {
                 if (actor->hp <= cost)
                 {
-                    showBattleAlert(registry, *ctx, "Not enough HP", BattlePhase::ChooseSkill);
+                    showBattleAlert(registry, *ctx, "Not enough HP", BattlePhase::CHOOSE_SKILL);
                     return;
                 }
             }
@@ -550,7 +569,7 @@ struct BattleMenuCallbacks
             {
                 if (actor->sp < cost)
                 {
-                    showBattleAlert(registry, *ctx, "Not enough SP", BattlePhase::ChooseSkill);
+                    showBattleAlert(registry, *ctx, "Not enough SP", BattlePhase::CHOOSE_SKILL);
                     return;
                 }
             }
@@ -590,7 +609,7 @@ struct BattleMenuCallbacks
             break;
         }
 
-        case BattlePhase::ChoosePersona:
+        case BattlePhase::CHOOSE_PERSONA:
         {
             if (selected < 0 || static_cast<std::size_t>(selected) >= ctx->personaIndices.size())
             {
@@ -599,7 +618,7 @@ struct BattleMenuCallbacks
             const std::uint8_t chosenIdx = ctx->personaIndices[selected];
             if (chosenIdx == actor->activePersonaIndex)
             {
-                showBattleAlert(registry, *ctx, "Already using this Persona", BattlePhase::ChoosePersona);
+                showBattleAlert(registry, *ctx, "Already using this Persona", BattlePhase::CHOOSE_PERSONA);
                 return;
             }
             actor->activePersonaIndex = chosenIdx;
@@ -616,11 +635,11 @@ struct BattleMenuCallbacks
                     }
                 }
             }
-            showBattleAlert(registry, *ctx, "Switched to: " + pName, BattlePhase::ChooseAction);
+            showBattleAlert(registry, *ctx, "Switched to: " + pName, BattlePhase::CHOOSE_ACTION);
             break;
         }
 
-        case BattlePhase::ChooseTarget:
+        case BattlePhase::CHOOSE_TARGET:
         {
             if (selected < 0 || static_cast<std::size_t>(selected) >= ctx->targetEntities.size())
             {
@@ -647,7 +666,7 @@ struct BattleMenuCallbacks
             break;
         }
 
-        case BattlePhase::ConfirmAllOutAttack:
+        case BattlePhase::CONFIRM_ALL_OUT_ATTACK:
             if (selected == 0) // Yes
             {
                 std::uint32_t participants = 0;
@@ -692,11 +711,11 @@ struct BattleMenuCallbacks
         entt::registry& registry = *ctx->reg;
         switch (ctx->phase)
         {
-        case BattlePhase::ChooseSkill:
-        case BattlePhase::ChoosePersona:
+        case BattlePhase::CHOOSE_SKILL:
+        case BattlePhase::CHOOSE_PERSONA:
             enterChooseAction(registry, *ctx);
             break;
-        case BattlePhase::ChooseTarget:
+        case BattlePhase::CHOOSE_TARGET:
             if (ctx->pendingAction == 1)
             {
                 enterChooseSkill(registry, *ctx);
@@ -706,10 +725,10 @@ struct BattleMenuCallbacks
                 enterChooseAction(registry, *ctx);
             }
             break;
-        case BattlePhase::ConfirmAllOutAttack:
+        case BattlePhase::CONFIRM_ALL_OUT_ATTACK:
             advanceTurn(registry, *ctx);
             break;
-        case BattlePhase::ChooseAction:
+        case BattlePhase::CHOOSE_ACTION:
         default:
             // Root battle menu ignores cancel (matching original BattleMenu::prevOption)
             break;
@@ -737,22 +756,22 @@ struct BattleMenuCallbacks
         }
         switch (ctx->alertReturnPhase)
         {
-        case BattlePhase::ChooseSkill:
+        case BattlePhase::CHOOSE_SKILL:
             enterChooseSkill(registry, *ctx);
             break;
-        case BattlePhase::ChoosePersona:
+        case BattlePhase::CHOOSE_PERSONA:
             enterChoosePersona(registry, *ctx);
             break;
-        case BattlePhase::ChooseTarget:
+        case BattlePhase::CHOOSE_TARGET:
             enterChooseTarget(registry, *ctx, ctx->targetHeal);
             break;
-        case BattlePhase::ConfirmAllOutAttack:
+        case BattlePhase::CONFIRM_ALL_OUT_ATTACK:
             enterConfirmAllOutAttack(registry, *ctx);
             break;
-        case BattlePhase::EnemyTurn:
-            ctx->phase = BattlePhase::EnemyTurn;
+        case BattlePhase::ENEMY_TURN:
+            ctx->phase = BattlePhase::ENEMY_TURN;
             break;
-        case BattlePhase::ChooseAction:
+        case BattlePhase::CHOOSE_ACTION:
         default:
             enterChooseAction(registry, *ctx);
             break;
@@ -780,8 +799,8 @@ void restoreSceneMusic(entt::registry& registry)
 
 bool startBattle(entt::registry& registry,
                  const char* playerId,
-                 const std::vector<const char*>& partyIds,
-                 const std::vector<const char*>& enemyIds,
+                 etl::span<const char* const> partyIds,
+                 etl::span<const char* const> enemyIds,
                  BattleStartCondition condition)
 {
     const auto* db = p3d::db::getBattleDb(registry);
@@ -802,7 +821,7 @@ bool startBattle(entt::registry& registry,
     ctx.turnOrder.clear();
     ctx.currentTurnIndex = 0;
     ctx.result = BattleResult{};
-    ctx.phase = BattlePhase::Inactive;
+    ctx.phase = BattlePhase::INACTIVE;
     ctx.pendingAction = -1;
     ctx.pendingSkill = nullptr;
     ctx.advanceAfterAlert = false;
@@ -844,11 +863,11 @@ bool startBattle(entt::registry& registry,
     {
         auto& a = registry.get<BattleActor>(e);
         const ae::q20_12_t ag{a.stats ? a.stats->ag() : 1};
-        if (condition == BattleStartCondition::PlayerAdvantage && !a.isEnemy())
+        if (condition == BattleStartCondition::PLAYER_ADVANTAGE && !a.isEnemy())
         {
             a.currentTurnOrderAgility = ag * ae::q20_12_t{2};
         }
-        else if (condition == BattleStartCondition::EnemyAdvantage && a.isEnemy())
+        else if (condition == BattleStartCondition::ENEMY_ADVANTAGE && a.isEnemy())
         {
             a.currentTurnOrderAgility = ag * ae::q20_12_t{2};
         }
@@ -896,7 +915,7 @@ bool startBattle(entt::registry& registry,
     const auto& first = registry.get<BattleActor>(ctx.turnOrder.front());
     if (first.isEnemy())
     {
-        ctx.phase = BattlePhase::EnemyTurn;
+        ctx.phase = BattlePhase::ENEMY_TURN;
     }
     else
     {
@@ -920,7 +939,7 @@ void endBattle(entt::registry& registry)
         }
         ctx->turnOrder.clear();
         ctx->active = false;
-        ctx->phase = BattlePhase::Inactive;
+        ctx->phase = BattlePhase::INACTIVE;
     }
     aegis::audio::stopAudio(registry);
     hideUIScreen(registry, "battle_menu");
@@ -946,7 +965,7 @@ void battleSystem(entt::registry& registry)
         return;
     }
 
-    if (ctx->phase == BattlePhase::ShowAlert)
+    if (ctx->phase == BattlePhase::SHOW_ALERT)
     {
         return;
     }
@@ -976,7 +995,7 @@ void battleSystem(entt::registry& registry)
         return;
     }
 
-    if (ctx->phase == BattlePhase::Inactive)
+    if (ctx->phase == BattlePhase::INACTIVE)
     {
         enterChooseAction(registry, *ctx);
     }

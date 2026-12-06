@@ -5,6 +5,7 @@
  * Formulas directly preserved from Persona 3 Reload battle math
  * (author: Nolan Kolb / TrueGiles / themoonwalker8692), adapted to read
  * immutable P3D::Battle::*Def FlatBuffers tables zero-copy.
+  * @author  Taha Rashid (TheBossT910 / thebosst)
  */
 
 #pragma once
@@ -18,11 +19,11 @@
 namespace p3d
 {
 
-enum class BattleStartCondition
+enum class BattleStartCondition : uint8_t
 {
-    PlayerAdvantage,
-    EnemyAdvantage,
-    Even
+    PLAYER_ADVANTAGE,
+    ENEMY_ADVANTAGE,
+    EVEN
 };
 
 struct BattleResult

@@ -1,3 +1,9 @@
+/**
+ * @file    GameFlowSystem.hpp
+ * @brief   Declares Persona 3 Dual game flow initialization and per-frame event dispatch.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
 #pragma once
 
 #include <entt/entt.hpp>
