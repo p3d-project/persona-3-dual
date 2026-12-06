@@ -1,0 +1,46 @@
+plugins {
+    id("com.android.application")
+}
+
+android {
+    namespace = "com.p3dproject.persona3dual"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.p3dproject.persona3dual"
+        minSdk = 24
+        targetSdk = 34
+        versionCode = 1
+        versionName = "2.0.0"
+
+        externalNativeBuild {
+            cmake {
+                arguments(
+                    "-DP3D_BUILD_NDS=OFF",
+                    "-DP3D_BUILD_ANDROID=ON",
+                    "-DP3D_BUILD_TESTS=OFF",
+                    "-DP3D_ENABLE_ASSETS=OFF",
+                    "-DP3D_ENABLE_SDCARD=OFF",
+                    "-DP3D_USE_BUNDLED_AEGIS_ENGINE=ON",
+                    "-DANDROID_STL=c++_shared"
+                )
+            }
+        }
+        ndk {
+            abiFilters("arm64-v8a", "x86_64")
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("../../CMakeLists.txt")
+            version = "3.25.0+"
+        }
+    }
+
+    sourceSets {
+        getByName("main") {
+            assets.srcDirs("../../data")
+        }
+    }
+}

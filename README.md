@@ -26,7 +26,7 @@ See [Installing the Game](https://docs.p3dual.com/guides/install-game/) for deta
 
 ## Building & Running
 
-Persona 3 Dual uses **CMake Presets** and the **Aegis Engine** compile-time HAL to build for **Nintendo DS**, **Host Unit Tests**, and **Native PC (SDL2 + OpenGL 3.3)** using the exact same `data/` directory.
+Persona 3 Dual uses **CMake Presets** and the **Aegis Engine** compile-time HAL (`NDS`, `NULL`, `SDL3`) to build for **Nintendo DS**, **Desktop PC** (Windows, Linux, macOS), **Web (Emscripten / WebGL 2.0)**, **Nintendo 3DS**, **Android**, and **iOS** using the exact same `data/` directory.
 
 ### Build Presets
 
@@ -36,68 +36,104 @@ Persona 3 Dual uses **CMake Presets** and the **Aegis Engine** compile-time HAL 
 | `debug` | Nintendo DS (Debug + `sdcard.img`) | Docker / Dev Container (BlocksDS) | `persona-3-dual.nds`, `sdcard.img` |
 | `host-debug` | Game Unit Tests (`test-host`) | Docker or Native Host | `out/build/host-debug/tests/p3d_tests` |
 | `aegis-engine-host-debug` | Engine Unit Tests (`test-aegis-engine-host`) | Docker or Native Host | `out/build/aegis-host-debug/.../aegis_engine_test` |
-| `pc-debug` / `pc-release` | Native PC (Host OS & Arch: Windows / Linux / macOS, x86_64 or ARM64) | Native Host or Docker | `out/build/pc-debug/persona-3-dual-pc` (`.exe` on Windows) |
-| `pc-windows-x86_64` | Windows x86_64 (MinGW-w64 cross-compile) | Docker / Dev Container (Linux) | `out/build/pc-windows-x86_64/persona-3-dual-pc.exe` |
-| `pc-linux-x86_64` | Linux x86_64 | Docker / Dev Container (Linux) | `out/build/pc-linux-x86_64/persona-3-dual-pc` |
-| `pc-linux-arm64` | Linux ARM64 | Docker / Dev Container (Linux) | `out/build/pc-linux-arm64/persona-3-dual-pc` |
-| `pc-macos-arm64` / `pc-macos-x86_64` / `pc-macos-universal` | macOS (Apple Silicon / Intel / Universal2) | Native macOS (Xcode CLT) | `out/build/pc-macos-*/persona-3-dual-pc` |
+| `pc-debug` / `pc-release` | Native PC (SDL3 + OpenGL 3.3) | Native Host or Docker | `out/build/pc-debug/persona-3-dual-pc` (`.exe` on Windows) |
+| `pc-windows-x86_64` | Windows x86_64 (MinGW-w64 + SDL3) | Docker / Dev Container | `out/build/pc-windows-x86_64/persona-3-dual-pc.exe` |
+| `pc-linux-x86_64` / `pc-linux-arm64` | Linux x86_64 / ARM64 (SDL3) | Docker / Dev Container | `out/build/pc-linux-*/persona-3-dual-pc` |
+| `pc-macos-arm64` / `pc-macos-x86_64` / `pc-macos-universal` | macOS (Apple Silicon / Intel / Universal2) | Native macOS / CI (`macos-latest`) | `out/build/pc-macos-*/persona-3-dual-pc` |
+| `web-release` / `web-debug` | Web (Emscripten + SDL3 + WebGL 2.0) | Docker / Dev Container | `out/build/web-release/index.html` (+ `.js`, `.wasm`, `.data`) |
+| `3ds-release` | Nintendo 3DS (`devkitARM` + SDL3) | Docker / Dev Container | `out/build/3ds-release/persona-3-dual.3dsx` |
+| `android-arm64` / `android-x86_64` | Android (NDK + SDL3) | Docker / Dev Container | `out/build/android-*/libmain.so` (or Gradle `.apk`) |
+| `ios-simulator` / `ios-device` | iOS (Xcode + SDL3 + GLES 3.0) | Native macOS / CI (`macos-latest`) | `out/build/ios-*/Release-*/Persona3Dual.app` |
 
-> **Note on macOS builds:** Apple's `MacOSX.sdk` frameworks cannot be redistributed in a Linux Docker image. Build **Linux (`x86_64`/`arm64`)**, **Windows (`x86_64`)**, and **NDS** directly inside the Dev Container/Docker image, and build **macOS** natively on macOS (or GitHub Actions `macos-latest`).
+> **Note on macOS & iOS builds:** Apple's proprietary `MacOSX.sdk` / `iPhoneOS.sdk` frameworks cannot be redistributed in a Linux Docker image. Build **NDS, Linux, Windows, Web, 3DS, and Android** directly inside the Dev Container/Docker image, and build **macOS & iOS** natively on macOS (or via GitHub Actions `macos-latest`).
 
-### Quick Start: Native PC Build & Launch
+---
 
-Make sure your compiled `data/` directory exists (generated via `cmake --preset host-assets && cmake --build --preset build-assets` or a prior NDS build). If SDL2 is not installed on your system, CMake automatically fetches and builds it statically via `FetchContent`.
+### Building & Launching by Platform
 
-**macOS / Linux:**
+Make sure your compiled `data/` directory exists (generated via `cmake --preset host-assets && cmake --build --preset build-assets` or a prior NDS build). CMake automatically fetches and builds **SDL3** via `FetchContent` if not already installed.
+
+#### 1. Desktop PC (Windows, Linux, macOS)
 ```bash
+# macOS / Linux (native)
 cmake --preset pc-debug
 cmake --build --preset pc-debug --parallel
 ./out/build/pc-debug/persona-3-dual-pc --data ./data
-```
 
-**Windows (PowerShell, MSVC or MinGW):**
-```powershell
+# Windows (PowerShell, MSVC or MinGW)
 cmake --preset pc-debug
 cmake --build --preset pc-debug --parallel
 .\out\build\pc-debug\Debug\persona-3-dual-pc.exe --data .\data
+
+# Cross-compile Windows .exe or Linux binaries inside the Dev Container / Docker
+cmake --preset pc-windows-x86_64 && cmake --build --preset pc-windows-x86_64 --parallel
+cmake --preset pc-linux-x86_64   && cmake --build --preset pc-linux-x86_64 --parallel
+cmake --preset pc-linux-arm64    && cmake --build --preset pc-linux-arm64 --parallel
 ```
 
-**Cross-compiling Windows `.exe` or Linux binaries inside the Dev Container / Docker:**
+#### 2. Web (Emscripten / WebGL 2.0 — Demos & Live PR Previews)
 ```bash
-# Windows x86_64 standalone .exe (from Linux Docker container)
-cmake --preset pc-windows-x86_64
-cmake --build --preset pc-windows-x86_64 --parallel
+# Inside Dev Container / Docker (with $EMSDK active)
+cmake --preset web-release
+cmake --build --preset web-release --parallel
 
-# Linux x86_64 or ARM64 (from Linux Docker container)
-cmake --preset pc-linux-x86_64
-cmake --build --preset pc-linux-x86_64 --parallel
+# Launch locally in your browser
+python3 -m http.server 8080 --directory out/build/web-release
+# Open http://localhost:8080/
+```
+> **Live PR Previews:** Every Pull Request automatically builds the WebAssembly bundle and deploys it to a stable per-PR GitHub Pages URL (`https://<owner>.github.io/<repo>/pr-preview/pr-<NUMBER>/`). Pushing new commits to the PR updates the same URL in place, and closing the PR cleans it up automatically. Make sure **Settings → Pages → Source** is set to the `gh-pages` branch.
+
+#### 3. Nintendo 3DS (`.3dsx`)
+```bash
+# Inside Dev Container / Docker (with $DEVKITPRO active)
+cmake --preset 3ds-release
+cmake --build --preset 3ds-release --parallel
+```
+Copy `out/build/3ds-release/persona-3-dual.3dsx` and `data/` to `sdmc:/3ds/persona-3-dual/` on your 3DS SD card (or open `.3dsx` directly in Citra / Azahar).
+
+#### 4. Android (`.so` / `.apk`)
+```bash
+# Direct NDK shared library build inside Dev Container / Docker
+cmake --preset android-arm64
+cmake --build --preset android-arm64 --parallel
+
+# Full debug APK via Gradle (bundles data/ into assets)
+cd platform/android && gradle assembleDebug
+adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### PC Controls
+#### 5. iOS (macOS + Xcode)
+```bash
+# On macOS (Simulator or Device)
+cmake --preset ios-simulator
+cmake --build --preset ios-simulator --parallel -- -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO
 
-| Action | Keyboard / Mouse |
-| --- | --- |
-| D-Pad | Arrow Keys or `W` / `J` / `K` / `L` |
-| A (Confirm) | `Z` or `Space` |
-| B (Cancel) | `X`, `Backspace`, or `Esc` |
-| X (Pause Menu) | `S` |
-| Y | `A` |
-| L / R (Camera) | `Q` / `E` |
-| Start / Select | `Enter` or `P` / `Tab` |
-| Touchscreen | Left-click & drag on the bottom screen |
+# Or open the generated Xcode project to run/sign on an iPhone/iPad:
+open out/build/ios-device/persona_3_dual.xcodeproj
+```
 
-### Nintendo DS Build & Host Tests (Docker / Dev Container)
-
+#### 6. Nintendo DS & Host Unit Tests (Docker / Dev Container)
 ```bash
 # Nintendo DS ROM + sdcard.img (Debug or Release)
 cmake --preset debug
 cmake --build --preset debug --parallel
 
 # Host unit tests
-cmake --preset host-debug
-cmake --build --preset build-host-tests --parallel
-ctest --preset test-host
+cmake --preset host-debug && cmake --build --preset build-host-tests --parallel && ctest --preset test-host
 ```
+
+### Controls (PC / Web / Gamepad / Mobile)
+
+| Action | Keyboard | Gamepad / 3DS | Touch |
+| --- | --- | --- | --- |
+| D-Pad | Arrow Keys or `W` / `J` / `K` / `L` | D-Pad | — |
+| A (Confirm) | `Z` or `Space` | East (A) | — |
+| B (Cancel) | `X`, `Backspace`, or `Esc` | South (B) | — |
+| X (Pause Menu) | `S` | North (X) | — |
+| Y | `A` | West (Y) | — |
+| L / R (Camera) | `Q` / `E` | L / R Shoulders | — |
+| Start / Select | `Enter` or `P` / `Tab` | Start / Select | — |
+| Touchscreen | Left-click & drag on bottom screen | — | Tap & drag on bottom half |
 
 ---
 

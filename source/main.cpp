@@ -44,6 +44,43 @@ volatile uint32_t systemKeysHeld = 0;
 std::string fatBasePath = "fat:/data/";
 Save saveData;
 
+namespace
+{
+void gameFrameTick(void* userData)
+{
+    const ae::q20_12_t dt = *static_cast<const ae::q20_12_t*>(userData);
+    frame = *aegis::hal::frameCounter();
+
+    aegis::hal::pollInput();
+    systemKeysDown = aegis::hal::keysDown();
+    systemKeysHeld = aegis::hal::keysHeld();
+
+    auto& uiCtx = getOrCreateUIContext(registry);
+    uiCtx.keysDown = systemKeysDown;
+    uiCtx.keysHeld = systemKeysHeld;
+    uiCtx.keysConsumed = 0;
+    uiCtx.dt = dt;
+
+    // Deterministic Aegis Engine 2 ECS system loop
+    audioSystem(registry);
+    cameraSystem(registry);
+    p3d::dialogueSystem(registry);
+    p3d::battleSystem(registry);
+    p3d::pauseMenuSystem(registry);
+    uiSystem(registry);
+    sceneSystem(registry);
+    p3d::gameFlowSystem(registry);
+
+    for (auto [entity, text] : registry.view<TextComponent>().each())
+    {
+        if (text.active)
+        {
+            text.update(dt);
+        }
+    }
+}
+} // namespace
+
 int main(int argc, char* argv[])
 {
     if (!aegis::hal::initSystem(argc, argv, fatBasePath))
@@ -82,43 +119,8 @@ int main(int argc, char* argv[])
     // Boot into Aegis Engine 2 data-driven initial scene
     requestSceneTransition(registry, "scenes/disclaimer.bin");
 
-    const ae::q20_12_t dt = ae::math::div(ae::q20_12_t{1}, ae::q20_12_t{60});
-
-    while (!aegis::hal::shouldQuit())
-    {
-        aegis::hal::beginFrame();
-        frame = *aegis::hal::frameCounter();
-
-        aegis::hal::pollInput();
-        systemKeysDown = aegis::hal::keysDown();
-        systemKeysHeld = aegis::hal::keysHeld();
-
-        auto& uiCtx = getOrCreateUIContext(registry);
-        uiCtx.keysDown = systemKeysDown;
-        uiCtx.keysHeld = systemKeysHeld;
-        uiCtx.keysConsumed = 0;
-        uiCtx.dt = dt;
-
-        // Deterministic Aegis Engine 2 ECS system loop
-        audioSystem(registry);
-        cameraSystem(registry);
-        p3d::dialogueSystem(registry);
-        p3d::battleSystem(registry);
-        p3d::pauseMenuSystem(registry);
-        uiSystem(registry);
-        sceneSystem(registry);
-        p3d::gameFlowSystem(registry);
-
-        for (auto [entity, text] : registry.view<TextComponent>().each())
-        {
-            if (text.active)
-            {
-                text.update(dt);
-            }
-        }
-
-        aegis::hal::endFrame();
-    }
+    ae::q20_12_t dt = ae::math::div(ae::q20_12_t{1}, ae::q20_12_t{60});
+    aegis::hal::runMainLoop(gameFrameTick, &dt);
 
     shutdownSceneHardware(registry);
     getCameraSystem().shutdown();

@@ -1,0 +1,13 @@
+if(NOT DEFINED ENV{DEVKITPRO})
+    set(ENV{DEVKITPRO} "/opt/devkitpro")
+endif()
+
+set(NINTENDO_3DS TRUE)
+if(EXISTS "$ENV{DEVKITPRO}/cmake/3DS.cmake")
+    include("$ENV{DEVKITPRO}/cmake/3DS.cmake")
+else()
+    set(CMAKE_SYSTEM_NAME Generic)
+    set(CMAKE_SYSTEM_PROCESSOR armv6k)
+    set(CMAKE_C_COMPILER "$ENV{DEVKITPRO}/devkitARM/bin/arm-none-eabi-gcc")
+    set(CMAKE_CXX_COMPILER "$ENV{DEVKITPRO}/devkitARM/bin/arm-none-eabi-g++")
+endif()

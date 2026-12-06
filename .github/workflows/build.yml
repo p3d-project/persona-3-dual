@@ -15,7 +15,7 @@ concurrency:
 
 permissions:
   contents: write
-  pull-requests: read
+  pull-requests: write
 
 jobs:
   # 1. Linting
@@ -180,6 +180,13 @@ jobs:
           zip sdcard.img.zip sdcard.img
           zip -r data.zip data/
 
+      - name: Upload compiled data for multi-platform jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3d-compiled-data
+          path: ${{ github.workspace }}/data.zip
+          retention-days: 1
+
       # --- 4. Validate and publish ---
       - name: Validate Output
         run: |
@@ -240,3 +247,222 @@ jobs:
             persona-3-dual.nds
             sdcard.img.zip
             data.zip
+
+  # 3. Host Unit Tests (Game + Aegis Engine)
+  host-tests:
+    needs: lint
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/${{ github.repository }}/p3d-builder:latest
+      options: --user root
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: git config --global --add safe.directory '*'
+      - name: Build and run P3D & Aegis Engine host tests
+        run: |
+          cmake --preset host-debug
+          cmake --build --preset build-host-tests -j"$(nproc)"
+          ctest --preset test-host
+          cmake --preset aegis-engine-host-debug
+          cmake --build --preset build-aegis-engine-tests -j"$(nproc)"
+          ctest --preset test-aegis-engine-host
+
+  # 4. Containerized Multi-Platform Builds (Linux x86_64/ARM64, Windows x86_64, 3DS, Android)
+  build-multiplatform-linux-container:
+    needs: build
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/${{ github.repository }}/p3d-builder:latest
+      options: --user root
+    env:
+      HOME: /root
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            preset: pc-linux-x86_64
+            artifact: out/build/pc-linux-x86_64/persona-3-dual-pc
+          - name: linux-arm64
+            preset: pc-linux-arm64
+            artifact: out/build/pc-linux-arm64/persona-3-dual-pc
+          - name: windows-x86_64
+            preset: pc-windows-x86_64
+            artifact: out/build/pc-windows-x86_64/persona-3-dual-pc.exe
+          - name: nintendo-3ds
+            preset: 3ds-release
+            artifact: out/build/3ds-release/persona-3-dual.3dsx
+          - name: android-arm64
+            preset: android-arm64
+            artifact: out/build/android-arm64/libmain.so
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: git config --global --add safe.directory '*'
+      - name: Configure and build ${{ matrix.name }}
+        run: |
+          cmake --preset "${{ matrix.preset }}"
+          cmake --build --preset "${{ matrix.preset }}" -j"$(nproc)"
+      - name: Upload ${{ matrix.name }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3d-${{ matrix.name }}
+          path: ${{ matrix.artifact }}
+          retention-days: 7
+
+  # 5. Web (Emscripten + WebGL 2.0) + Live Per-PR Preview Deployment
+  build-web:
+    needs: build
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/${{ github.repository }}/p3d-builder:latest
+      options: --user root
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: git config --global --add safe.directory '*'
+      - name: Download compiled data
+        uses: actions/download-artifact@v4
+        with:
+          name: p3d-compiled-data
+          path: ${{ github.workspace }}
+      - name: Extract compiled data
+        run: unzip -oq data.zip
+      - name: Build WebAssembly bundle (Emscripten + SDL3)
+        run: |
+          source /opt/emsdk/emsdk_env.sh
+          cmake --preset web-release
+          cmake --build --preset web-release -j"$(nproc)"
+          mkdir -p web-dist
+          cp out/build/web-release/index.html out/build/web-release/index.js out/build/web-release/index.wasm web-dist/
+          if [ -f out/build/web-release/index.data ]; then cp out/build/web-release/index.data web-dist/; fi
+      - name: Upload Web bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3d-web-dist
+          path: web-dist/
+          retention-days: 7
+
+  deploy-web-preview:
+    needs: build-web
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    steps:
+      - name: Download Web bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: p3d-web-dist
+          path: web-dist
+      - name: Deploy PR Web Preview to GitHub Pages
+        if: github.event_name == 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: web-dist
+          target-folder: pr-preview/pr-${{ github.event.pull_request.number }}
+          clean: true
+          commit-message: "Deploy Web preview for PR #${{ github.event.pull_request.number }} (${{ github.sha }})"
+      - name: Deploy Main Branch Web Demo to GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: web-dist
+          target-folder: demo
+          clean: true
+          commit-message: "Deploy Web demo for ${{ github.ref_name }} (${{ github.sha }})"
+      - name: Post or update sticky PR preview comment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.payload.pull_request.number;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const url = `https://${owner}.github.io/${repo}/pr-preview/pr-${prNumber}/`;
+            const marker = '<!-- p3d-web-preview -->';
+            const shortSha = context.sha.slice(0, 7);
+            const body = [
+              marker,
+              '### Playable Web Preview Ready',
+              '',
+              `**[Launch Live PR #${prNumber} Preview](${url})**`,
+              '',
+              `- **Commit:** \`${shortSha}\``,
+              `- **Updated (UTC):** ${new Date().toISOString()}`,
+              '- **Controls:** Arrows / `W J K L` = D-Pad, `Z`/`Space` = A, `X`/`Esc` = B, `S` = X (Pause), `Q`/`E` = L/R, Click/Touch bottom screen',
+              '',
+              '_This URL stays the same for this PR and automatically updates on every new push._'
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number: prNumber
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: prNumber,
+                body
+              });
+            }
+
+  # 6. Apple Platforms (macOS Universal & iOS Simulator/Device)
+  build-apple:
+    needs: build
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-universal
+            preset: pc-macos-universal
+            artifact: out/build/pc-macos-universal/persona-3-dual-pc
+            extra_build_flags: ""
+          - name: ios-simulator
+            preset: ios-simulator
+            artifact: out/build/ios-simulator/Release-iphonesimulator/Persona3Dual.app
+            extra_build_flags: "-- -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO"
+          - name: ios-device
+            preset: ios-device
+            artifact: out/build/ios-device/Release-iphoneos/Persona3Dual.app
+            extra_build_flags: "-- -sdk iphoneos CODE_SIGNING_ALLOWED=NO"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Download compiled data
+        uses: actions/download-artifact@v4
+        with:
+          name: p3d-compiled-data
+          path: ${{ github.workspace }}
+      - name: Extract compiled data
+        run: unzip -oq data.zip
+      - name: Configure and build ${{ matrix.name }}
+        run: |
+          cmake --preset "${{ matrix.preset }}"
+          cmake --build --preset "${{ matrix.preset }}" --parallel ${{ matrix.extra_build_flags }}
+      - name: Upload ${{ matrix.name }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3d-${{ matrix.name }}
+          path: ${{ matrix.artifact }}
+          retention-days: 7
