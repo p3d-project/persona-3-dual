@@ -28,15 +28,28 @@ public class MainActivity extends SDLActivity {
 
     private void extractAssetsIfNeeded() {
         File dataRoot = new File(getFilesDir(), "data");
-        File marker = new File(dataRoot, "db/assets_db.bin");
+        File marker = new File(dataRoot, ".extracted_v2");
         if (marker.exists()) {
             return;
         }
-        Log.i(TAG, "Extracting game data assets to " + dataRoot.getAbsolutePath());
-        String[] topDirs = { "db", "graphics", "music", "save", "scenes", "sfx", "video" };
+        Log.i(TAG, "Extracting all game data assets to " + dataRoot.getAbsolutePath());
         AssetManager am = getAssets();
-        for (String dir : topDirs) {
-            copyAssetDirOrFile(am, dir, new File(dataRoot, dir));
+        try {
+            String[] rootEntries = am.list("");
+            if (rootEntries != null) {
+                for (String entry : rootEntries) {
+                    if ("images".equals(entry) || "webkit".equals(entry) || "geoid_height_map".equals(entry)) {
+                        continue;
+                    }
+                    copyAssetDirOrFile(am, entry, new File(dataRoot, entry));
+                }
+            }
+            if (!dataRoot.exists()) {
+                dataRoot.mkdirs();
+            }
+            marker.createNewFile();
+        } catch (IOException e) {
+            Log.e(TAG, "Asset extraction error: " + e.getMessage());
         }
     }
 
