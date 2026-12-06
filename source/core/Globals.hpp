@@ -5,48 +5,40 @@
  */
 
 #pragma once
+
 #include <cstdint>
 #include <entt/entt.hpp>
 #include <string>
 
-#include "components/GraphicsComponent.hpp"
-#include "components/MovementComponent.hpp"
-#include "components/TextComponent.hpp"
-
-#include "systems/AudioSystem.hpp"
 #include "systems/CameraSystem.hpp"
-#include "systems/SaveSystem.hpp"
-#include "systems/TextSystem.hpp"
-
-#include "types/P3DAudioTypes.hpp"
 #include "types/P3DSaveTypes.hpp"
 
-#include "utils/IOUtils.hpp"
-#include "utils/MathUtils.hpp"
-#include "utils/RenderUtils.hpp"
-#include "utils/TextUtils.hpp"
-
-// variables
+// Global runtime state
 extern volatile int32_t frame;
 extern volatile uint32_t systemKeysDown;
 extern volatile uint32_t systemKeysHeld;
 extern std::string fatBasePath;
-extern inline constexpr GameVersion gameVersion{2, 0, 0};
+inline constexpr GameVersion gameVersion{2, 0, 0};
 extern Save saveData;
 
+/**
+ * @brief Global runtime debug and rendering toggles shared across P3D systems.
+ */
 class Globals
 {
   public:
-    static bool enableBillboards;
-    static bool enableDebugPrint;
-    static bool enableCharacterAnim;
-    static bool isPauseMenuActive;
+    static bool enableBillboards;    ///< Enables or disables overworld billboard rendering.
+    static bool enableDebugPrint;    ///< Enables or disables on-screen overworld debug telemetry.
+    static bool enableCharacterAnim; ///< Enables or disables automatic character skeletal animation.
 };
 
-// Aegis Engine 2 ECS registry & player entity
+// Aegis Engine 2 ECS registry
 extern entt::registry registry;
-extern entt::entity player;
 
+/**
+ * @brief Returns (or lazily emplaces) the CameraSystem singleton stored in the global ECS registry context.
+ * @return Reference to the active CameraSystem.
+ */
 inline CameraSystem& getCameraSystem()
 {
     return registry.ctx().contains<CameraSystem>() ? registry.ctx().get<CameraSystem>()

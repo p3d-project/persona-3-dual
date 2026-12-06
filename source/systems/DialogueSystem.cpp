@@ -15,6 +15,8 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <etl/string_view.h>
 #include <etl/vector.h>
 
 namespace p3d
@@ -23,29 +25,35 @@ namespace
 {
 constexpr int kDialogueBoxSpriteCount = 34;
 
-std::string expandDialogueMarkup(const std::string& input)
+void expandDialogueMarkup(etl::string_view input, etl::string<256>& out)
 {
-    std::string out;
-    out.reserve(input.size());
-    for (std::size_t i = 0; i < input.size();)
+    out.clear();
+    for (std::size_t i = 0; i < input.size() && !out.full();)
     {
-        if (input.compare(i, 7, "{color:") == 0)
+        if (i + 7 <= input.size() && std::memcmp(input.data() + i, "{color:", 7) == 0)
         {
             const std::size_t close = input.find('}', i + 7);
-            if (close != std::string::npos)
+            if (close != etl::string_view::npos)
             {
-                const std::string arg = input.substr(i + 7, close - (i + 7));
-                out.push_back(static_cast<char>(0xFF));
-                out.push_back(static_cast<char>(0x01));
-                out.push_back(arg == "reset" ? static_cast<char>(0xFF)
-                                             : static_cast<char>(std::atoi(arg.c_str()) & 0xFF));
+                const std::size_t argLen = close - (i + 7);
+                char argBuf[16];
+                const std::size_t copyLen = std::min<std::size_t>(argLen, sizeof(argBuf) - 1);
+                std::memcpy(argBuf, input.data() + i + 7, copyLen);
+                argBuf[copyLen] = '\0';
+
+                if (out.size() + 3 <= out.max_size())
+                {
+                    out.push_back(static_cast<char>(0xFF));
+                    out.push_back(static_cast<char>(0x01));
+                    out.push_back(std::strcmp(argBuf, "reset") == 0 ? static_cast<char>(0xFF)
+                                                                    : static_cast<char>(std::atoi(argBuf) & 0xFF));
+                }
                 i = close + 1;
                 continue;
             }
         }
         out.push_back(input[i++]);
     }
-    return out;
 }
 
 void setDialogueBoxOffsetY(entt::registry& registry, int offsetY)
@@ -168,8 +176,20 @@ void applyNodeToWidgets(entt::registry& registry, DialogueContext& ctx, const Ty
     }
 
     ctx.currentNode = node;
-    ctx.speakerText = node->speaker() ? node->speaker()->str() : "";
-    ctx.bodyText = node->text() ? expandDialogueMarkup(node->text()->str()) : "";
+    ctx.speakerText.clear();
+    if (node->speaker())
+    {
+        ctx.speakerText.assign(node->speaker()->c_str(),
+                               std::min<std::size_t>(node->speaker()->size(), ctx.speakerText.max_size()));
+    }
+    if (node->text())
+    {
+        expandDialogueMarkup(etl::string_view(node->text()->c_str(), node->text()->size()), ctx.bodyText);
+    }
+    else
+    {
+        ctx.bodyText.clear();
+    }
     ctx.showingChoices = false;
     ctx.choiceLabels.clear();
     ctx.choiceTargets.clear();
@@ -269,32 +289,25 @@ void showNodeChoices(entt::registry& registry, DialogueContext& ctx)
     }
     ctx.showingChoices = true;
 }
-
-struct DialogueCallbacks
-{
-    DialogueContext* ctx = nullptr;
-
-    void onChoiceSelect(int selected)
-    {
-        if (!ctx || !ctx->reg || !ctx->showingChoices || !ctx->graph || !ctx->graph->nodes())
-        {
-            return;
-        }
-        consumeUIKeys(*ctx->reg, aegis::hal::keyBit(aegis::hal::Key::A));
-        if (selected >= 0 && static_cast<std::size_t>(selected) < ctx->choiceTargets.size())
-        {
-            const auto* next = ctx->graph->nodes()->LookupByKey(ctx->choiceTargets[selected]);
-            applyNodeToWidgets(*ctx->reg, *ctx, next);
-        }
-        else
-        {
-            beginClosingDialogue(*ctx->reg, *ctx);
-        }
-    }
-};
-
-DialogueCallbacks sDialogueCallbacks;
 } // namespace
+
+void DialogueContext::onChoiceSelect(int selected)
+{
+    if (!reg || !showingChoices || !graph || !graph->nodes())
+    {
+        return;
+    }
+    consumeUIKeys(*reg, aegis::hal::keyBit(aegis::hal::Key::A));
+    if (selected >= 0 && static_cast<std::size_t>(selected) < choiceTargets.size())
+    {
+        const auto* next = graph->nodes()->LookupByKey(choiceTargets[selected]);
+        applyNodeToWidgets(*reg, *this, next);
+    }
+    else
+    {
+        beginClosingDialogue(*reg, *this);
+    }
+}
 
 bool startDialogue(entt::registry& registry, const std::string& binPath)
 {
@@ -329,8 +342,6 @@ bool startDialogue(entt::registry& registry, const std::string& binPath)
     ctx.panelHandle.cancel();
     ctx.panelOffsetY = ae::q20_12_t{40};
 
-    sDialogueCallbacks.ctx = &ctx;
-
     hideUIScreen(registry, "menu_hud");
     showUIScreen(registry, "dialogue");
     setUIScreenSpritePalette(registry, "dialogue", 0);
@@ -358,8 +369,7 @@ bool startDialogue(entt::registry& registry, const std::string& binPath)
         if (auto* list = etl::get_if<UIList>(&choicesW->data()))
         {
             list->active = false;
-            list->onSelect = etl::delegate<void(int)>::create<DialogueCallbacks, &DialogueCallbacks::onChoiceSelect>(
-                sDialogueCallbacks);
+            list->onSelect = etl::delegate<void(int)>::create<DialogueContext, &DialogueContext::onChoiceSelect>(ctx);
         }
     }
 
@@ -456,10 +466,18 @@ void dialogueSystem(entt::registry& registry)
         return;
     }
 
-    // Auto-show choices once typewriter completes on a choice node
+    // Auto-show choices once typewriter completes on a choice node (guard !tb->dirty for choice-to-choice transitions)
+    bool bodyDirty = false;
+    if (auto* bodyW = findUIWidget(registry, "dialogue", "dialogue_body"))
+    {
+        if (const auto* tb = etl::get_if<UITextBox>(&bodyW->data()))
+        {
+            bodyDirty = tb->dirty;
+        }
+    }
     auto* uiCtx = registry.ctx().find<UIContext>();
     const bool textDone = (!uiCtx || !uiCtx->textSub || uiCtx->textSub->appearTextDone());
-    if (textDone && ctx->currentNode->choices() && ctx->currentNode->choices()->size() > 0)
+    if (!bodyDirty && textDone && ctx->currentNode->choices() && ctx->currentNode->choices()->size() > 0)
     {
         showNodeChoices(registry, *ctx);
         return;

@@ -118,7 +118,7 @@ cmake --preset host-debug && cmake --build --preset build-host-tests --parallel 
 ## Legal
 > Disclaimer: This section is inspired by the [FEMC Reloaded project](https://github.com/MadMax1960/Femc-Reloaded-Project)
 
-**TLDR**: This is a fan project and is not affiliated with or endorsed by Atlus or Sega. We (the team & the project) will not accept any monetary donations or funding for this project, nor will we make money from this project. We (the team & the project) do not enable, condone, or endorce piracy.
+**TLDR**: This is a fan project and is not affiliated with or endorsed by Atlus or Sega. We (the team & the project) will not accept any monetary donations or funding for this project, nor will we make money from this project. We (the team & the project) do not enable, condone, or endorse piracy.
 
 ### Intellectual Property & Copyright
 This game is a labor of love created to celebrate Persona 3 and share our collective creativity within the fan community, not to infringe on the rights of the original creators.
@@ -138,7 +138,7 @@ The open-source license applied to this codebase **does not** extend to any copy
 ### Libraries
 **[BlocksDS](https://blocksds.skylyrac.net/)**
 -  Copyright © 2023-2026 Authors of BlocksDS
-- Licensed under the C BY-SA 4.0 License
+- Licensed under the CC BY-SA 4.0 License
 
 **[Aegis Engine](https://github.com/p3d-project/aegis-engine)**
 - Copyright © 2026 The P3D Project

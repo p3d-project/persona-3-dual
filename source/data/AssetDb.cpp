@@ -12,6 +12,7 @@
 #if defined(AE_PLATFORM_NDS) || defined(AE_PLATFORM_SDL3)
 #include "core/Globals.hpp"
 #include "core/Logger.hpp"
+#include "utils/IOUtils.hpp"
 #endif
 
 namespace p3d::db
@@ -29,7 +30,8 @@ bool loadAssetsDb(entt::registry& registry, const std::string& path)
         return false;
     }
 
-    auto& ctx = registry.ctx().emplace<AssetsDbContext>();
+    auto& ctx = registry.ctx().contains<AssetsDbContext>() ? registry.ctx().get<AssetsDbContext>()
+                                                           : registry.ctx().emplace<AssetsDbContext>();
     ctx.buffer = std::move(buffer);
     ctx.db = P3D::GetAssetsDb(ctx.buffer.data());
     return true;
@@ -56,26 +58,6 @@ const P3D::AudioEntry* findAudioEntry(AudioType type, int id)
     return db->audio()->LookupByKey(p3d::db::makeAssetKey(static_cast<int>(type), id));
 }
 } // namespace
-
-AudioDBEntry getAudioDBEntry(AudioType type, int id)
-{
-    const auto* entry = findAudioEntry(type, id);
-    if (!entry)
-    {
-        logMessage(LogSeverity::WARNING,
-                   "AudioDBEntry not found for type: " + std::to_string(static_cast<int>(type)) +
-                       " id: " + std::to_string(id));
-        return AudioDBEntry{AudioType::NONE, 0, "", ae::q20_12_t{0}, ae::q20_12_t{-1}};
-    }
-
-    return AudioDBEntry{
-        static_cast<AudioType>(entry->type()),
-        static_cast<int>(entry->id()),
-        entry->filename() ? entry->filename()->c_str() : "",
-        ae::q20_12_t::from_raw_value(entry->loop_start_raw()),
-        ae::q20_12_t::from_raw_value(entry->loop_end_raw()),
-    };
-}
 
 std::string getAudioFilepath(AudioType type, int id)
 {

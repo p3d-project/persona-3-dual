@@ -4,10 +4,6 @@ if(NOT P3D_FFMPEG_EXECUTABLE)
     message(FATAL_ERROR "ffmpeg not found, required for media conversion. Install ffmpeg or configure with -DP3D_ENABLE_ASSETS=OFF")
 endif()
 
-if(NOT P3D_BLOCKSDS_ROOT)
-    set(P3D_BLOCKSDS_ROOT "/opt/blocksds/core")
-endif()
-
 find_program(P3D_GRIT_EXECUTABLE grit
     HINTS
     ${P3D_BLOCKSDS_ROOT}/tools/grit
@@ -74,27 +70,10 @@ p3d_add_asset_group(video
     ${CMAKE_SOURCE_DIR}/assets/video/*.mp4
     ${CMAKE_SOURCE_DIR}/assets/video/*.build.json
 )
-p3d_add_asset_group(environments
-    COMMENT "Generating environment assets"
+p3d_add_asset_group(sfx
+    COMMENT "Copying SFX assets to data/sfx"
     PATTERNS
-    ${CMAKE_SOURCE_DIR}/assets/environments/*/*.obj
-    ${CMAKE_SOURCE_DIR}/assets/environments/*/*.png
-    ${CMAKE_SOURCE_DIR}/assets/environments/*/*.mtl
-    ${CMAKE_SOURCE_DIR}/assets/environments/*/*.build.json
-    ${CMAKE_SOURCE_DIR}/assets/environments/*.build.json
-)
-p3d_add_asset_group(models
-    COMMENT "Generating model assets"
-    PATTERNS
-    ${CMAKE_SOURCE_DIR}/assets/models/*/*.json
-    ${CMAKE_SOURCE_DIR}/assets/models/*/*.png
-    ${CMAKE_SOURCE_DIR}/assets/models/*/*.build.json
-    ${CMAKE_SOURCE_DIR}/assets/models/*.build.json
-)
-p3d_add_asset_group(maps
-    COMMENT "Generating map assets"
-    PATTERNS
-    ${CMAKE_SOURCE_DIR}/assets/maps/*.jmap
+    ${CMAKE_SOURCE_DIR}/assets/sfx/*.wav
 )
 p3d_add_asset_group(graphics
     COMMENT "Generating graphics assets"
@@ -114,11 +93,14 @@ p3d_add_asset_group(fonts
     ${CMAKE_SOURCE_DIR}/assets/fonts/*.grit
 )
 
-add_dependencies(p3d_assets_graphics p3d_assets_environments p3d_assets_models)
-
-add_custom_target(p3d_environment_db DEPENDS p3d_assets_environments)
+if(TARGET p3d_flatbuffers_gen)
+    add_dependencies(p3d_assets_graphics p3d_flatbuffers_gen)
+endif()
 
 add_custom_target(p3d_assets)
+if(TARGET p3d_flatbuffers_gen)
+    add_dependencies(p3d_assets p3d_flatbuffers_gen)
+endif()
 add_custom_target(p3d_clean_assets
     COMMAND ${CMAKE_COMMAND}
     -DP3D_SOURCE_DIR=${CMAKE_SOURCE_DIR}
@@ -131,8 +113,6 @@ get_property(P3D_ASSET_GROUP_TARGETS GLOBAL PROPERTY P3D_ASSET_GROUP_TARGETS)
 if(P3D_ASSET_GROUP_TARGETS)
     add_dependencies(p3d_assets ${P3D_ASSET_GROUP_TARGETS})
 endif()
-
-add_dependencies(p3d_assets p3d_environment_db)
 
 if(TARGET p3d_game)
     add_dependencies(p3d_game p3d_assets)
@@ -212,11 +192,13 @@ file(GLOB_RECURSE P3D_ASSET_MP3_FILES "${CMAKE_SOURCE_DIR}/assets/music/*.mp3")
 foreach(mp3 IN LISTS P3D_ASSET_MP3_FILES)
     file(RELATIVE_PATH rel "${CMAKE_SOURCE_DIR}/assets/music" "${mp3}")
     string(REGEX REPLACE "\\.mp3$" ".qoa" rel_qoa "${rel}")
-    string(REGEX REPLACE "\\.mp3$" ".pcm" rel_pcm "${rel}")
-    list(APPEND P3D_ADDITIONAL_CLEAN
-        "${CMAKE_SOURCE_DIR}/data/music/${rel_qoa}"
-        "${CMAKE_SOURCE_DIR}/data/music/${rel_pcm}"
-    )
+    list(APPEND P3D_ADDITIONAL_CLEAN "${CMAKE_SOURCE_DIR}/data/music/${rel_qoa}")
+endforeach()
+
+file(GLOB P3D_ASSET_SFX_FILES "${CMAKE_SOURCE_DIR}/assets/sfx/*.wav")
+foreach(wav IN LISTS P3D_ASSET_SFX_FILES)
+    get_filename_component(wav_name "${wav}" NAME)
+    list(APPEND P3D_ADDITIONAL_CLEAN "${CMAKE_SOURCE_DIR}/data/sfx/${wav_name}")
 endforeach()
 
 file(GLOB P3D_ASSET_VIDEO_FILES "${CMAKE_SOURCE_DIR}/assets/video/*.mp4")

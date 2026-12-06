@@ -47,14 +47,20 @@ struct DialogueContext
     const Types::DialogueNodeDef* currentNode = nullptr;
     int32_t currentBustId = -1;
 
-    std::string speakerText;
-    std::string bodyText;
+    etl::string<32> speakerText;
+    etl::string<256> bodyText;
     etl::vector<etl::string<64>, maxDialogueChoices> choiceLabels;
     etl::vector<int32_t, maxDialogueChoices> choiceTargets;
     bool showingChoices = false;
 
     ae::q20_12_t panelOffsetY{0};
     UIAnimationHandle panelHandle;
+
+    /**
+     * @brief UIList selection callback invoked when the player chooses a dialogue branch.
+     * @param selected Index of the chosen dialogue option.
+     */
+    void onChoiceSelect(int selected);
 };
 
 /**

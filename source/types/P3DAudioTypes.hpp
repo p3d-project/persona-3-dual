@@ -14,19 +14,13 @@ extern "C"
 #include "soundbank.h"
 }
 #else
-#ifndef SFX_CANCEL
-#define SFX_CANCEL 0
-#endif
-#ifndef SFX_MENU
-#define SFX_MENU 1
-#endif
-#ifndef SFX_SELECT
-#define SFX_SELECT 2
-#endif
+inline constexpr int SFX_CANCEL = 0;
+inline constexpr int SFX_MENU = 1;
+inline constexpr int SFX_SELECT = 2;
 #endif
 
 /**
- * @brief Persona 3 Dual SFX enum mapping to generated Maxmod soundbank IDs
+ * @brief Persona 3 Dual SFX enum mapping to generated Maxmod soundbank IDs.
  */
 enum class SFX
 {

@@ -8,7 +8,7 @@ set_target_properties(p3d_web PROPERTIES
 
 set(P3D_WEB_SHELL_FILE "${CMAKE_SOURCE_DIR}/platform/web/shell.html")
 
-if(NOT EXISTS "${CMAKE_SOURCE_DIR}/data/video/intro.vid" OR NOT EXISTS "${CMAKE_SOURCE_DIR}/data/graphics")
+if(NOT EXISTS "${CMAKE_SOURCE_DIR}/data/video/intro.vid" OR NOT EXISTS "${CMAKE_SOURCE_DIR}/data/graphics" OR NOT EXISTS "${CMAKE_SOURCE_DIR}/data/sfx")
     message(WARNING "Compiled game assets appear missing under ${CMAKE_SOURCE_DIR}/data/. "
                     "Build assets first via: cmake --preset host-assets && cmake --build --preset build-assets")
 endif()
@@ -29,11 +29,5 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/data")
         "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/data@/data"
         "SHELL:--exclude-file ${CMAKE_SOURCE_DIR}/data/log.txt"
         "SHELL:--exclude-file ${CMAKE_SOURCE_DIR}/data/save"
-    )
-endif()
-
-if(EXISTS "${CMAKE_SOURCE_DIR}/assets/sfx")
-    target_link_options(p3d_web PRIVATE
-        "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/assets/sfx@/data/sfx"
     )
 endif()

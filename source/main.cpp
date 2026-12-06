@@ -26,16 +26,20 @@ extern "C"
 
 // Aegis Engine 2 scene & ECS systems + P3D domain systems
 #include "Scene.hpp"
+#include "components/TextComponent.hpp"
+#include "systems/AudioSystem.hpp"
 #include "systems/BattleSystem.hpp"
 #include "systems/DialogueSystem.hpp"
 #include "systems/GameFlowSystem.hpp"
 #include "systems/PauseMenuSystem.hpp"
+#include "systems/SaveSystem.hpp"
 #include "systems/Systems.hpp"
 #include "ui/UI.hpp"
+#include "utils/IOUtils.hpp"
+#include "utils/MathUtils.hpp"
 
-// Aegis Engine 2 ECS registry & player entity
+// Aegis Engine 2 ECS registry
 entt::registry registry;
-entt::entity player = entt::null;
 
 // Hardware / runtime globals
 volatile int32_t frame = 0;
@@ -46,6 +50,10 @@ Save saveData;
 
 namespace
 {
+/**
+ * @brief Per-frame deterministic ECS tick invoked by the platform HAL main loop.
+ * @param userData Pointer to the fixed-timestep delta time (`ae::q20_12_t`).
+ */
 void gameFrameTick(void* userData)
 {
     const ae::q20_12_t dt = *static_cast<const ae::q20_12_t*>(userData);
@@ -81,6 +89,12 @@ void gameFrameTick(void* userData)
 }
 } // namespace
 
+/**
+ * @brief Cross-platform application entry point initializing HAL, databases, audio, and the ECS loop.
+ * @param argc Argument count passed by the loader.
+ * @param argv Argument vector (argv[0] is used to derive the data directory when available).
+ * @return Exit status code (0 on shutdown).
+ */
 int main(int argc, char* argv[])
 {
     if (!aegis::hal::initSystem(argc, argv, fatBasePath))
@@ -106,7 +120,6 @@ int main(int argc, char* argv[])
     Globals::enableDebugPrint = false;
     Globals::enableBillboards = true;
     Globals::enableCharacterAnim = true;
-    Globals::isPauseMenuActive = false;
 
     // Initialize Aegis Engine 2 systems & P3D domain hooks
 #ifdef AE_PLATFORM_NDS
@@ -116,7 +129,6 @@ int main(int argc, char* argv[])
 #endif
     getCameraSystem().init();
     p3d::initGameFlow(registry);
-    player = registry.create();
     aegis::save::readSave(&saveData, gameVersion);
 
     // Boot into Aegis Engine 2 data-driven initial scene

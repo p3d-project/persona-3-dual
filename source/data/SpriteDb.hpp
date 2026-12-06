@@ -14,19 +14,11 @@ enum class SpriteType
     MOON,
     STATUS,
     SELECTED_OPTION,
-    DAY_OF_WEEK,
-    TIME,
+    TIME = 5,
     SKILL_SPRITE,
     DIALOGUE,
     BUST,
     CUSTOM,
-};
-
-struct SpriteDBEntry
-{
-    SpriteType type;
-    int id;
-    const char* filename;
 };
 
 enum class MoonSprite
@@ -101,10 +93,15 @@ enum class BustSprite
     MIDDLE_RIGHT,
     BOTTOM_LEFT,
     BOTTOM_RIGHT,
-    // DEBUG
     EYES_NEUTRAL,
     MOUTH_NEUTRAL,
     HAPPY
 };
 
+/**
+ * @brief Looks up the asset filename for a sprite category and variant ID in AssetsDb.
+ * @param type Sprite category enum value.
+ * @param id Variant ID within the sprite category.
+ * @return Sprite filename stem, or empty string if not found.
+ */
 std::string getSpriteFilename(SpriteType type, int id);

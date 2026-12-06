@@ -18,7 +18,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     ca-certificates \
     curl \
-    wget \
     gnupg \
     xz-utils \
     unzip \
@@ -94,6 +93,7 @@ USER aigis
 
 RUN python3 -m venv "$HOME/.venv" \
     && "$HOME/.venv/bin/pip" install --no-cache-dir --upgrade pip \
-    && "$HOME/.venv/bin/pip" install --no-cache-dir -r /tmp/requirements.txt
+    && "$HOME/.venv/bin/pip" install --no-cache-dir -r /tmp/requirements.txt \
+    && sudo rm -f /tmp/requirements.txt
 
 CMD ["/bin/bash"]

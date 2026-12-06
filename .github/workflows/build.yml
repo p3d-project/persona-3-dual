@@ -3,10 +3,10 @@ name: Build ROM
 on:
   push:
     branches: [main, master]
-    paths-ignore: ['tools/**', 'docs/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
+    paths-ignore: ['docs/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
   pull_request:
     branches: [main, master]
-    paths-ignore: ['tools/**', 'docs/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
+    paths-ignore: ['docs/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
   workflow_dispatch:
 
 concurrency:
@@ -164,7 +164,7 @@ jobs:
       - name: Compress and Package Assets
         run: |
           zip sdcard.img.zip sdcard.img
-          zip -r data.zip data/
+          zip -r data.zip data/ -x '*.gitkeep' '*.sentinel' 'data/log.txt'
 
       - name: Upload compiled data for multi-platform jobs
         uses: actions/upload-artifact@v4
@@ -257,7 +257,7 @@ jobs:
           cmake --build --preset build-aegis-engine-tests -j"$(nproc)"
           ctest --preset test-aegis-engine-host
 
-  # 4. Containerized Multi-Platform PC Builds (Linux x86_64/ARM64, Windows x86_64)
+  # 4. Containerized Multi-Platform PC Builds (Linux x86_64, Windows x86_64)
   build-multiplatform-linux-container:
     needs: build
     runs-on: ubuntu-latest
@@ -273,9 +273,6 @@ jobs:
           - name: linux-x86_64
             preset: pc-linux-x86_64
             artifact: out/build/pc-linux-x86_64/persona-3-dual-pc
-          - name: linux-arm64
-            preset: pc-linux-arm64
-            artifact: out/build/pc-linux-arm64/persona-3-dual-pc
           - name: windows-x86_64
             preset: pc-windows-x86_64
             artifact: out/build/pc-windows-x86_64/persona-3-dual-pc.exe
@@ -293,6 +290,33 @@ jobs:
         with:
           name: p3d-${{ matrix.name }}
           path: ${{ matrix.artifact }}
+          retention-days: 7
+
+  # 4b. Native Linux ARM64 PC Build
+  build-linux-arm64:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+            libxi-dev libxfixes-dev libxss-dev libwayland-dev libxkbcommon-dev \
+            libasound2-dev libpulse-dev libdbus-1-dev libudev-dev
+      - name: Configure and build linux-arm64
+        run: |
+          cmake --preset pc-release -G Ninja
+          cmake --build --preset pc-release -j"$(nproc)"
+      - name: Upload linux-arm64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3d-linux-arm64
+          path: out/build/pc-release/persona-3-dual-pc
           retention-days: 7
 
   # 5. Web (Emscripten + WebGL 2.0) + Live Per-PR Preview Deployment
@@ -323,7 +347,7 @@ jobs:
           cmake --build --preset web-release -j"$(nproc)"
           mkdir -p web-dist
           cp out/build/web-release/index.html out/build/web-release/index.js out/build/web-release/index.wasm web-dist/
-          if [ -f out/build/web-release/index.data ]; then cp out/build/web-release/index.data web-dist/; fi
+          test -f out/build/web-release/index.data && cp out/build/web-release/index.data web-dist/
       - name: Upload Web bundle artifact
         uses: actions/upload-artifact@v4
         with:

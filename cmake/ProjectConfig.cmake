@@ -46,8 +46,6 @@ endif()
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
-# Source layout rules: generated asset outputs live in source/maps, source/models,
-# and source/dialogue and must not be included in the normal source glob.
 file(GLOB_RECURSE P3D_GAME_HEADERS CONFIGURE_DEPENDS
     ${CMAKE_SOURCE_DIR}/source/*.h
     ${CMAKE_SOURCE_DIR}/source/*.hpp

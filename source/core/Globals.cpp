@@ -1,12 +1,11 @@
 /**
  * @file    Globals.cpp
  * @brief   Defines global runtime flags for Persona 3 Dual.
- * @author  ggmini
+ * @author  Taha Rashid (TheBossT910 / thebosst)
  */
 
-#include "Globals.hpp"
+#include "core/Globals.hpp"
 
 bool Globals::enableBillboards = true;
 bool Globals::enableDebugPrint = false;
 bool Globals::enableCharacterAnim = true;
-bool Globals::isPauseMenuActive = false;

@@ -20,7 +20,7 @@
 #include <cstring>
 #include <etl/array.h>
 #include <etl/stack.h>
-#include <string>
+#include <etl/string.h>
 
 namespace p3d
 {
@@ -45,7 +45,7 @@ struct GameFlowContext
     entt::registry* reg = nullptr;
     MainMenuId currentMenu = MainMenuId::ROOT;
     etl::stack<MainMenuFrame, 5> menuStack;
-    std::string versionString;
+    etl::string<24> versionString;
 
     void applyMainMenu(MainMenuId id, int selectedIndex = 0, int scrollOffset = 0)
     {
@@ -127,7 +127,7 @@ struct GameFlowContext
         }
         else if (currentMenu == MainMenuId::LOAD_GAME)
         {
-            static constexpr const char* kLevelScenes[] = {
+            static constexpr etl::array<const char*, 6> kLevelScenes = {
                 "scenes/cutscene_1.bin",
                 "scenes/iwatodai_dorm.bin",
                 "scenes/iwatodai_streets.bin",
@@ -135,10 +135,10 @@ struct GameFlowContext
                 "scenes/paulownia_mall.bin",
                 "scenes/sign_contract.bin",
             };
-            if (selected >= 0 && selected < 6)
+            if (selected >= 0 && selected < static_cast<int>(kLevelScenes.size()))
             {
                 aegis::audio::pauseAudio();
-                requestSceneTransition(*reg, kLevelScenes[selected], 3277);
+                requestSceneTransition(*reg, kLevelScenes[static_cast<std::size_t>(selected)], 3277);
             }
         }
     }

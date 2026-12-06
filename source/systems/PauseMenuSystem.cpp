@@ -13,6 +13,7 @@
 #include "hal/Input.hpp"
 #include "systems/AudioSystem.hpp"
 #include "systems/SaveSystem.hpp"
+#include "types/P3DAudioTypes.hpp"
 #include "ui/UI.hpp"
 
 #include <etl/array.h>
@@ -23,6 +24,16 @@ namespace
 {
 constexpr etl::array<const char*, 8> kRootOptions = {
     "DEBUG", "SKILL", "ITEM", "PERSONA", "EQUIP", "STATUS", "S.LINK", "SYSTEM"};
+constexpr etl::array<PauseMenuId, 8> kRootSubmenus = {
+    PauseMenuId::DEBUG,
+    PauseMenuId::SKILL,
+    PauseMenuId::ITEM,
+    PauseMenuId::PERSONA,
+    PauseMenuId::EQUIP,
+    PauseMenuId::STATUS,
+    PauseMenuId::S_LINK,
+    PauseMenuId::SYSTEM,
+};
 
 constexpr etl::array<const char*, 8> kViewOptions = {
     "DisclaimerView",
@@ -234,7 +245,7 @@ void applyPauseMenu(
         list->items.push_back("Toggle Debug Print");
         list->items.push_back("Play Music");
         list->items.push_back("Play Animations");
-        list->items.push_back(etl::string_view(ctx.cameraOptionLabel.data(), ctx.cameraOptionLabel.size()));
+        list->items.push_back(etl::string_view(ctx.cameraOptionLabel));
         break;
     case PauseMenuId::VIEW:
         pushAll(kViewOptions);
@@ -336,258 +347,226 @@ void transitionFromPause(entt::registry& registry, const char* sceneRelPath)
     closePauseMenu(registry);
     requestSceneTransition(registry, sceneRelPath, 2048);
 }
+} // namespace
 
-struct PauseMenuCallbacks
+void PauseMenuContext::onMove(int)
 {
-    PauseMenuContext* ctx = nullptr;
-
-    void onMove(int)
+    if (!reg)
     {
-        if (!ctx || !ctx->reg)
+        return;
+    }
+    triggerSelectorJiggle(*reg, *this);
+    updateSelectorSprites(*reg, *this);
+}
+
+void PauseMenuContext::onSelect(int selected)
+{
+    if (!reg)
+    {
+        return;
+    }
+    entt::registry& registry = *reg;
+
+    switch (currentMenu)
+    {
+    case PauseMenuId::ROOT:
+        if (selected >= 0 && selected < static_cast<int>(kRootSubmenus.size()))
         {
-            return;
+            pushPauseMenu(registry, *this, kRootSubmenus[static_cast<std::size_t>(selected)]);
         }
-        triggerSelectorJiggle(*ctx->reg, *ctx);
-        updateSelectorSprites(*ctx->reg, *ctx);
+        break;
+
+    case PauseMenuId::DEBUG:
+        switch (selected)
+        {
+        case 0:
+            pushPauseMenu(registry, *this, PauseMenuId::VIEW);
+            break;
+        case 1:
+            pushPauseMenu(registry, *this, PauseMenuId::CUTSCENE);
+            break;
+        case 2:
+            Globals::enableBillboards = !Globals::enableBillboards;
+            showPauseAlert(registry, Globals::enableBillboards ? "Billboards: ON" : "Billboards: OFF", 90);
+            break;
+        case 3:
+            Globals::enableDebugPrint = !Globals::enableDebugPrint;
+            showPauseAlert(registry, Globals::enableDebugPrint ? "Debug Print: ON" : "Debug Print: OFF", 90);
+            break;
+        case 4:
+            pushPauseMenu(registry, *this, PauseMenuId::MUSIC);
+            break;
+        case 5:
+            pushPauseMenu(registry, *this, PauseMenuId::CHARACTER_ANIM);
+            break;
+        case 6:
+        {
+            static constexpr etl::array<CameraMode, 4> kModes = {
+                CameraMode::FREE, CameraMode::STATIC, CameraMode::CCTV, CameraMode::FOLLOW};
+            CameraSystem& cam = getCameraSystem();
+            const CameraMode cur = cam.getMode();
+            std::size_t idx = 0;
+            for (std::size_t i = 0; i < kModes.size(); ++i)
+            {
+                if (kModes[i] == cur)
+                {
+                    idx = (i + 1) % kModes.size();
+                    break;
+                }
+            }
+            cam.setMode(kModes[idx]);
+            int prevSel = selected;
+            int prevScr = 0;
+            if (auto* lw = findUIWidget(registry, "pause_menu", "pause_list"))
+            {
+                if (auto* l = etl::get_if<UIList>(&lw->data()))
+                {
+                    prevScr = l->scrollOffset;
+                }
+            }
+            applyPauseMenu(registry, *this, PauseMenuId::DEBUG, prevSel, prevScr);
+            break;
+        }
+        default:
+            break;
+        }
+        break;
+
+    case PauseMenuId::VIEW:
+        if (selected >= 0 && selected < static_cast<int>(kViewScenes.size()))
+        {
+            transitionFromPause(registry, kViewScenes[selected]);
+        }
+        break;
+
+    case PauseMenuId::CUTSCENE:
+        if (selected >= 0 && selected < static_cast<int>(kCutsceneScenes.size()))
+        {
+            transitionFromPause(registry, kCutsceneScenes[selected]);
+        }
+        break;
+
+    case PauseMenuId::MUSIC:
+        switch (selected)
+        {
+        case 0:
+            pushPauseMenu(registry, *this, PauseMenuId::BATTLE_MUSIC);
+            break;
+        case 1:
+            pushPauseMenu(registry, *this, PauseMenuId::LOCATION_MUSIC);
+            break;
+        case 2:
+            pushPauseMenu(registry, *this, PauseMenuId::MENU_MUSIC);
+            break;
+        case 3:
+            pushPauseMenu(registry, *this, PauseMenuId::OTHER_MUSIC);
+            break;
+        default:
+            break;
+        }
+        break;
+
+    case PauseMenuId::BATTLE_MUSIC:
+        playPauseMusic(registry, AudioType::BATTLE, static_cast<int>(BattleAudio::MASS_DESTRUCTION));
+        break;
+
+    case PauseMenuId::LOCATION_MUSIC:
+        if (selected >= 0 && selected < 4)
+        {
+            playPauseMusic(registry, AudioType::LOCATION, selected);
+        }
+        break;
+
+    case PauseMenuId::MENU_MUSIC:
+        if (selected >= 0 && selected < 3)
+        {
+            playPauseMusic(registry, AudioType::MENU, selected);
+        }
+        break;
+
+    case PauseMenuId::OTHER_MUSIC:
+        if (selected >= 0 && selected < 5)
+        {
+            playPauseMusic(registry, AudioType::OTHER, selected);
+        }
+        break;
+
+    case PauseMenuId::CHARACTER_ANIM:
+    {
+        auto* animCtrl = AnimationController::getInstance();
+        animCtrl->stop();
+        if (selected == 0)
+        {
+            Globals::enableCharacterAnim = !Globals::enableCharacterAnim;
+        }
+        else if (selected >= 1 && selected <= 24)
+        {
+            animCtrl->set(selected - 1, true);
+            Globals::enableCharacterAnim = false;
+        }
+        animCtrl->play();
+        break;
     }
 
-    void onSelect(int selected)
-    {
-        if (!ctx || !ctx->reg)
+    case PauseMenuId::SKILL:
+        pushPauseMenu(registry, *this, PauseMenuId::SKILLS_LIST);
+        break;
+
+    case PauseMenuId::SKILLS_LIST:
+    case PauseMenuId::ITEM:
+    case PauseMenuId::PERSONA:
+    case PauseMenuId::EQUIP:
+    case PauseMenuId::STATUS:
+    case PauseMenuId::S_LINK:
+        showPauseAlert(registry, "Function not available", 120);
+        break;
+
+    case PauseMenuId::SYSTEM:
+        if (selected == 4) // Save Data
         {
-            return;
+            aegis::save::writeSave(&saveData);
+            showPauseAlert(registry, "Game saved!", 120);
         }
-        entt::registry& registry = *ctx->reg;
-
-        switch (ctx->currentMenu)
+        else if (selected == 5) // Return to Title
         {
-        case PauseMenuId::ROOT:
-            switch (selected)
-            {
-            case 0:
-                pushPauseMenu(registry, *ctx, PauseMenuId::DEBUG);
-                break;
-            case 1:
-                pushPauseMenu(registry, *ctx, PauseMenuId::SKILL);
-                break;
-            case 2:
-                pushPauseMenu(registry, *ctx, PauseMenuId::ITEM);
-                break;
-            case 3:
-                pushPauseMenu(registry, *ctx, PauseMenuId::PERSONA);
-                break;
-            case 4:
-                pushPauseMenu(registry, *ctx, PauseMenuId::EQUIP);
-                break;
-            case 5:
-                pushPauseMenu(registry, *ctx, PauseMenuId::STATUS);
-                break;
-            case 6:
-                pushPauseMenu(registry, *ctx, PauseMenuId::S_LINK);
-                break;
-            case 7:
-                pushPauseMenu(registry, *ctx, PauseMenuId::SYSTEM);
-                break;
-            default:
-                break;
-            }
-            break;
-
-        case PauseMenuId::DEBUG:
-            switch (selected)
-            {
-            case 0:
-                pushPauseMenu(registry, *ctx, PauseMenuId::VIEW);
-                break;
-            case 1:
-                pushPauseMenu(registry, *ctx, PauseMenuId::CUTSCENE);
-                break;
-            case 2:
-                Globals::enableBillboards = !Globals::enableBillboards;
-                showPauseAlert(registry, Globals::enableBillboards ? "Billboards: ON" : "Billboards: OFF", 90);
-                break;
-            case 3:
-                Globals::enableDebugPrint = !Globals::enableDebugPrint;
-                showPauseAlert(registry, Globals::enableDebugPrint ? "Debug Print: ON" : "Debug Print: OFF", 90);
-                break;
-            case 4:
-                pushPauseMenu(registry, *ctx, PauseMenuId::MUSIC);
-                break;
-            case 5:
-                pushPauseMenu(registry, *ctx, PauseMenuId::CHARACTER_ANIM);
-                break;
-            case 6:
-            {
-                static constexpr etl::array<CameraMode, 4> kModes = {
-                    CameraMode::FREE, CameraMode::STATIC, CameraMode::CCTV, CameraMode::FOLLOW};
-                CameraSystem& cam = getCameraSystem();
-                const CameraMode cur = cam.getMode();
-                std::size_t idx = 0;
-                for (std::size_t i = 0; i < kModes.size(); ++i)
-                {
-                    if (kModes[i] == cur)
-                    {
-                        idx = (i + 1) % kModes.size();
-                        break;
-                    }
-                }
-                cam.setMode(kModes[idx]);
-                int prevSel = selected;
-                int prevScr = 0;
-                if (auto* lw = findUIWidget(registry, "pause_menu", "pause_list"))
-                {
-                    if (auto* l = etl::get_if<UIList>(&lw->data()))
-                    {
-                        prevScr = l->scrollOffset;
-                    }
-                }
-                applyPauseMenu(registry, *ctx, PauseMenuId::DEBUG, prevSel, prevScr);
-                break;
-            }
-            default:
-                break;
-            }
-            break;
-
-        case PauseMenuId::VIEW:
-            if (selected >= 0 && selected < static_cast<int>(kViewScenes.size()))
-            {
-                transitionFromPause(registry, kViewScenes[selected]);
-            }
-            break;
-
-        case PauseMenuId::CUTSCENE:
-            if (selected >= 0 && selected < static_cast<int>(kCutsceneScenes.size()))
-            {
-                transitionFromPause(registry, kCutsceneScenes[selected]);
-            }
-            break;
-
-        case PauseMenuId::MUSIC:
-            switch (selected)
-            {
-            case 0:
-                pushPauseMenu(registry, *ctx, PauseMenuId::BATTLE_MUSIC);
-                break;
-            case 1:
-                pushPauseMenu(registry, *ctx, PauseMenuId::LOCATION_MUSIC);
-                break;
-            case 2:
-                pushPauseMenu(registry, *ctx, PauseMenuId::MENU_MUSIC);
-                break;
-            case 3:
-                pushPauseMenu(registry, *ctx, PauseMenuId::OTHER_MUSIC);
-                break;
-            default:
-                break;
-            }
-            break;
-
-        case PauseMenuId::BATTLE_MUSIC:
-            playPauseMusic(registry, AudioType::BATTLE, static_cast<int>(BattleAudio::MASS_DESTRUCTION));
-            break;
-
-        case PauseMenuId::LOCATION_MUSIC:
-            if (selected >= 0 && selected < 4)
-            {
-                playPauseMusic(registry, AudioType::LOCATION, selected);
-            }
-            break;
-
-        case PauseMenuId::MENU_MUSIC:
-            if (selected >= 0 && selected < 3)
-            {
-                playPauseMusic(registry, AudioType::MENU, selected);
-            }
-            break;
-
-        case PauseMenuId::OTHER_MUSIC:
-            if (selected >= 0 && selected < 5)
-            {
-                playPauseMusic(registry, AudioType::OTHER, selected);
-            }
-            break;
-
-        case PauseMenuId::CHARACTER_ANIM:
-        {
-            auto* animCtrl = AnimationController::getInstance();
-            animCtrl->stop();
-            if (selected == 0)
-            {
-                Globals::enableCharacterAnim = !Globals::enableCharacterAnim;
-            }
-            else if (selected >= 1 && selected <= 24)
-            {
-                animCtrl->set(selected - 1, true);
-                Globals::enableCharacterAnim = false;
-            }
-            animCtrl->play();
-            break;
-        }
-
-        case PauseMenuId::SKILL:
-            pushPauseMenu(registry, *ctx, PauseMenuId::SKILLS_LIST);
-            break;
-
-        case PauseMenuId::SKILLS_LIST:
-        case PauseMenuId::ITEM:
-        case PauseMenuId::PERSONA:
-        case PauseMenuId::EQUIP:
-        case PauseMenuId::STATUS:
-        case PauseMenuId::S_LINK:
-            showPauseAlert(registry, "Function not available", 120);
-            break;
-
-        case PauseMenuId::SYSTEM:
-            if (selected == 4) // Save Data
-            {
-                aegis::save::writeSave(&saveData);
-                showPauseAlert(registry, "Game saved!", 120);
-            }
-            else if (selected == 5) // Return to Title
-            {
-                transitionFromPause(registry, "scenes/intro.bin");
-            }
-            else
-            {
-                showPauseAlert(registry, "Function not available", 120);
-            }
-            break;
-        }
-    }
-
-    void onCancel()
-    {
-        if (!ctx || !ctx->reg)
-        {
-            return;
-        }
-        entt::registry& registry = *ctx->reg;
-        if (!ctx->menuStack.empty())
-        {
-            const PauseMenuFrame prev = ctx->menuStack.top();
-            ctx->menuStack.pop();
-            applyPauseMenu(registry, *ctx, prev.id, prev.selectedIndex, prev.scrollOffset);
+            transitionFromPause(registry, "scenes/intro.bin");
         }
         else
         {
-            consumeUIKeys(registry, aegis::hal::keyBit(aegis::hal::Key::X) | aegis::hal::keyBit(aegis::hal::Key::B));
-            closePauseMenu(registry);
+            showPauseAlert(registry, "Function not available", 120);
         }
+        break;
     }
+}
 
-    void onAlertDismissed()
+void PauseMenuContext::onCancel()
+{
+    if (!reg)
     {
-        if (!ctx || !ctx->reg)
-        {
-            return;
-        }
-        markPauseLabelsDirty(*ctx->reg);
+        return;
     }
-};
+    entt::registry& registry = *reg;
+    if (!menuStack.empty())
+    {
+        const PauseMenuFrame prev = menuStack.top();
+        menuStack.pop();
+        applyPauseMenu(registry, *this, prev.id, prev.selectedIndex, prev.scrollOffset);
+    }
+    else
+    {
+        consumeUIKeys(registry, aegis::hal::keyBit(aegis::hal::Key::X) | aegis::hal::keyBit(aegis::hal::Key::B));
+        closePauseMenu(registry);
+    }
+}
 
-PauseMenuCallbacks sPauseCallbacks;
-} // namespace
+void PauseMenuContext::onAlertDismissed()
+{
+    if (!reg)
+    {
+        return;
+    }
+    markPauseLabelsDirty(*reg);
+}
 
 void openPauseMenu(entt::registry& registry)
 {
@@ -598,9 +577,6 @@ void openPauseMenu(entt::registry& registry)
     ctx.menuStack.clear();
     ctx.jiggleHandle.cancel();
     ctx.jiggleOffsetY = ae::q20_12_t{0};
-    Globals::isPauseMenuActive = true;
-
-    sPauseCallbacks.ctx = &ctx;
 
     hideUIScreen(registry, "menu_hud");
     showUIScreen(registry, "pause_menu");
@@ -609,15 +585,11 @@ void openPauseMenu(entt::registry& registry)
     {
         if (auto* list = etl::get_if<UIList>(&listW->data()))
         {
-            list->onMove =
-                etl::delegate<void(int)>::create<PauseMenuCallbacks, &PauseMenuCallbacks::onMove>(sPauseCallbacks);
-            list->onSelect =
-                etl::delegate<void(int)>::create<PauseMenuCallbacks, &PauseMenuCallbacks::onSelect>(sPauseCallbacks);
-            list->onCancel =
-                etl::delegate<void()>::create<PauseMenuCallbacks, &PauseMenuCallbacks::onCancel>(sPauseCallbacks);
+            list->onMove = etl::delegate<void(int)>::create<PauseMenuContext, &PauseMenuContext::onMove>(ctx);
+            list->onSelect = etl::delegate<void(int)>::create<PauseMenuContext, &PauseMenuContext::onSelect>(ctx);
+            list->onCancel = etl::delegate<void()>::create<PauseMenuContext, &PauseMenuContext::onCancel>(ctx);
             list->onAlertDismissed =
-                etl::delegate<void()>::create<PauseMenuCallbacks, &PauseMenuCallbacks::onAlertDismissed>(
-                    sPauseCallbacks);
+                etl::delegate<void()>::create<PauseMenuContext, &PauseMenuContext::onAlertDismissed>(ctx);
         }
     }
 
@@ -634,7 +606,6 @@ void closePauseMenu(entt::registry& registry)
         ctx->menuStack.clear();
         ctx->active = false;
     }
-    Globals::isPauseMenuActive = false;
     hideUIScreen(registry, "pause_menu");
     showUIScreen(registry, "menu_hud");
 }

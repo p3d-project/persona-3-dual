@@ -9,40 +9,27 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <cstring>
 #include <fpm/math.hpp>
 
 namespace p3d
 {
-
-const ae::q20_12_t BattleCalcs::levelMultipliers[24] = {
-    ae::q20_12_t{0.5},  ae::q20_12_t{0.51}, ae::q20_12_t{0.53}, ae::q20_12_t{0.59}, ae::q20_12_t{0.66},
-    ae::q20_12_t{0.75}, ae::q20_12_t{0.84}, ae::q20_12_t{0.91}, ae::q20_12_t{0.97}, ae::q20_12_t{0.99},
-    ae::q20_12_t{1.0},  ae::q20_12_t{1.0},  ae::q20_12_t{1.0},  ae::q20_12_t{1.0},  ae::q20_12_t{1.01},
-    ae::q20_12_t{1.03}, ae::q20_12_t{1.09}, ae::q20_12_t{1.16}, ae::q20_12_t{1.25}, ae::q20_12_t{1.34},
-    ae::q20_12_t{1.41}, ae::q20_12_t{1.47}, ae::q20_12_t{1.49}, ae::q20_12_t{1.5}};
-
-const std::uint8_t BattleCalcs::magicBoostTableHeal[20] = {
-    0,   /// 1-5
-    6,   /// 6-10
-    12,  /// 11-15
-    17,  /// 16-20
-    22,  /// 21-25
-    27,  /// 26-30
-    34,  /// 31-35
-    44,  /// 36-40
-    54,  /// 41-45
-    65,  /// 46-50
-    75,  /// 51-55
-    85,  /// 56-60
-    93,  /// 61-65
-    100, /// 66-70
-    105, /// 71-75
-    110, /// 76-80
-    115, /// 81-85
-    120, /// 86-90
-    125, /// 91-95
-    130  /// 96-99
-};
+namespace
+{
+etl::string<32> makeActionName(const flatbuffers::String* str, const char* fallback)
+{
+    etl::string<32> out;
+    if (str && str->size() > 0)
+    {
+        out.assign(str->c_str(), std::min<std::size_t>(str->size(), out.max_size()));
+    }
+    else if (fallback)
+    {
+        out.assign(fallback, std::min<std::size_t>(std::strlen(fallback), out.max_size()));
+    }
+    return out;
+}
+} // namespace
 
 ae::q20_12_t BattleCalcs::getTeamMultiplier(const BattleActor& actor)
 {
@@ -106,10 +93,17 @@ std::uint32_t BattleCalcs::attack(const BattleActor& attacker,
                                   const P3D::Battle::SkillDef& skill)
 {
     ae::q20_12_t base = calculateBaseDamage(attacker, defender, skill);
+    if (base <= ae::q20_12_t{0})
+    {
+        return 0;
+    }
     ae::q20_12_t range = ae::q20_12_t{95} + ae::q20_12_t{(std::rand() % 11)};
-    return std::clamp(static_cast<std::uint32_t>(fpm::trunc(ae::math::div(base * range, ae::q20_12_t{100}))),
-                      std::uint32_t{1},
-                      std::uint32_t{99999});
+    const ae::q20_12_t scaled = fpm::trunc(ae::math::div(base * range, ae::q20_12_t{100}));
+    if (scaled <= ae::q20_12_t{0})
+    {
+        return 0;
+    }
+    return std::clamp(static_cast<std::uint32_t>(scaled), std::uint32_t{1}, std::uint32_t{99999});
 }
 
 bool BattleCalcs::hit(const BattleActor& attacker, const BattleActor& defender, const P3D::Battle::SkillDef& skill)
@@ -177,9 +171,18 @@ std::uint32_t BattleCalcs::allOutAttack(const BattleActor& attacker,
         ae::math::sqrt(ae::math::div(ae::q20_12_t{(weaponPower / 2) * 15 * attacker.stats->st()},
                                      ae::q20_12_t{defender.stats->en()})) *
         ae::q20_12_t{1.6} * (levelDifference * levelDifference) * affinityMtp * ae::q20_12_t{participantCount});
+    if (base <= ae::q20_12_t{0})
+    {
+        return 0;
+    }
 
     ae::q20_12_t range = ae::q20_12_t{95} + ae::q20_12_t{(std::rand() % 11)};
-    return static_cast<std::uint32_t>(fpm::trunc(ae::math::div(base * range, ae::q20_12_t{100})));
+    const ae::q20_12_t scaled = fpm::trunc(ae::math::div(base * range, ae::q20_12_t{100}));
+    if (scaled <= ae::q20_12_t{0})
+    {
+        return 0;
+    }
+    return static_cast<std::uint32_t>(scaled);
 }
 
 std::uint32_t BattleCalcs::getAtk(const P3D::Battle::BattleStatsDef& attackerStats, const P3D::Battle::SkillDef& skill)
@@ -252,7 +255,7 @@ TurnResult resolveAttackAction(BattleActor& user, BattleActor& target)
         target.knockedDown = true;
     }
 
-    return {true, -static_cast<std::int32_t>(damage), oneMore, atk.name() ? atk.name()->str() : "Attack"};
+    return {true, -static_cast<std::int32_t>(damage), oneMore, makeActionName(atk.name(), "Attack")};
 }
 
 TurnResult resolveGuardAction(BattleActor& user)
@@ -263,7 +266,7 @@ TurnResult resolveGuardAction(BattleActor& user)
 
 TurnResult resolvePersonaAction(BattleActor& user, BattleActor* target, const P3D::Battle::SkillDef& skill)
 {
-    const std::string skillName = skill.name() ? skill.name()->str() : "Skill";
+    const etl::string<32> skillName = makeActionName(skill.name(), "Skill");
 
     if (skill.skill_type() == P3D::Battle::SkillType_Attack || skill.skill_type() == P3D::Battle::SkillType_MultiAttack)
     {
@@ -318,7 +321,7 @@ TurnResult resolveSwitchPersona(BattleActor& user, const P3D::Battle::BattleDb& 
         if (const auto* persona = db.personas()->LookupByKey(nextId->c_str()))
         {
             user.stats = persona->stats();
-            return {true, 0, false, persona->name() ? persona->name()->str() : "Switch"};
+            return {true, 0, false, makeActionName(persona->name(), "Switch")};
         }
     }
     return {false, 0, false, ""};
@@ -326,7 +329,7 @@ TurnResult resolveSwitchPersona(BattleActor& user, const P3D::Battle::BattleDb& 
 
 TurnResult resolveEnemyAction(BattleActor& enemy, BattleActor& target, const P3D::Battle::SkillDef& skill)
 {
-    const std::string skillName = skill.name() ? skill.name()->str() : "Attack";
+    const etl::string<32> skillName = makeActionName(skill.name(), "Attack");
 
     std::int32_t* resource = (skill.skill_race() == P3D::Battle::SkillRace_Mag) ? &enemy.sp : &enemy.hp;
     if (*resource < skill.cost())

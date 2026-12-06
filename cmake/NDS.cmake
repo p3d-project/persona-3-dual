@@ -48,6 +48,7 @@ endif()
 file(GLOB P3D_SFX_WAV_FILES CONFIGURE_DEPENDS
     ${CMAKE_SOURCE_DIR}/assets/sfx/*.wav
 )
+list(SORT P3D_SFX_WAV_FILES)
 
 if(NOT P3D_SFX_WAV_FILES)
     message(FATAL_ERROR "No sound effects found in assets/sfx/*.wav")

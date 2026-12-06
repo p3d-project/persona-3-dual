@@ -13,7 +13,6 @@
 #include <etl/span.h>
 #include <etl/string.h>
 #include <etl/vector.h>
-#include <string>
 
 namespace p3d
 {
@@ -42,6 +41,7 @@ enum class BattlePhase : uint8_t
 struct BattleContext
 {
     entt::registry* reg = nullptr;
+    entt::entity playerEntity = entt::null;
     bool active = false;
     BattlePhase phase = BattlePhase::INACTIVE;
     BattlePhase alertReturnPhase = BattlePhase::CHOOSE_ACTION;
@@ -54,15 +54,34 @@ struct BattleContext
     bool targetHeal = false;
     bool advanceAfterAlert = false;
     bool endBattleAfterAlert = false;
+    bool allOutAttackOfferedThisKnockdown = false;
+    int personaBeforeSwitch = -1;
+    bool switchedPersonaThisTurn = false;
 
     etl::string<48> headerText;
-    std::string alertMessage;
+    etl::string<128> alertMessage;
     etl::vector<etl::string<32>, maxBattleOptions> optionLabels;
     etl::vector<entt::entity, maxBattleParticipants> targetEntities;
     etl::vector<const P3D::Battle::SkillDef*, maxBattleOptions> skillOptions;
     etl::vector<uint8_t, maxBattleOptions> personaIndices;
 
     BattleResult result{};
+
+    /**
+     * @brief UIList selection callback invoked when the player confirms a battle menu item.
+     * @param selected Index of the chosen item.
+     */
+    void onSelect(int selected);
+
+    /**
+     * @brief UIList cancel callback invoked when the player presses B in a battle submenu.
+     */
+    void onCancel();
+
+    /**
+     * @brief UIList callback invoked when a battle alert banner finishes displaying.
+     */
+    void onAlertDismissed();
 };
 
 /**
