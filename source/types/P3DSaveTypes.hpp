@@ -8,9 +8,12 @@
 
 #include "types/SaveTypes.hpp"
 
+/**
+ * @brief Packed Persona 3 Dual save file layout persisted to FAT storage.
+ */
 struct Save
 {
-    SaveHeader header;
-    char lastName[10];
-    char firstName[10];
+    SaveHeader header;  ///< Engine save header containing version and checksum metadata.
+    char lastName[10];  ///< Protagonist surname (space-padded, non-null-terminated).
+    char firstName[10]; ///< Protagonist given name (space-padded, non-null-terminated).
 } __attribute__((packed));

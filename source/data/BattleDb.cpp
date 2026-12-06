@@ -26,7 +26,8 @@ bool loadBattleDb(entt::registry& registry, const std::string& path)
         return false;
     }
 
-    auto& ctx = registry.ctx().emplace<BattleDbContext>();
+    auto& ctx = registry.ctx().contains<BattleDbContext>() ? registry.ctx().get<BattleDbContext>()
+                                                           : registry.ctx().emplace<BattleDbContext>();
     ctx.buffer = std::move(buffer);
     ctx.db = P3D::Battle::GetBattleDb(ctx.buffer.data());
     return true;

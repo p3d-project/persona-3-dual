@@ -25,16 +25,20 @@ extern "C"
 
 // Aegis Engine 2 scene & ECS systems + P3D domain systems
 #include "Scene.hpp"
+#include "components/TextComponent.hpp"
+#include "systems/AudioSystem.hpp"
 #include "systems/BattleSystem.hpp"
 #include "systems/DialogueSystem.hpp"
 #include "systems/GameFlowSystem.hpp"
 #include "systems/PauseMenuSystem.hpp"
+#include "systems/SaveSystem.hpp"
 #include "systems/Systems.hpp"
 #include "ui/UI.hpp"
+#include "utils/IOUtils.hpp"
+#include "utils/MathUtils.hpp"
 
-// Aegis Engine 2 ECS registry & player entity
+// Aegis Engine 2 ECS registry
 entt::registry registry;
-entt::entity player = entt::null;
 
 // Hardware / runtime globals
 volatile int32_t frame = 0;
@@ -43,11 +47,17 @@ volatile uint32_t systemKeysHeld = 0;
 std::string fatBasePath = "fat:/data/";
 Save saveData;
 
+/**
+ * @brief VBlank interrupt handler incrementing the global frame counter.
+ */
 void vblank()
 {
     frame = frame + 1;
 }
 
+/**
+ * @brief Polls Nintendo DS keypad state into systemKeysDown and systemKeysHeld.
+ */
 void ndsPollInputCallback()
 {
     scanKeys();
@@ -55,6 +65,12 @@ void ndsPollInputCallback()
     systemKeysHeld = keysHeld();
 }
 
+/**
+ * @brief Nintendo DS application entry point initializing FAT, databases, audio, and the ECS loop.
+ * @param argc Argument count passed by the loader.
+ * @param argv Argument vector (argv[0] is used to derive the data directory when available).
+ * @return Exit status code (0 on shutdown).
+ */
 int main(int argc, char* argv[])
 {
     irqSet(IRQ_VBLANK, vblank);
@@ -94,7 +110,6 @@ int main(int argc, char* argv[])
     Globals::enableDebugPrint = false;
     Globals::enableBillboards = true;
     Globals::enableCharacterAnim = true;
-    Globals::isPauseMenuActive = false;
 
     TIMER0_CR = TIMER_ENABLE | TIMER_DIV_1;
     srand(TIMER0_DATA);
@@ -103,7 +118,6 @@ int main(int argc, char* argv[])
     aegis::audio::init(registry, (mm_addr)soundbank_bin);
     getCameraSystem().init();
     p3d::initGameFlow(registry);
-    player = registry.create();
     aegis::save::readSave(&saveData, gameVersion);
 
     // Boot into Aegis Engine 2 data-driven initial scene on FAT

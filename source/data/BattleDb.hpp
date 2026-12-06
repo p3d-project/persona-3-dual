@@ -26,7 +26,19 @@ struct BattleDbContext
     const P3D::Battle::BattleDb* db = nullptr;
 };
 
+/**
+ * @brief Loads battle_db.bin from disk and stores it in registry.ctx().
+ * @param registry Active EnTT registry.
+ * @param path Full path to battle_db.bin.
+ * @return True if the database loaded and verified successfully.
+ */
 bool loadBattleDb(entt::registry& registry, const std::string& path);
+
+/**
+ * @brief Returns the loaded BattleDb root pointer (or nullptr if not loaded).
+ * @param registry Active EnTT registry.
+ * @return Pointer to the immutable FlatBuffers BattleDb root, or nullptr.
+ */
 const P3D::Battle::BattleDb* getBattleDb(const entt::registry& registry);
 
 } // namespace p3d::db

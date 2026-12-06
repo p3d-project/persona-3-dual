@@ -15,17 +15,7 @@ enum class AudioType
     LOCATION,
     MENU,
     OTHER,
-    // SFX_AUDIO,
     CUSTOM,
-};
-
-struct AudioDBEntry
-{
-    AudioType type;
-    int id;
-    const char* filename;
-    ae::q20_12_t loopStartTime;
-    ae::q20_12_t loopEndTime;
 };
 
 enum class BattleAudio
@@ -57,43 +47,29 @@ enum class OtherAudio
     WANT_TO_BE_CLOSE,
 };
 
-// TODO: add SFX audio
-// enum class SFXAudio
-// {
-// };
-
 /**
- * @brief Get the audio file path
+ * @brief Get the audio file path.
  *
- * @param type th AudioType to get
- * @param id the specific audio to get
- * @return std::string the filepath
+ * @param type The AudioType category to look up.
+ * @param id The specific track ID within the category.
+ * @return Full path to the .qoa audio file, or empty string if not found.
  */
 std::string getAudioFilepath(AudioType type, int id);
 
 /**
- * @brief Get the loop start time
+ * @brief Get the loop start time.
  *
- * @param type th AudioType to get
- * @param id the specific audio to get
- * @return ae::q20_12_t the loop end time
+ * @param type The AudioType category to look up.
+ * @param id The specific track ID within the category.
+ * @return Loop start time in Q20.12 fixed-point seconds (0 if not found).
  */
 ae::q20_12_t getLoopStart(AudioType type, int id);
 
 /**
- * @brief Get the loop end time
+ * @brief Get the loop end time.
  *
- * @param type th AudioType to get
- * @param id the specific audio to get
- * @return ae::q20_12_t the loop end time
+ * @param type The AudioType category to look up.
+ * @param id The specific track ID within the category.
+ * @return Loop end time in Q20.12 fixed-point seconds (-1 if not found).
  */
 ae::q20_12_t getLoopEnd(AudioType type, int id);
-
-/**
- * @brief Internal helper to get the AudioDBEntry struct
- *
- * @param type th AudioType to get
- * @param id the specific audio to get
- * @return AudioDBEntry the data
- */
-AudioDBEntry getAudioDBEntry(AudioType type, int id);

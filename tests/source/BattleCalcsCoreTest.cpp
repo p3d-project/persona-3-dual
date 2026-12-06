@@ -98,3 +98,73 @@ TEST(BattleCalcsCore, ZeroCopyBattleActorResolvesWeaknessGuardAndPersonaSwitch)
     EXPECT_EQ(playerActor.activePersonaIndex, 1u);
     EXPECT_EQ(switchRes.actionName, "Forneus");
 }
+
+TEST(BattleCalcsCore, AttackReturnsZeroForNullAffinity)
+{
+    entt::registry reg;
+    ASSERT_TRUE(p3d::db::loadBattleDb(reg, std::string(P3D_DATA_DIR) + "/db/battle_db.bin"));
+    const auto* db = p3d::db::getBattleDb(reg);
+    ASSERT_NE(db, nullptr);
+
+    const auto* orpheus = db->personas()->LookupByKey("orpheus");
+    const auto* agi = db->skills()->LookupByKey("agi");
+    ASSERT_NE(orpheus, nullptr);
+    ASSERT_NE(agi, nullptr);
+
+    flatbuffers::FlatBufferBuilder fbb;
+    std::vector<std::uint8_t> affinities(11, static_cast<std::uint8_t>(P3D::Battle::Affinity_Neutral));
+    affinities[static_cast<std::size_t>(P3D::Battle::Element_Fire)] =
+        static_cast<std::uint8_t>(P3D::Battle::Affinity_Null);
+    const auto affVec = fbb.CreateVector(affinities);
+    const auto statsOff = P3D::Battle::CreateBattleStatsDef(fbb, 10, 10, 10, 10, 10, affVec);
+    fbb.Finish(statsOff);
+    const auto* nullStats = flatbuffers::GetRoot<P3D::Battle::BattleStatsDef>(fbb.GetBufferPointer());
+
+    p3d::BattleActor attacker{};
+    attacker.participantType = P3D::Battle::ParticipantType_Player;
+    attacker.lv = 10;
+    attacker.stats = orpheus->stats();
+
+    p3d::BattleActor defender{};
+    defender.participantType = P3D::Battle::ParticipantType_Enemy;
+    defender.lv = 10;
+    defender.stats = nullStats;
+
+    EXPECT_EQ(p3d::BattleCalcs::calculateBaseDamage(attacker, defender, *agi), ae::q20_12_t{0});
+    EXPECT_EQ(p3d::BattleCalcs::attack(attacker, defender, *agi), 0u);
+}
+
+TEST(BattleCalcsCore, AttackDoesNotUnderflowForAbsorbAffinity)
+{
+    entt::registry reg;
+    ASSERT_TRUE(p3d::db::loadBattleDb(reg, std::string(P3D_DATA_DIR) + "/db/battle_db.bin"));
+    const auto* db = p3d::db::getBattleDb(reg);
+    ASSERT_NE(db, nullptr);
+
+    const auto* orpheus = db->personas()->LookupByKey("orpheus");
+    const auto* agi = db->skills()->LookupByKey("agi");
+    ASSERT_NE(orpheus, nullptr);
+    ASSERT_NE(agi, nullptr);
+
+    flatbuffers::FlatBufferBuilder fbb;
+    std::vector<std::uint8_t> affinities(11, static_cast<std::uint8_t>(P3D::Battle::Affinity_Neutral));
+    affinities[static_cast<std::size_t>(P3D::Battle::Element_Fire)] =
+        static_cast<std::uint8_t>(P3D::Battle::Affinity_Absorb);
+    const auto affVec = fbb.CreateVector(affinities);
+    const auto statsOff = P3D::Battle::CreateBattleStatsDef(fbb, 10, 10, 10, 10, 10, affVec);
+    fbb.Finish(statsOff);
+    const auto* absorbStats = flatbuffers::GetRoot<P3D::Battle::BattleStatsDef>(fbb.GetBufferPointer());
+
+    p3d::BattleActor attacker{};
+    attacker.participantType = P3D::Battle::ParticipantType_Player;
+    attacker.lv = 10;
+    attacker.stats = orpheus->stats();
+
+    p3d::BattleActor defender{};
+    defender.participantType = P3D::Battle::ParticipantType_Enemy;
+    defender.lv = 10;
+    defender.stats = absorbStats;
+
+    EXPECT_LT(p3d::BattleCalcs::calculateBaseDamage(attacker, defender, *agi), ae::q20_12_t{0});
+    EXPECT_EQ(p3d::BattleCalcs::attack(attacker, defender, *agi), 0u);
+}

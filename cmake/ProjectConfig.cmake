@@ -38,24 +38,13 @@ endif()
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
-# Source layout rules: generated asset outputs live in source/maps, source/models,
-# and source/dialogue and must not be included in the normal source glob.
 file(GLOB_RECURSE P3D_GAME_HEADERS CONFIGURE_DEPENDS
     ${CMAKE_SOURCE_DIR}/source/*.h
     ${CMAKE_SOURCE_DIR}/source/*.hpp
 )
 file(GLOB_RECURSE P3D_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/source/*.cpp)
 
-file(GLOB P3D_DIALOGUE_INPUTS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/assets/dialogue/*.dlg)
 set(P3D_GENERATED_DIALOGUE_SOURCES "")
-
-foreach(dlg IN LISTS P3D_DIALOGUE_INPUTS)
-    get_filename_component(dialogue_stem "${dlg}" NAME_WE)
-    list(APPEND P3D_GENERATED_DIALOGUE_SOURCES "${CMAKE_SOURCE_DIR}/source/dialogue/${dialogue_stem}_dialogue.cpp")
-endforeach()
-
-list(FILTER P3D_GAME_HEADERS EXCLUDE REGEX "/source/(maps|models|dialogue)/")
-list(FILTER P3D_GAME_SOURCES EXCLUDE REGEX "/source/(maps|models|dialogue)/")
 
 set(P3D_MAIN_CPP ${CMAKE_SOURCE_DIR}/source/main.cpp)
 
