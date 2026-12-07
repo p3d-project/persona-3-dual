@@ -1,128 +1,140 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Persona 3 Dual — Web Preview</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #070b14;
-      color: #dce8ff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 12px;
-      gap: 10px;
-    }
-    header {
-      text-align: center;
-      font-size: 0.9rem;
-      letter-spacing: 0.08em;
-      color: #6ab7ff;
-    }
-    #canvas-wrap {
-      position: relative;
-      width: min(92vw, 512px);
-      aspect-ratio: 2 / 3;
-      border: 2px solid #1e3a5f;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #000;
-      box-shadow: 0 12px 40px rgba(0, 120, 255, 0.25);
-    }
-    canvas#canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      image-rendering: pixelated;
-      outline: none;
-    }
-    #status {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(7, 11, 20, 0.9);
-      font-size: 0.95rem;
-      color: #8cc8ff;
-      pointer-events: none;
-    }
-    .controls {
-      font-size: 0.78rem;
-      color: #8ca0bf;
-      text-align: center;
-      max-width: 560px;
-      line-height: 1.5;
-    }
-    .controls kbd {
-      background: #132238;
-      border: 1px solid #2a4a75;
-      border-radius: 4px;
-      padding: 1px 5px;
-      color: #e6f2ff;
-      font-family: ui-monospace, monospace;
-    }
-  </style>
-</head>
-<body>
-  <header>PERSONA 3 DUAL &bull; AEGIS ENGINE (SDL3 / WEBGL2)</header>
-  <div id="canvas-wrap">
-    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
-    <div id="status">Loading WebAssembly &amp; game data...</div>
-  </div>
-  <div class="controls">
-    <kbd>&uarr;&darr;&larr;&rarr;</kbd> / <kbd>W J K L</kbd> D-Pad &middot;
-    <kbd>Z</kbd> / <kbd>Space</kbd> A &middot;
-    <kbd>X</kbd> / <kbd>Esc</kbd> B &middot;
-    <kbd>S</kbd> X (Pause) &middot;
-    <kbd>A</kbd> Y &middot;
-    <kbd>Q</kbd>/<kbd>E</kbd> L/R &middot;
-    <kbd>Enter</kbd> Start &middot;
-    Click/Touch bottom screen
-  </div>
-  <script>
-    var statusEl = document.getElementById('status');
-    var canvasEl = document.getElementById('canvas');
-    var Module = {
-      canvas: canvasEl,
-      setStatus: function(text) {
-        if (!text) {
-          statusEl.style.display = 'none';
-          canvasEl.focus();
-        } else {
-          statusEl.style.display = 'flex';
-          statusEl.textContent = text;
-        }
-      },
-      onRuntimeInitialized: function() {
-        statusEl.style.display = 'none';
-        canvasEl.focus();
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Persona 3 Dual — Web Preview</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
       }
-    };
-    function unlockWebAudio() {
-      canvasEl.focus();
-      try {
-        var ctx = (window.SDL3 && window.SDL3.audioContext)
-          || (typeof Module !== 'undefined' && Module.SDL3 && Module.SDL3.audioContext);
-        if (ctx) {
-          if (ctx.state === 'suspended') {
-            ctx.resume();
+      body {
+        background: #070b14;
+        color: #dce8ff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 12px;
+        gap: 10px;
+      }
+      header {
+        text-align: center;
+        font-size: 0.9rem;
+        letter-spacing: 0.08em;
+        color: #6ab7ff;
+      }
+      #canvas-wrap {
+        position: relative;
+        width: min(92vw, 512px);
+        aspect-ratio: 2 / 3;
+        border: 2px solid #1e3a5f;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #000;
+        box-shadow: 0 12px 40px rgba(0, 120, 255, 0.25);
+      }
+      canvas#canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        image-rendering: pixelated;
+        outline: none;
+      }
+      #status {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(7, 11, 20, 0.9);
+        font-size: 0.95rem;
+        color: #8cc8ff;
+        pointer-events: none;
+      }
+      .controls {
+        font-size: 0.78rem;
+        color: #8ca0bf;
+        text-align: center;
+        max-width: 560px;
+        line-height: 1.5;
+      }
+      .controls kbd {
+        background: #132238;
+        border: 1px solid #2a4a75;
+        border-radius: 4px;
+        padding: 1px 5px;
+        color: #e6f2ff;
+        font-family: ui-monospace, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <header>PERSONA 3 DUAL &bull; AEGIS ENGINE (SDL3 / WEBGL2)</header>
+    <div id="canvas-wrap">
+      <canvas
+        id="canvas"
+        oncontextmenu="event.preventDefault()"
+        tabindex="0"
+      ></canvas>
+      <div id="status">Loading WebAssembly &amp; game data...</div>
+    </div>
+    <div class="controls">
+      <kbd>&uarr;&darr;&larr;&rarr;</kbd> / <kbd>W J K L</kbd> D-Pad &middot;
+      <kbd>Z</kbd> / <kbd>Space</kbd> A &middot; <kbd>X</kbd> / <kbd>Esc</kbd> B
+      &middot; <kbd>S</kbd> X (Pause) &middot; <kbd>A</kbd> Y &middot;
+      <kbd>Q</kbd>/<kbd>E</kbd> L/R &middot; <kbd>Enter</kbd> Start &middot;
+      Click/Touch bottom screen
+    </div>
+    <script>
+      var statusEl = document.getElementById("status");
+      var canvasEl = document.getElementById("canvas");
+      var Module = {
+        canvas: canvasEl,
+        setStatus: function (text) {
+          if (!text) {
+            statusEl.style.display = "none";
+            canvasEl.focus();
+          } else {
+            statusEl.style.display = "flex";
+            statusEl.textContent = text;
           }
-          if (ctx.state === 'running') {
-            window.removeEventListener('pointerdown', unlockWebAudio);
-            window.removeEventListener('keydown', unlockWebAudio);
+        },
+        onRuntimeInitialized: function () {
+          statusEl.style.display = "none";
+          canvasEl.focus();
+        },
+      };
+      function unlockWebAudio() {
+        canvasEl.focus();
+        try {
+          var ctx =
+            (window.SDL3 && window.SDL3.audioContext) ||
+            (typeof Module !== "undefined" &&
+              Module.SDL3 &&
+              Module.SDL3.audioContext);
+          if (ctx) {
+            if (ctx.state === "suspended") {
+              ctx.resume();
+            }
+            if (ctx.state === "running") {
+              window.removeEventListener("pointerdown", unlockWebAudio);
+              window.removeEventListener("keydown", unlockWebAudio);
+            }
           }
-        }
-      } catch (e) {}
-    }
-    window.addEventListener('pointerdown', unlockWebAudio);
-    window.addEventListener('keydown', unlockWebAudio);
-  </script>
-  {{{ SCRIPT }}}
-</body>
+        } catch (e) {}
+      }
+      window.addEventListener("pointerdown", unlockWebAudio);
+      window.addEventListener("keydown", unlockWebAudio);
+    </script>
+    {{{ SCRIPT }}}
+  </body>
 </html>
