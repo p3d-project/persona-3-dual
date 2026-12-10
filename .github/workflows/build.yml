@@ -285,12 +285,12 @@ jobs:
         run: |
           cmake --preset pc-release -G Ninja
           cmake --build --preset pc-release -j"$(nproc)"
-      - name: Upload ${{ matrix.name }} artifact
+      - name: Upload ${{ matrix.name }} binary
         uses: actions/upload-artifact@v4
         with:
-          name: p3d-${{ matrix.name }}
+          name: p3d-bin-${{ matrix.name }}
           path: out/build/pc-release/persona-3-dual-pc
-          retention-days: 7
+          retention-days: 1
 
   # 4b. Native Windows x86_64 PC Build (MSVC)
   build-windows:
@@ -304,12 +304,12 @@ jobs:
         run: |
           cmake --preset pc-release
           cmake --build --preset pc-release --config Release --parallel
-      - name: Upload windows-x86_64 artifact
+      - name: Upload windows-x86_64 binary
         uses: actions/upload-artifact@v4
         with:
-          name: p3d-windows-x86_64
+          name: p3d-bin-windows-x86_64
           path: out/build/pc-release/Release/persona-3-dual-pc.exe
-          retention-days: 7
+          retention-days: 1
 
   # 5. Web (Emscripten + WebGL 2.0) + Live Per-PR Preview Deployment
   build-web:
@@ -420,9 +420,52 @@ jobs:
         run: |
           cmake --preset pc-macos-universal
           cmake --build --preset pc-macos-universal --parallel
-      - name: Upload macos-universal artifact
+      - name: Upload macos-universal binary
         uses: actions/upload-artifact@v4
         with:
-          name: p3d-macos-universal
+          name: p3d-bin-macos-universal
           path: out/build/pc-macos-universal/persona-3-dual-pc
+          retention-days: 1
+
+  # 7. Package Self-Contained PC Bundles (Executable + Compiled /data)
+  package-pc:
+    needs: [build, build-linux, build-windows, build-macos]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-universal
+            bin: persona-3-dual-pc
+          - name: windows-x86_64
+            bin: persona-3-dual-pc.exe
+          - name: linux-x86_64
+            bin: persona-3-dual-pc
+          - name: linux-arm64
+            bin: persona-3-dual-pc
+    steps:
+      - name: Download compiled data
+        uses: actions/download-artifact@v4
+        with:
+          name: p3d-compiled-data
+          path: work
+      - name: Download ${{ matrix.name }} binary
+        uses: actions/download-artifact@v4
+        with:
+          name: p3d-bin-${{ matrix.name }}
+          path: bundle
+      - name: Assemble ready-to-run bundle
+        run: |
+          if [ "${{ matrix.bin }}" = "persona-3-dual-pc" ]; then
+            chmod +x "bundle/${{ matrix.bin }}"
+          fi
+          unzip -oq work/data.zip -d bundle
+          test -f bundle/data/db/assets_db.bin
+          test -f bundle/data/scenes/disclaimer.bin
+          ls -la bundle bundle/data
+      - name: Upload self-contained ${{ matrix.name }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3d-${{ matrix.name }}
+          path: bundle/
           retention-days: 7
