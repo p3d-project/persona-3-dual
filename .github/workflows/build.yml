@@ -257,45 +257,18 @@ jobs:
           cmake --build --preset build-aegis-engine-tests -j"$(nproc)"
           ctest --preset test-aegis-engine-host
 
-  # 4. Containerized Multi-Platform PC Builds (Linux x86_64, Windows x86_64)
-  build-multiplatform-linux-container:
-    needs: build
-    runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/${{ github.repository }}/p3d-builder:latest
-      options: --user root
-    env:
-      HOME: /root
+  # 4. Native Linux PC Builds (x86_64 + ARM64)
+  build-linux:
+    needs: lint
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: linux-x86_64
-            preset: pc-linux-x86_64
-            artifact: out/build/pc-linux-x86_64/persona-3-dual-pc
-          - name: windows-x86_64
-            preset: pc-windows-x86_64
-            artifact: out/build/pc-windows-x86_64/persona-3-dual-pc.exe
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - run: git config --global --add safe.directory '*'
-      - name: Configure and build ${{ matrix.name }}
-        run: |
-          cmake --preset "${{ matrix.preset }}"
-          cmake --build --preset "${{ matrix.preset }}" -j"$(nproc)"
-      - name: Upload ${{ matrix.name }} artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: p3d-${{ matrix.name }}
-          path: ${{ matrix.artifact }}
-          retention-days: 7
-
-  # 4b. Native Linux ARM64 PC Build
-  build-linux-arm64:
-    needs: build
-    runs-on: ubuntu-24.04-arm
+            os: ubuntu-latest
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -308,31 +281,50 @@ jobs:
             libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
             libxi-dev libxfixes-dev libxss-dev libwayland-dev libxkbcommon-dev \
             libasound2-dev libpulse-dev libdbus-1-dev libudev-dev
-      - name: Configure and build linux-arm64
+      - name: Configure and build ${{ matrix.name }}
         run: |
           cmake --preset pc-release -G Ninja
           cmake --build --preset pc-release -j"$(nproc)"
-      - name: Upload linux-arm64 artifact
+      - name: Upload ${{ matrix.name }} artifact
         uses: actions/upload-artifact@v4
         with:
-          name: p3d-linux-arm64
+          name: p3d-${{ matrix.name }}
           path: out/build/pc-release/persona-3-dual-pc
+          retention-days: 7
+
+  # 4b. Native Windows x86_64 PC Build (MSVC)
+  build-windows:
+    needs: lint
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Configure and build windows-x86_64
+        run: |
+          cmake --preset pc-release
+          cmake --build --preset pc-release --config Release --parallel
+      - name: Upload windows-x86_64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3d-windows-x86_64
+          path: out/build/pc-release/Release/persona-3-dual-pc.exe
           retention-days: 7
 
   # 5. Web (Emscripten + WebGL 2.0) + Live Per-PR Preview Deployment
   build-web:
     needs: build
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/${{ github.repository }}/p3d-builder:latest
-      options: --user root
-    env:
-      HOME: /root
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - run: git config --global --add safe.directory '*'
+      - name: Install Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build
+      - name: Setup Emscripten SDK
+        uses: mymindstorm/setup-emsdk@v14
       - name: Download compiled data
         uses: actions/download-artifact@v4
         with:
@@ -342,7 +334,6 @@ jobs:
         run: unzip -oq data.zip
       - name: Build WebAssembly bundle (Emscripten + SDL3)
         run: |
-          source /opt/emsdk/emsdk_env.sh
           cmake --preset web-release
           cmake --build --preset web-release -j"$(nproc)"
           mkdir -p web-dist
@@ -431,7 +422,7 @@ jobs:
 
   # 6. macOS Universal Build
   build-macos:
-    needs: build
+    needs: lint
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
