@@ -1,7 +1,7 @@
 /**
  * @file    PauseMenuSystem.hpp
  * @brief   Declares the pause menu state, submenu identifiers, and ECS system entrypoint.
- * @author  Taha Rashid (TheBossT910 / thebosst)
+ * @author  Nolan Kolb (TrueGiles / themoonwalker8692)
  */
 
 #pragma once

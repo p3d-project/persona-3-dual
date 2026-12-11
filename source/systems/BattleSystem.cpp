@@ -1,7 +1,7 @@
 /**
  * @file    BattleSystem.cpp
  * @brief   Implements turn-based combat flow, enemy AI, and battle_menu UI state.
- * @author  Taha Rashid (TheBossT910 / thebosst)
+ * @author  Nolan Kolb (TrueGiles / themoonwalker8692)
  */
 
 #include "systems/BattleSystem.hpp"
