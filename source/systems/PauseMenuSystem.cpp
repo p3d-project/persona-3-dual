@@ -8,7 +8,6 @@
 #include "Scene.hpp"
 #include "controllers/AnimationController.hpp"
 #include "core/Globals.hpp"
-#include "core/Logger.hpp"
 #include "data/AudioDb.hpp"
 #include "hal/Input.hpp"
 #include "systems/AudioSystem.hpp"
@@ -89,9 +88,9 @@ constexpr etl::array<const char*, 25> kCharacterAnimOptions = {
 
 constexpr etl::array<const char*, 4> kSelectorIds = {"pause_sel_0", "pause_sel_1", "pause_sel_2", "pause_sel_3"};
 
-void updateCameraLabel(PauseMenuContext& ctx)
+void updateCameraLabel(entt::registry& registry, PauseMenuContext& ctx)
 {
-    switch (getCameraSystem().getMode())
+    switch (getCameraSystem(registry).getMode())
     {
     case CameraMode::FOLLOW:
         ctx.cameraOptionLabel = "Camera: Follow";
@@ -128,7 +127,7 @@ void updateSelectorSprites(entt::registry& registry, const PauseMenuContext& ctx
     }
 
     const int visibleRow = list->selectedIndex - list->scrollOffset;
-    const int offsetY = 19 * visibleRow + static_cast<int>(ctx.jiggleOffsetY);
+    const int offsetY = list->lineSpacing * visibleRow + static_cast<int>(ctx.jiggleOffsetY);
 
     for (const char* id : kSelectorIds)
     {
@@ -146,6 +145,7 @@ void triggerSelectorJiggle(entt::registry& registry, PauseMenuContext& ctx)
 {
     ctx.jiggleHandle.cancel();
     ctx.jiggleOffsetY = ae::q20_12_t{0};
+    ctx.jiggleWasActive = false;
 
     auto* tree = getUIScreenTree(registry, "pause_menu");
     if (!tree)
@@ -238,7 +238,7 @@ void applyPauseMenu(
         pushAll(kRootOptions);
         break;
     case PauseMenuId::DEBUG:
-        updateCameraLabel(ctx);
+        updateCameraLabel(registry, ctx);
         list->items.push_back("Switch View");
         list->items.push_back("Play Cutscene");
         list->items.push_back("Toggle Billboards");
@@ -322,8 +322,10 @@ void pushPauseMenu(entt::registry& registry, PauseMenuContext& ctx, PauseMenuId 
 void playPauseMusic(entt::registry& registry, AudioType type, int audioId)
 {
     aegis::audio::stopAudio(registry);
-    aegis::audio::registerAudio(
-        registry, getAudioFilepath(type, audioId), getLoopStart(type, audioId), getLoopEnd(type, audioId));
+    aegis::audio::registerAudio(registry,
+                                getAudioFilepath(registry, type, audioId),
+                                getLoopStart(registry, type, audioId),
+                                getLoopEnd(registry, type, audioId));
     aegis::audio::playAudio();
 }
 
@@ -403,18 +405,25 @@ void PauseMenuContext::onSelect(int selected)
         {
             static constexpr etl::array<CameraMode, 4> kModes = {
                 CameraMode::FREE, CameraMode::STATIC, CameraMode::CCTV, CameraMode::FOLLOW};
-            CameraSystem& cam = getCameraSystem();
+            CameraSystem& cam = getCameraSystem(registry);
             const CameraMode cur = cam.getMode();
-            std::size_t idx = 0;
-            for (std::size_t i = 0; i < kModes.size(); ++i)
+            if (cur == CameraMode::PATH)
             {
-                if (kModes[i] == cur)
-                {
-                    idx = (i + 1) % kModes.size();
-                    break;
-                }
+                cam.setMode(CameraMode::FOLLOW);
             }
-            cam.setMode(kModes[idx]);
+            else
+            {
+                std::size_t idx = 0;
+                for (std::size_t i = 0; i < kModes.size(); ++i)
+                {
+                    if (kModes[i] == cur)
+                    {
+                        idx = (i + 1) % kModes.size();
+                        break;
+                    }
+                }
+                cam.setMode(kModes[idx]);
+            }
             int prevSel = selected;
             int prevScr = 0;
             if (auto* lw = findUIWidget(registry, "pause_menu", "pause_list"))
@@ -577,6 +586,7 @@ void openPauseMenu(entt::registry& registry)
     ctx.menuStack.clear();
     ctx.jiggleHandle.cancel();
     ctx.jiggleOffsetY = ae::q20_12_t{0};
+    ctx.jiggleWasActive = false;
 
     hideUIScreen(registry, "menu_hud");
     showUIScreen(registry, "pause_menu");
@@ -603,6 +613,7 @@ void closePauseMenu(entt::registry& registry)
     {
         ctx->jiggleHandle.cancel();
         ctx->jiggleOffsetY = ae::q20_12_t{0};
+        ctx->jiggleWasActive = false;
         ctx->menuStack.clear();
         ctx->active = false;
     }
@@ -624,7 +635,16 @@ void pauseMenuSystem(entt::registry& registry)
         return;
     }
 
-    updateSelectorSprites(registry, *ctx);
+    const bool jiggleActive = ctx->jiggleHandle.isValid();
+    if (jiggleActive || ctx->jiggleWasActive)
+    {
+        if (!jiggleActive)
+        {
+            ctx->jiggleOffsetY = ae::q20_12_t{0};
+        }
+        updateSelectorSprites(registry, *ctx);
+        ctx->jiggleWasActive = jiggleActive;
+    }
 
     bool alertActive = false;
     if (auto* listW = findUIWidget(registry, "pause_menu", "pause_list"))
@@ -635,7 +655,9 @@ void pauseMenuSystem(entt::registry& registry)
         }
     }
 
-    if (!alertActive && (systemKeysDown & aegis::hal::keyBit(aegis::hal::Key::X)) != 0)
+    const auto* uiCtx = registry.ctx().find<UIContext>();
+    const std::uint32_t keysDown = uiCtx ? uiCtx->keysDown : 0u;
+    if (!alertActive && (keysDown & aegis::hal::keyBit(aegis::hal::Key::X)) != 0)
     {
         aegis::audio::playSFX(static_cast<SFXId>(SFX::SFX_0), 255, 128);
         consumeUIKeys(registry, aegis::hal::keyBit(aegis::hal::Key::X) | aegis::hal::keyBit(aegis::hal::Key::B));

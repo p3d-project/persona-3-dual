@@ -16,7 +16,6 @@ endif()
 
 set(ASSETS_DIR "${P3D_SOURCE_DIR}/assets")
 set(DATA_DIR "${P3D_SOURCE_DIR}/data")
-set(SOURCE_DIR "${P3D_SOURCE_DIR}/source")
 set(TOOLS_DIR "${P3D_SOURCE_DIR}/tools")
 
 if(NOT DEFINED P3D_ASSET_GROUP)

@@ -37,15 +37,26 @@ extern "C"
 #include "ui/UI.hpp"
 #include "utils/IOUtils.hpp"
 #include "utils/MathUtils.hpp"
+#include "utils/TextUtils.hpp"
+
+namespace
+{
+constexpr uint16_t ndsRgb(uint8_t r, uint8_t g, uint8_t b)
+{
+    return static_cast<uint16_t>((r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10) | (1u << 15));
+}
+
+constexpr uint16_t kP3dAccentPalette[2] = {
+    ndsRgb(0, 202, 105), // Dual Green   (TextColor::ACCENT_1, slot 237)
+    ndsRgb(18, 168, 88), // Dual Green 2 (TextColor::ACCENT_2, slot 238)
+};
+} // namespace
 
 // Aegis Engine 2 ECS registry
-entt::registry registry;
+static entt::registry registry;
 
 // Hardware / runtime globals
 volatile int32_t frame = 0;
-volatile uint32_t systemKeysDown = 0;
-volatile uint32_t systemKeysHeld = 0;
-std::string fatBasePath = "fat:/data/";
 Save saveData;
 
 namespace
@@ -60,12 +71,10 @@ void gameFrameTick(void* userData)
     frame = *aegis::hal::frameCounter();
 
     aegis::hal::pollInput();
-    systemKeysDown = aegis::hal::keysDown();
-    systemKeysHeld = aegis::hal::keysHeld();
 
     auto& uiCtx = getOrCreateUIContext(registry);
-    uiCtx.keysDown = systemKeysDown;
-    uiCtx.keysHeld = systemKeysHeld;
+    uiCtx.keysDown = aegis::hal::keysDown();
+    uiCtx.keysHeld = aegis::hal::keysHeld();
     uiCtx.keysConsumed = 0;
     uiCtx.dt = dt;
 
@@ -97,7 +106,8 @@ void gameFrameTick(void* userData)
  */
 int main(int argc, char* argv[])
 {
-    if (!aegis::hal::initSystem(argc, argv, fatBasePath))
+    std::string basePath;
+    if (!aegis::hal::initSystem(argc, argv, basePath))
     {
 #ifdef AE_PLATFORM_NDS
         aegis::hal::fatalError("FAT initialization failed!\nPlease ensure sdcard.img or your SD card is accessible.");
@@ -107,19 +117,18 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    setLogBasePath(fatBasePath);
+    setLogBasePath(basePath);
     setLogFrameSource(aegis::hal::frameCounter());
     setTimerFrameSource(aegis::hal::frameCounter());
-    aegis::io::setBasePath(fatBasePath);
+    aegis::io::setBasePath(basePath);
     clearLog();
 
-    // Load data-driven FlatBuffers DBs
-    p3d::db::loadAssetsDb(registry, fatBasePath + "db/assets_db.bin");
-    p3d::db::loadBattleDb(registry, fatBasePath + "db/battle_db.bin");
+    // Register Persona 3 Dual accent palette slots (Dual Green / Dual Green 2)
+    aegis::text::registerDefaultPalette(kP3dAccentPalette, 2, static_cast<uint8_t>(TextColor::ACCENT_1));
 
-    Globals::enableDebugPrint = false;
-    Globals::enableBillboards = true;
-    Globals::enableCharacterAnim = true;
+    // Load data-driven FlatBuffers DBs
+    p3d::db::loadAssetsDb(registry, aegis::io::getBasePath() + "db/assets_db.bin");
+    p3d::db::loadBattleDb(registry, aegis::io::getBasePath() + "db/battle_db.bin");
 
     // Initialize Aegis Engine 2 systems & P3D domain hooks
 #ifdef AE_PLATFORM_NDS
@@ -127,7 +136,7 @@ int main(int argc, char* argv[])
 #else
     aegis::audio::init(registry, nullptr);
 #endif
-    getCameraSystem().init();
+    getCameraSystem(registry).init();
     p3d::initGameFlow(registry);
     aegis::save::readSave(&saveData, gameVersion);
 
@@ -138,7 +147,7 @@ int main(int argc, char* argv[])
     aegis::hal::runMainLoop(gameFrameTick, &dt);
 
     shutdownSceneHardware(registry);
-    getCameraSystem().shutdown();
+    getCameraSystem(registry).shutdown();
     aegis::audio::shutdown(registry);
     aegis::hal::shutdownSystem();
     return 0;

@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include "types/AudioTypes.hpp"
-
 #ifdef AE_PLATFORM_NDS
 extern "C"
 {

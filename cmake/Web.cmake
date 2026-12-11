@@ -8,7 +8,7 @@ set_target_properties(p3d_web PROPERTIES
 
 set(P3D_WEB_SHELL_FILE "${CMAKE_SOURCE_DIR}/platform/web/shell.html")
 
-if(NOT EXISTS "${CMAKE_SOURCE_DIR}/data/video/intro.vid" OR NOT EXISTS "${CMAKE_SOURCE_DIR}/data/graphics" OR NOT EXISTS "${CMAKE_SOURCE_DIR}/data/sfx")
+if(NOT EXISTS "${CMAKE_SOURCE_DIR}/data/db/assets_db.bin" OR NOT EXISTS "${CMAKE_SOURCE_DIR}/data/scenes/disclaimer.bin" OR NOT EXISTS "${CMAKE_SOURCE_DIR}/data/video/intro.vid")
     message(WARNING "Compiled game assets appear missing under ${CMAKE_SOURCE_DIR}/data/. "
                     "Build assets first via: cmake --preset host-assets && cmake --build --preset build-assets")
 endif()
@@ -16,8 +16,6 @@ endif()
 set_property(TARGET p3d_web APPEND PROPERTY LINK_DEPENDS "${P3D_WEB_SHELL_FILE}")
 
 target_link_options(p3d_web PRIVATE
-    -sUSE_WEBGL2=1
-    -sFULL_ES3=1
     -sALLOW_MEMORY_GROWTH=1
     -sINITIAL_MEMORY=67108864
     -Wno-version-check
@@ -29,5 +27,7 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/data")
         "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/data@/data"
         "SHELL:--exclude-file ${CMAKE_SOURCE_DIR}/data/log.txt"
         "SHELL:--exclude-file ${CMAKE_SOURCE_DIR}/data/save"
+        "SHELL:--exclude-file *.gitkeep"
+        "SHELL:--exclude-file *.sentinel"
     )
 endif()

@@ -15,8 +15,6 @@
         "widget_type": "UIImageDef",
         "widget": {
           "asset_path": "graphics/MenuHUD/backgrounds/menuHUD/menuHUD",
-          "width": 256,
-          "height": 192,
           "sub_screen": true,
           "bg_layer": 0,
           "copy_to_sprite_palette": true
@@ -149,8 +147,7 @@
         "widget_type": "UITouchAreaDef",
         "widget": {
           "width": 41,
-          "height": 14,
-          "action_id": "open_pause"
+          "height": 14
         }
       }
     ]

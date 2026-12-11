@@ -13,10 +13,8 @@
             "includePath": [
                 "${workspaceFolder}/include/**",
                 "${workspaceFolder}/source/**",
-                "${workspaceFolder}/libs/aegis_engine/include/**",
+                "${workspaceFolder}/libs/aegis_engine/source/**",
                 "${workspaceFolder}/libs/aegis_engine/libs/**",
-                "${workspaceFolder}/libs/p3d-qoa/include/**",
-                "${workspaceFolder}/libs/p3d-qoa/libs/**",
                 "${env:ARM_GCC}/arm-none-eabi/include/**",
                 "${env:BLOCKSDSLIBS}/dswifi/include/**",
                 "${env:BLOCKSDSLIBS}/libnds/include/**",

@@ -88,7 +88,6 @@
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "OFF",
                 "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON",
                 "P3D_BUILD_AEGIS_ENGINE_TESTS": "ON"
             }
         },
@@ -102,8 +101,7 @@
                 "P3D_BUILD_PC": "ON",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+                "P3D_ENABLE_SDCARD": "OFF"
             }
         },
         {
@@ -116,8 +114,7 @@
                 "P3D_BUILD_PC": "ON",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+                "P3D_ENABLE_SDCARD": "OFF"
             }
         },
         {
@@ -132,8 +129,7 @@
                 "P3D_BUILD_PC": "ON",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+                "P3D_ENABLE_SDCARD": "OFF"
             }
         },
         {
@@ -148,8 +144,7 @@
                 "P3D_BUILD_PC": "ON",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+                "P3D_ENABLE_SDCARD": "OFF"
             }
         },
         {
@@ -164,8 +159,7 @@
                 "P3D_BUILD_PC": "ON",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+                "P3D_ENABLE_SDCARD": "OFF"
             }
         },
         {
@@ -179,8 +173,7 @@
                 "P3D_BUILD_PC": "ON",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+                "P3D_ENABLE_SDCARD": "OFF"
             }
         },
         {
@@ -195,8 +188,7 @@
                 "P3D_BUILD_WEB": "ON",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+                "P3D_ENABLE_SDCARD": "OFF"
             }
         },
         {
@@ -211,8 +203,7 @@
                 "P3D_BUILD_WEB": "ON",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "OFF",
-                "P3D_ENABLE_SDCARD": "OFF",
-                "P3D_USE_BUNDLED_AEGIS_ENGINE": "ON"
+                "P3D_ENABLE_SDCARD": "OFF"
             }
         }
     ],

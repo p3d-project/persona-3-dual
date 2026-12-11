@@ -195,6 +195,7 @@
       "kind": "BlendFade",
       "sub_screen": false,
       "bldcnt": "BLEND_ALPHA SPRITE_SRC BG0_DST BG1_DST BG2_DST",
+      "sub_bldcnt": "BLEND_ALPHA BG0_SRC BG1_DST BACKDROP_DST",
       "start_value": 0,
       "end_value": 16,
       "frame_interval": 4,

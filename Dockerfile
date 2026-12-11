@@ -17,8 +17,6 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     ca-certificates \
-    curl \
-    gnupg \
     xz-utils \
     unzip \
     cmake \
@@ -69,7 +67,8 @@ ENV PATH="${EMSDK}:${EMSDK}/upstream/emscripten:${PATH}"
 COPY tools/requirements.txt /tmp/requirements.txt
 RUN python3 -m venv /root/.venv \
     && /root/.venv/bin/pip install --no-cache-dir --upgrade pip \
-    && /root/.venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt
+    && /root/.venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt \
+    && rm -f /tmp/requirements.txt
 
 # ==========================================
 # Dev Container stage - only for developers
@@ -91,6 +90,7 @@ RUN echo "aigis ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/aigis \
 
 USER aigis
 
+COPY tools/requirements.txt /tmp/requirements.txt
 RUN python3 -m venv "$HOME/.venv" \
     && "$HOME/.venv/bin/pip" install --no-cache-dir --upgrade pip \
     && "$HOME/.venv/bin/pip" install --no-cache-dir -r /tmp/requirements.txt \

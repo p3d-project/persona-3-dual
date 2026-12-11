@@ -14,8 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   # 1. Linting
@@ -26,12 +25,23 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
-      - uses: pre-commit/action@v3.0.1
+      - name: Cache pre-commit environments
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+          restore-keys: pre-commit-${{ runner.os }}-
+      - name: Run pre-commit
+        run: |
+          python3 -m pip install --no-cache-dir pre-commit
+          pre-commit run --all-files
 
   # 2. Containerized build
   build:
     needs: lint
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     # Run all steps directly inside custom compiler environment.
     container:
@@ -324,7 +334,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build
       - name: Setup Emscripten SDK
-        uses: mymindstorm/setup-emsdk@v16
+        uses: emscripten-core/setup-emsdk@v16
       - name: Download compiled data
         uses: actions/download-artifact@v8
         with:
@@ -346,6 +356,7 @@ jobs:
           path: web-dist/
           retention-days: 7
       - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/upload-pages-artifact@v5
         with:
           path: web-dist
@@ -353,7 +364,11 @@ jobs:
   deploy-web-preview:
     needs: build-web
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      github.event_name == 'workflow_dispatch' ||
+      github.ref == 'refs/heads/main' ||
+      github.ref == 'refs/heads/master'
     permissions:
       contents: read
       pages: write
@@ -367,7 +382,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
       - name: Post or update sticky PR preview comment
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/github-script@v9
         with:
           script: |
@@ -383,7 +398,7 @@ jobs:
               '',
               `- **Commit:** \`${shortSha}\``,
               `- **Updated (UTC):** ${new Date().toISOString()}`,
-              '- **Controls:** Arrows / `W J K L` = D-Pad, `Z`/`Space` = A, `X`/`Esc` = B, `S` = X (Pause), `Q`/`E` = L/R, Click/Touch bottom screen'
+              '- **Controls:** Arrows / `W J K L` = D-Pad, `Z`/`Space` = A, `X`/`Backspace`/`Esc` = B, `S` = X (Pause), `A` = Y, `Q`/`E` = L/R, `Enter`/`P` = Start, `Tab` = Select, Click/Touch bottom screen'
             ].join('\n');
 
             const { data: comments } = await github.rest.issues.listComments({

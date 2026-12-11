@@ -1,19 +1,15 @@
 /**
  * @file    AssetDb.cpp
- * @brief   Implements FlatBuffers AssetsDb loading and audio/sprite path lookups.
+ * @brief   Implements FlatBuffers AssetsDb loading and audio path lookups.
  * @author  Taha Rashid (TheBossT910 / thebosst)
  */
 
 #include "data/AssetDb.hpp"
 #include "data/AudioDb.hpp"
-#include "data/SpriteDb.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
-#if defined(AE_PLATFORM_NDS) || defined(AE_PLATFORM_SDL3)
-#include "core/Globals.hpp"
 #include "core/Logger.hpp"
 #include "utils/IOUtils.hpp"
-#endif
 
 namespace p3d::db
 {
@@ -24,9 +20,7 @@ bool loadAssetsDb(entt::registry& registry, const std::string& path)
     const auto* db = aegis::io::loadFlatBuffer<P3D::AssetsDb>(path, P3D::VerifyAssetsDbBuffer, buffer);
     if (!db)
     {
-#if defined(AE_PLATFORM_NDS) || defined(AE_PLATFORM_SDL3)
         logMessage(LogSeverity::ERROR, "Failed to load AssetsDb from: " + path);
-#endif
         return false;
     }
 
@@ -45,10 +39,9 @@ const P3D::AssetsDb* getAssetsDb(const entt::registry& registry)
 
 } // namespace p3d::db
 
-#if defined(AE_PLATFORM_NDS) || defined(AE_PLATFORM_SDL3)
 namespace
 {
-const P3D::AudioEntry* findAudioEntry(AudioType type, int id)
+const P3D::AudioEntry* findAudioEntry(const entt::registry& registry, AudioType type, int id)
 {
     const auto* db = p3d::db::getAssetsDb(registry);
     if (!db || !db->audio())
@@ -59,9 +52,9 @@ const P3D::AudioEntry* findAudioEntry(AudioType type, int id)
 }
 } // namespace
 
-std::string getAudioFilepath(AudioType type, int id)
+std::string getAudioFilepath(const entt::registry& registry, AudioType type, int id)
 {
-    const auto* entry = findAudioEntry(type, id);
+    const auto* entry = findAudioEntry(registry, type, id);
     if (!entry || !entry->filename() || entry->filename()->size() == 0)
     {
         return "";
@@ -69,31 +62,14 @@ std::string getAudioFilepath(AudioType type, int id)
     return aegis::io::getBasePath() + "music/" + entry->filename()->str() + ".qoa";
 }
 
-ae::q20_12_t getLoopStart(AudioType type, int id)
+ae::q20_12_t getLoopStart(const entt::registry& registry, AudioType type, int id)
 {
-    const auto* entry = findAudioEntry(type, id);
+    const auto* entry = findAudioEntry(registry, type, id);
     return entry ? ae::q20_12_t::from_raw_value(entry->loop_start_raw()) : ae::q20_12_t{0};
 }
 
-ae::q20_12_t getLoopEnd(AudioType type, int id)
+ae::q20_12_t getLoopEnd(const entt::registry& registry, AudioType type, int id)
 {
-    const auto* entry = findAudioEntry(type, id);
+    const auto* entry = findAudioEntry(registry, type, id);
     return entry ? ae::q20_12_t::from_raw_value(entry->loop_end_raw()) : ae::q20_12_t{-1};
 }
-
-std::string getSpriteFilename(SpriteType type, int id)
-{
-    const auto* db = p3d::db::getAssetsDb(registry);
-    if (db && db->sprites())
-    {
-        if (const auto* entry = db->sprites()->LookupByKey(p3d::db::makeAssetKey(static_cast<int>(type), id)))
-        {
-            return entry->filename() ? entry->filename()->str() : "";
-        }
-    }
-
-    logMessage(LogSeverity::WARNING,
-               "Sprite not found for type: " + std::to_string(static_cast<int>(type)) + " id: " + std::to_string(id));
-    return "";
-}
-#endif

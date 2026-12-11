@@ -2,10 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Aegis Engine — Web Preview</title>
     <style>
       :root {
@@ -16,7 +13,6 @@
         --border-strong: #343844;
         --text: #e6e8ee;
         --text-muted: #9399a8;
-        --accent: #e6e8ee;
         --ok: #34d399;
         --warn: #f59e0b;
       }
@@ -135,6 +131,11 @@
         border-color: var(--border-strong);
       }
 
+      .btn:focus-visible {
+        outline: 2px solid var(--text);
+        outline-offset: 2px;
+      }
+
       .btn.active {
         background: #2b303c;
         border-color: #4b5263;
@@ -175,13 +176,23 @@
         justify-content: center;
         min-width: 0;
         min-height: 0;
+        max-width: 100%;
         height: 100%;
+        margin: auto;
+      }
+
+      .stage:fullscreen {
+        width: 100vw;
+        height: 100vh;
+        background: #000;
+        padding: 0;
       }
 
       #canvas-wrap {
         position: relative;
         height: 100%;
         max-height: 100%;
+        max-width: 100%;
         aspect-ratio: 2 / 3;
         background: #000;
         border: 1px solid var(--border-strong);
@@ -193,11 +204,23 @@
       #canvas-wrap.scale-1x {
         height: 384px;
         width: 256px;
+        max-height: none;
       }
 
       #canvas-wrap.scale-2x {
         height: 768px;
         width: 512px;
+        max-height: none;
+      }
+
+      .stage:fullscreen #canvas-wrap {
+        height: 100%;
+        width: auto;
+        max-height: 100%;
+        max-width: 100%;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
       }
 
       #canvas-wrap::after {
@@ -217,6 +240,7 @@
         display: block;
         image-rendering: pixelated;
         image-rendering: crisp-edges;
+        touch-action: none;
         outline: none;
       }
 
@@ -366,28 +390,60 @@
       </div>
       <div class="actions">
         <div class="seg" role="group" aria-label="Viewport scale">
-          <button class="btn active" id="scale-fit" type="button">Fit</button>
-          <button class="btn" id="scale-1x" type="button">1&times;</button>
-          <button class="btn" id="scale-2x" type="button">2&times;</button>
+          <button
+            class="btn active"
+            id="scale-fit"
+            type="button"
+            aria-pressed="true"
+          >
+            Fit
+          </button>
+          <button
+            class="btn"
+            id="scale-1x"
+            type="button"
+            aria-pressed="false"
+          >
+            1&times;
+          </button>
+          <button
+            class="btn"
+            id="scale-2x"
+            type="button"
+            aria-pressed="false"
+          >
+            2&times;
+          </button>
         </div>
-        <button class="btn active" id="toggle-controls" type="button">
+        <button
+          class="btn active"
+          id="toggle-controls"
+          type="button"
+          aria-controls="controls-panel"
+          aria-expanded="true"
+        >
           Controls
         </button>
-        <button class="btn" id="btn-fullscreen" type="button">
+        <button
+          class="btn"
+          id="btn-fullscreen"
+          type="button"
+          aria-pressed="false"
+        >
           Fullscreen
         </button>
       </div>
     </header>
 
     <main class="workspace">
-      <div class="stage">
+      <div class="stage" id="stage">
         <div id="canvas-wrap">
           <canvas
             id="canvas"
             oncontextmenu="event.preventDefault()"
             tabindex="0"
           ></canvas>
-          <div id="status-overlay">
+          <div id="status-overlay" role="status" aria-live="polite">
             <div id="status-text">Initializing WebAssembly...</div>
             <div class="progress-track">
               <div class="progress-fill indeterminate" id="progress-fill"></div>
@@ -416,7 +472,7 @@
           </div>
           <div class="key-row">
             <span>B (Cancel)</span>
-            <span><kbd>X</kbd> / <kbd>Esc</kbd></span>
+            <span><kbd>X</kbd> / <kbd>Backspace</kbd> / <kbd>Esc</kbd></span>
           </div>
           <div class="key-row">
             <span>X (Menu)</span>
@@ -434,7 +490,7 @@
           </div>
           <div class="key-row">
             <span>Start / Select</span>
-            <span><kbd>Enter</kbd> / <kbd>Shift</kbd></span>
+            <span><kbd>Enter</kbd> / <kbd>P</kbd> &middot; <kbd>Tab</kbd></span>
           </div>
         </div>
       </aside>
@@ -446,6 +502,7 @@
         var statusTextEl = document.getElementById("status-text");
         var statusMetaEl = document.getElementById("status-meta");
         var progressFillEl = document.getElementById("progress-fill");
+        var stageEl = document.getElementById("stage");
         var canvasWrapEl = document.getElementById("canvas-wrap");
         var canvasEl = document.getElementById("canvas");
         var controlsPanelEl = document.getElementById("controls-panel");
@@ -457,6 +514,7 @@
         if (window.innerWidth <= 780) {
           controlsPanelEl.classList.add("hidden");
           toggleControlsBtn.classList.remove("active");
+          toggleControlsBtn.setAttribute("aria-expanded", "false");
         }
 
         function setScale(mode) {
@@ -464,9 +522,10 @@
           if (mode === "1x") canvasWrapEl.classList.add("scale-1x");
           if (mode === "2x") canvasWrapEl.classList.add("scale-2x");
           ["fit", "1x", "2x"].forEach(function (id) {
-            document
-              .getElementById("scale-" + id)
-              .classList.toggle("active", id === mode);
+            var btn = document.getElementById("scale-" + id);
+            var active = id === mode;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
           });
           canvasEl.focus();
         }
@@ -490,17 +549,50 @@
         toggleControlsBtn.addEventListener("click", function () {
           var isHidden = controlsPanelEl.classList.toggle("hidden");
           toggleControlsBtn.classList.toggle("active", !isHidden);
+          toggleControlsBtn.setAttribute(
+            "aria-expanded",
+            isHidden ? "false" : "true"
+          );
           canvasEl.focus();
         });
+
+        function syncFullscreenButton() {
+          var isFs = Boolean(document.fullscreenElement);
+          fullscreenBtn.classList.toggle("active", isFs);
+          fullscreenBtn.setAttribute("aria-pressed", isFs ? "true" : "false");
+          fullscreenBtn.textContent = isFs ? "Exit Fullscreen" : "Fullscreen";
+        }
+
+        document.addEventListener("fullscreenchange", syncFullscreenButton);
 
         fullscreenBtn.addEventListener("click", function () {
           if (document.fullscreenElement) {
             document.exitFullscreen();
-          } else if (canvasWrapEl.requestFullscreen) {
-            canvasWrapEl.requestFullscreen();
+          } else if (stageEl.requestFullscreen) {
+            stageEl.requestFullscreen();
           }
           canvasEl.focus();
         });
+
+        window.addEventListener(
+          "keydown",
+          function (ev) {
+            var tag = ev.target && ev.target.tagName;
+            if (tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA") {
+              return;
+            }
+            if (
+              ev.code === "ArrowUp" ||
+              ev.code === "ArrowDown" ||
+              ev.code === "ArrowLeft" ||
+              ev.code === "ArrowRight" ||
+              ev.code === "Space"
+            ) {
+              ev.preventDefault();
+            }
+          },
+          { passive: false }
+        );
 
         function formatMB(bytes) {
           return (bytes / (1024 * 1024)).toFixed(1) + " MB";
@@ -545,6 +637,13 @@
           },
         };
 
+        function markAudioOn() {
+          audioDotEl.classList.add("on");
+          audioLabelEl.textContent = "Audio On";
+          window.removeEventListener("pointerdown", unlockWebAudio);
+          window.removeEventListener("keydown", unlockWebAudio);
+        }
+
         function unlockWebAudio() {
           canvasEl.focus();
           try {
@@ -553,15 +652,19 @@
               (window.Module &&
                 window.Module.SDL3 &&
                 window.Module.SDL3.audioContext);
-            if (ctx) {
-              if (ctx.state === "suspended") {
-                ctx.resume();
-              }
-              if (ctx.state === "running") {
-                audioDotEl.classList.add("on");
-                audioLabelEl.textContent = "Audio On";
-                window.removeEventListener("pointerdown", unlockWebAudio);
-                window.removeEventListener("keydown", unlockWebAudio);
+            if (!ctx) {
+              return;
+            }
+            if (ctx.state === "running") {
+              markAudioOn();
+            } else if (ctx.state === "suspended") {
+              var p = ctx.resume();
+              if (p && typeof p.then === "function") {
+                p.then(function () {
+                  if (ctx.state === "running") {
+                    markAudioOn();
+                  }
+                }).catch(function () {});
               }
             }
           } catch (e) {}

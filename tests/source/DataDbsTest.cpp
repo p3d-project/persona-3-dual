@@ -2,14 +2,15 @@
 #include "data/AssetDb.hpp"
 #include "data/AudioDb.hpp"
 #include "data/BattleDb.hpp"
-#include "data/SpriteDb.hpp"
 #include "dialogueTypes_generated.h"
 #include "environmentTypes_generated.h"
 #include "mapTypes_generated.h"
 #include "modelMeta_generated.h"
 #include "scenes_generated.h"
 #include "ui/UI.hpp"
+#include "uiTypes_generated.h"
 #include "utils/FlatBufferLoader.hpp"
+#include "utils/IOUtils.hpp"
 
 #include <entt/entt.hpp>
 #include <gtest/gtest.h>
@@ -33,12 +34,25 @@ TEST(DataDbTest, AssetsDbLoadsAndResolvesKeys)
     EXPECT_EQ(tightrope->loop_start_raw(), 73572);
     EXPECT_EQ(tightrope->loop_end_raw(), 270672);
 
-    ASSERT_NE(db->sprites(), nullptr);
-    ASSERT_EQ(db->sprites()->size(), 48u);
-    const auto* corner = db->sprites()->LookupByKey(
-        p3d::db::makeAssetKey(static_cast<int>(SpriteType::DIALOGUE), static_cast<int>(DialogueSprite::CORNER)));
-    ASSERT_NE(corner, nullptr);
-    EXPECT_STREQ(corner->filename()->c_str(), "corner");
+    const std::string prevBasePath = aegis::io::getBasePath();
+    aegis::io::setBasePath(std::string(P3D_DATA_DIR) + "/");
+    EXPECT_EQ(getAudioFilepath(reg, AudioType::MENU, static_cast<int>(MenuAudio::TIGHTROPE)),
+              std::string(P3D_DATA_DIR) + "/music/menus/title/tightrope.qoa");
+    aegis::io::setBasePath(prevBasePath);
+    EXPECT_EQ(getLoopStart(reg, AudioType::MENU, static_cast<int>(MenuAudio::TIGHTROPE)).raw_value(), 73572);
+    EXPECT_EQ(getLoopEnd(reg, AudioType::MENU, static_cast<int>(MenuAudio::TIGHTROPE)).raw_value(), 270672);
+
+    // Every audio entry has a valid filename and consistent loop bounds
+    for (const auto* entry : *db->audio())
+    {
+        ASSERT_NE(entry, nullptr);
+        ASSERT_NE(entry->filename(), nullptr);
+        EXPECT_GT(entry->filename()->size(), 0u);
+        if (entry->loop_end_raw() >= 0)
+        {
+            EXPECT_GT(entry->loop_end_raw(), entry->loop_start_raw());
+        }
+    }
 }
 
 TEST(DataDbTest, AllFourEnvironmentMetaBinsLoadFromFlatBuffers)
@@ -271,5 +285,178 @@ TEST(DataDbTest, AllFourCollisionMapsLoadZeroCopyFromFlatBuffers)
         EXPECT_EQ(cmap->height(), m.height);
         ASSERT_NE(cmap->tiles(), nullptr);
         EXPECT_EQ(cmap->tiles()->size(), static_cast<flatbuffers::uoffset_t>(m.width * m.height));
+    }
+}
+
+TEST(DataDbTest, ReferentialIntegrityAcrossBattleDbDialogueAndDataDrivenScenes)
+{
+    // 1. BattleDb referential integrity (every character/persona/enemy foreign key resolves)
+    entt::registry reg;
+    ASSERT_TRUE(p3d::db::loadBattleDb(reg, std::string(P3D_DATA_DIR) + "/db/battle_db.bin"));
+    const auto* db = p3d::db::getBattleDb(reg);
+    ASSERT_NE(db, nullptr);
+
+    for (const auto* persona : *db->personas())
+    {
+        ASSERT_NE(persona, nullptr);
+        ASSERT_NE(persona->stats(), nullptr);
+        ASSERT_NE(persona->stats()->affinities(), nullptr);
+        EXPECT_EQ(persona->stats()->affinities()->size(), 11u);
+        ASSERT_NE(persona->skill_ids(), nullptr);
+        for (const auto* skillId : *persona->skill_ids())
+        {
+            ASSERT_NE(skillId, nullptr);
+            EXPECT_NE(db->skills()->LookupByKey(skillId->c_str()), nullptr)
+                << "Missing persona skill: " << skillId->str();
+        }
+    }
+
+    for (const auto* ch : *db->characters())
+    {
+        ASSERT_NE(ch, nullptr);
+        EXPECT_NE(db->weapons()->LookupByKey(ch->weapon_id()->c_str()), nullptr);
+        EXPECT_NE(db->armours()->LookupByKey(ch->armour_id()->c_str()), nullptr);
+        EXPECT_NE(db->shoes()->LookupByKey(ch->shoe_id()->c_str()), nullptr);
+        EXPECT_NE(db->skills()->LookupByKey(ch->base_attack_skill_id()->c_str()), nullptr);
+        ASSERT_NE(ch->persona_ids(), nullptr);
+        EXPECT_GT(ch->persona_ids()->size(), 0u);
+        for (const auto* pid : *ch->persona_ids())
+        {
+            ASSERT_NE(pid, nullptr);
+            EXPECT_NE(db->personas()->LookupByKey(pid->c_str()), nullptr)
+                << "Missing character persona: " << pid->str();
+        }
+    }
+
+    for (const auto* enemy : *db->enemies())
+    {
+        ASSERT_NE(enemy, nullptr);
+        ASSERT_NE(enemy->stats(), nullptr);
+        ASSERT_NE(enemy->stats()->affinities(), nullptr);
+        EXPECT_EQ(enemy->stats()->affinities()->size(), 11u);
+        EXPECT_NE(db->armours()->LookupByKey(enemy->armour_id()->c_str()), nullptr);
+        EXPECT_NE(db->shoes()->LookupByKey(enemy->shoe_id()->c_str()), nullptr);
+        EXPECT_NE(db->skills()->LookupByKey(enemy->base_attack_skill_id()->c_str()), nullptr);
+        if (enemy->skill_ids())
+        {
+            for (const auto* skillId : *enemy->skill_ids())
+            {
+                ASSERT_NE(skillId, nullptr);
+                EXPECT_NE(db->skills()->LookupByKey(skillId->c_str()), nullptr)
+                    << "Missing enemy skill: " << skillId->str();
+            }
+        }
+    }
+
+    // 2. Demo dialogue graph referential integrity & direct bust asset_paths
+    {
+        std::vector<std::uint8_t> buf;
+        const auto* graph = aegis::io::loadFlatBuffer<Types::DialogueGraph>(
+            std::string(P3D_DATA_DIR) + "/dialogue/demo_dialogue.bin", Types::VerifyDialogueGraphBuffer, buf);
+        ASSERT_NE(graph, nullptr);
+        EXPECT_NE(graph->nodes()->LookupByKey(graph->start_node()), nullptr);
+        for (const auto* bust : *graph->busts())
+        {
+            ASSERT_NE(bust, nullptr);
+            ASSERT_NE(bust->sprites(), nullptr);
+            EXPECT_GT(bust->sprites()->size(), 0u);
+            for (const auto* sp : *bust->sprites())
+            {
+                ASSERT_NE(sp, nullptr);
+                ASSERT_NE(sp->asset_path(), nullptr);
+                EXPECT_GT(sp->asset_path()->size(), 0u);
+            }
+        }
+        for (const auto* node : *graph->nodes())
+        {
+            ASSERT_NE(node, nullptr);
+            if (node->next_node() >= 0)
+            {
+                EXPECT_NE(graph->nodes()->LookupByKey(node->next_node()), nullptr);
+            }
+            if (node->prev_node() >= 0)
+            {
+                EXPECT_NE(graph->nodes()->LookupByKey(node->prev_node()), nullptr);
+            }
+            if (node->choices())
+            {
+                for (const auto* choice : *node->choices())
+                {
+                    ASSERT_NE(choice, nullptr);
+                    if (choice->next_node() >= 0)
+                    {
+                        EXPECT_NE(graph->nodes()->LookupByKey(choice->next_node()), nullptr);
+                    }
+                }
+            }
+        }
+    }
+
+    // 3. Data-driven scene & UI parity checks (overworld camera/clips, intro sub_bldcnt, sign_contract keyboard)
+    const char* overworldScenes[] = {"iwatodai_dorm", "iwatodai_streets", "paulownia_mall", "station"};
+    for (const char* name : overworldScenes)
+    {
+        std::vector<std::uint8_t> buf;
+        const auto* scene = aegis::io::loadFlatBuffer<Scenes::SceneDef>(
+            std::string(P3D_DATA_DIR) + "/scenes/" + name + ".bin", Scenes::VerifySceneDefBuffer, buf);
+        ASSERT_NE(scene, nullptr) << "Failed to load overworld scene: " << name;
+        ASSERT_NE(scene->camera(), nullptr);
+        EXPECT_EQ(scene->camera()->target_y_offset(), 410);
+        bool foundAnimatedPlayer = false;
+        if (scene->entities())
+        {
+            for (const auto* ent : *scene->entities())
+            {
+                if (ent && ent->animation())
+                {
+                    foundAnimatedPlayer = true;
+                    EXPECT_EQ(ent->animation()->walk_clip_index(), 3);
+                    EXPECT_EQ(ent->animation()->idle_clip_index(), 0);
+                }
+            }
+        }
+        EXPECT_TRUE(foundAnimatedPlayer) << "Missing Makoto animation entity in: " << name;
+    }
+
+    {
+        std::vector<std::uint8_t> buf;
+        const auto* intro = aegis::io::loadFlatBuffer<Scenes::SceneDef>(
+            std::string(P3D_DATA_DIR) + "/scenes/intro.bin", Scenes::VerifySceneDefBuffer, buf);
+        ASSERT_NE(intro, nullptr);
+        bool foundSubBlendStep = false;
+        for (const auto* step : *intro->timeline())
+        {
+            if (step && step->sub_bldcnt() != Nds::BlendFlags_NONE)
+            {
+                foundSubBlendStep = true;
+            }
+        }
+        EXPECT_TRUE(foundSubBlendStep);
+    }
+
+    {
+        std::vector<std::uint8_t> buf;
+        const auto* screen = aegis::io::loadFlatBuffer<Types::UIScreenDef>(
+            std::string(P3D_DATA_DIR) + "/ui/sign_contract.bin", Types::VerifyUIScreenDefBuffer, buf);
+        ASSERT_NE(screen, nullptr);
+        ASSERT_NE(screen->root(), nullptr);
+        ASSERT_NE(screen->root()->children(), nullptr);
+        bool foundNameEntry = false;
+        for (const auto* w : *screen->root()->children())
+        {
+            if (w && w->widget_type() == Types::UIWidgetKind_UINameEntryDef)
+            {
+                const auto* ne = w->widget_as_UINameEntryDef();
+                ASSERT_NE(ne, nullptr);
+                foundNameEntry = true;
+                EXPECT_STREQ(ne->prompt_line_1()->c_str(), "Enter your last name");
+                EXPECT_STREQ(ne->prompt_line_2()->c_str(), "Enter your first name");
+                EXPECT_STREQ(ne->confirm_label()->c_str(), "End");
+                ASSERT_NE(ne->keyboard_layout(), nullptr);
+                ASSERT_NE(ne->keyboard_layout()->rows(), nullptr);
+                EXPECT_EQ(ne->keyboard_layout()->rows()->size(), 6u);
+            }
+        }
+        EXPECT_TRUE(foundNameEntry);
     }
 }

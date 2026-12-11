@@ -16,8 +16,6 @@
         "widget": {
           "asset_path": "graphics/SignContractView/backgrounds/base/base",
           "alt_asset_path": "graphics/SignContractView/backgrounds/shift/shift",
-          "width": 256,
-          "height": 192,
           "sub_screen": true,
           "bg_layer": 0
         }
@@ -31,7 +29,120 @@
           "bg_widget_id": "contract_bg",
           "touch_sfx_id": 1,
           "cursor_color": 243,
-          "text_color": 236
+          "text_color": 236,
+          "prompt_color": 236,
+          "prompt_line_1": "Enter your last name",
+          "prompt_line_2": "Enter your first name",
+          "confirm_label": "End",
+          "prompt_x": 10,
+          "prompt_y": 5,
+          "prompt_clear_w": 246,
+          "grid_x": 65,
+          "char_step_x": 13,
+          "row1_y": 31,
+          "row2_y": 48,
+          "grid_clear_w": 132,
+          "grid_clear_h": 34,
+          "cursor_row1_y": 42,
+          "cursor_row2_y": 59,
+          "cursor_width": 9,
+          "cursor_clear_w": 126,
+          "confirm_x": 197,
+          "confirm_y": 48,
+          "confirm_clear_w": 30,
+          "confirm_clear_h": 10,
+          "blink_period_frames": 60,
+          "bold_chars": true,
+          "keyboard_layout": {
+            "rows": [
+              {
+                "y0": 80,
+                "y1": 94,
+                "keys": [
+                  { "x0": 27,  "x1": 41,  "code": 49 },
+                  { "x0": 44,  "x1": 58,  "code": 50 },
+                  { "x0": 61,  "x1": 75,  "code": 51 },
+                  { "x0": 78,  "x1": 92,  "code": 52 },
+                  { "x0": 95,  "x1": 109, "code": 53 },
+                  { "x0": 112, "x1": 126, "code": 54 },
+                  { "x0": 129, "x1": 143, "code": 55 },
+                  { "x0": 146, "x1": 160, "code": 56 },
+                  { "x0": 163, "x1": 177, "code": 57 },
+                  { "x0": 180, "x1": 194, "code": 48 }
+                ]
+              },
+              {
+                "y0": 97,
+                "y1": 111,
+                "keys": [
+                  { "x0": 36,  "x1": 50,  "code": 113 },
+                  { "x0": 53,  "x1": 67,  "code": 119 },
+                  { "x0": 70,  "x1": 84,  "code": 101 },
+                  { "x0": 87,  "x1": 101, "code": 114 },
+                  { "x0": 104, "x1": 118, "code": 116 },
+                  { "x0": 121, "x1": 135, "code": 121 },
+                  { "x0": 138, "x1": 152, "code": 117 },
+                  { "x0": 155, "x1": 169, "code": 105 },
+                  { "x0": 172, "x1": 186, "code": 111 },
+                  { "x0": 189, "x1": 203, "code": 112 },
+                  { "x0": 206, "x1": 220, "code": 91  },
+                  { "x0": 223, "x1": 237, "code": 93  }
+                ]
+              },
+              {
+                "y0": 114,
+                "y1": 128,
+                "keys": [
+                  { "x0": 19,  "x1": 41,  "code": 2   },
+                  { "x0": 44,  "x1": 58,  "code": 97  },
+                  { "x0": 61,  "x1": 75,  "code": 115 },
+                  { "x0": 78,  "x1": 92,  "code": 100 },
+                  { "x0": 95,  "x1": 109, "code": 102 },
+                  { "x0": 112, "x1": 126, "code": 103 },
+                  { "x0": 129, "x1": 143, "code": 104 },
+                  { "x0": 146, "x1": 160, "code": 106 },
+                  { "x0": 163, "x1": 177, "code": 107 },
+                  { "x0": 180, "x1": 194, "code": 108 },
+                  { "x0": 197, "x1": 211, "code": 59  },
+                  { "x0": 214, "x1": 228, "code": 39  }
+                ]
+              },
+              {
+                "y0": 131,
+                "y1": 145,
+                "keys": [
+                  { "x0": 19,  "x1": 50,  "code": 1   },
+                  { "x0": 53,  "x1": 67,  "code": 122 },
+                  { "x0": 70,  "x1": 84,  "code": 120 },
+                  { "x0": 87,  "x1": 101, "code": 99  },
+                  { "x0": 104, "x1": 118, "code": 118 },
+                  { "x0": 121, "x1": 135, "code": 98  },
+                  { "x0": 138, "x1": 152, "code": 110 },
+                  { "x0": 155, "x1": 169, "code": 109 },
+                  { "x0": 172, "x1": 186, "code": 44  },
+                  { "x0": 189, "x1": 203, "code": 46  },
+                  { "x0": 206, "x1": 220, "code": 47  }
+                ]
+              },
+              {
+                "y0": 148,
+                "y1": 162,
+                "keys": [
+                  { "x0": 19,  "x1": 50,  "code": 5  },
+                  { "x0": 53,  "x1": 84,  "code": 6  },
+                  { "x0": 87,  "x1": 186, "code": 32 },
+                  { "x0": 189, "x1": 228, "code": 3  }
+                ]
+              },
+              {
+                "y0": 170,
+                "y1": 184,
+                "keys": [
+                  { "x0": 100, "x1": 155, "code": 4 }
+                ]
+              }
+            ]
+          }
         }
       }
     ]

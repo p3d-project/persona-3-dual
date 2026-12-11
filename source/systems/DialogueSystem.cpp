@@ -6,9 +6,7 @@
 
 #include "systems/DialogueSystem.hpp"
 #include "components/TextComponent.hpp"
-#include "core/Globals.hpp"
 #include "core/Logger.hpp"
-#include "data/SpriteDb.hpp"
 #include "hal/Input.hpp"
 #include "ui/UI.hpp"
 #include "utils/FlatBufferLoader.hpp"
@@ -44,9 +42,9 @@ void expandDialogueMarkup(etl::string_view input, etl::string<256>& out)
 
                 if (out.size() + 3 <= out.max_size())
                 {
-                    out.push_back(static_cast<char>(0xFF));
-                    out.push_back(static_cast<char>(0x01));
-                    out.push_back(std::strcmp(argBuf, "reset") == 0 ? static_cast<char>(0xFF)
+                    out.push_back(static_cast<char>(kTextInstructionMarker));
+                    out.push_back(static_cast<char>(TextOpcode::COLOR_CHANGE));
+                    out.push_back(std::strcmp(argBuf, "reset") == 0 ? static_cast<char>(kTextColorReset)
                                                                     : static_cast<char>(std::atoi(argBuf) & 0xFF));
                 }
                 i = close + 1;
@@ -141,21 +139,18 @@ void applyNodeBust(entt::registry& registry, DialogueContext& ctx, std::int32_t 
         return;
     }
 
-    etl::vector<UISpriteGroupItem, 16> items;
+    etl::vector<UISpriteGroupItem, maxUISpriteGroupItems> items;
     for (flatbuffers::uoffset_t i = 0; i < matchedBust->sprites()->size() && !items.full(); ++i)
     {
         const auto* s = matchedBust->sprites()->Get(i);
-        if (!s)
+        if (!s || !s->asset_path() || s->asset_path()->size() == 0)
         {
             continue;
         }
-        const std::string spriteName =
-            getSpriteFilename(static_cast<SpriteType>(s->sprite_type()), s->sprite_variant());
-        const std::string basePath = s->asset_path() ? s->asset_path()->str() : "";
-        const std::string fullPath = basePath + spriteName + "/" + spriteName;
 
         UISpriteGroupItem item{};
-        item.assetPath = etl::string<128>(fullPath.c_str());
+        const std::size_t pathLen = std::min<std::size_t>(s->asset_path()->size(), item.assetPath.max_size());
+        item.assetPath.assign(s->asset_path()->c_str(), pathLen);
         item.width = s->sprite_size();
         item.height = s->sprite_size();
         item.colorFormat = s->color_format();
@@ -264,7 +259,7 @@ void showNodeChoices(entt::registry& registry, DialogueContext& ctx)
     {
         if (auto* lbl = etl::get_if<UILabel>(&speakerW->data()))
         {
-            lbl->color = static_cast<std::uint8_t>(TextColor::DUAL_GREEN);
+            lbl->color = static_cast<std::uint8_t>(TextColor::ACCENT_1);
             lbl->dirty = true;
         }
     }
@@ -455,7 +450,10 @@ void dialogueSystem(entt::registry& registry)
         return;
     }
 
-    if ((systemKeysDown & aegis::hal::keyBit(aegis::hal::Key::START)) != 0)
+    auto* uiCtx = registry.ctx().find<UIContext>();
+    const std::uint32_t keysDown = uiCtx ? uiCtx->keysDown : 0u;
+
+    if ((keysDown & aegis::hal::keyBit(aegis::hal::Key::START)) != 0)
     {
         consumeUIKeys(registry, aegis::hal::keyBit(aegis::hal::Key::START));
         beginClosingDialogue(registry, *ctx);
@@ -476,7 +474,6 @@ void dialogueSystem(entt::registry& registry)
             bodyDirty = tb->dirty;
         }
     }
-    auto* uiCtx = registry.ctx().find<UIContext>();
     const bool textDone = (!uiCtx || !uiCtx->textSub || uiCtx->textSub->appearTextDone());
     if (!bodyDirty && textDone && ctx->currentNode->choices() && ctx->currentNode->choices()->size() > 0)
     {
@@ -484,8 +481,8 @@ void dialogueSystem(entt::registry& registry)
         return;
     }
 
-    const bool pressedA = (systemKeysDown & aegis::hal::keyBit(aegis::hal::Key::A)) != 0;
-    const bool pressedB = (systemKeysDown & aegis::hal::keyBit(aegis::hal::Key::B)) != 0;
+    const bool pressedA = (keysDown & aegis::hal::keyBit(aegis::hal::Key::A)) != 0;
+    const bool pressedB = (keysDown & aegis::hal::keyBit(aegis::hal::Key::B)) != 0;
     if (!pressedA && !pressedB)
     {
         return;
@@ -509,10 +506,12 @@ void dialogueSystem(entt::registry& registry)
     if (pressedB)
     {
         const std::int32_t prevId = ctx->currentNode->prev_node();
-        if (prevId >= 0)
+        if (prevId < 0)
         {
-            applyNodeToWidgets(registry, *ctx, ctx->graph->nodes()->LookupByKey(prevId));
+            beginClosingDialogue(registry, *ctx);
+            return;
         }
+        applyNodeToWidgets(registry, *ctx, ctx->graph->nodes()->LookupByKey(prevId));
         return;
     }
 

@@ -63,6 +63,7 @@ struct PauseMenuContext
 
     ae::q20_12_t jiggleOffsetY{0};
     UIAnimationHandle jiggleHandle;
+    bool jiggleWasActive = false;
 
     /**
      * @brief UIList cursor movement callback that triggers the selector jiggle animation.

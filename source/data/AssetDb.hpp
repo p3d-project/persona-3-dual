@@ -7,7 +7,6 @@
 #pragma once
 
 #include "assetsDb_generated.h"
-#include "types/Types.hpp"
 
 #include <cstdint>
 #include <entt/entt.hpp>
@@ -28,7 +27,7 @@ struct AssetsDbContext
 
 /**
  * @brief Packs a category type and entry ID into a 32-bit lookup key for AssetsDb tables.
- * @param type Asset category enum value (AudioType or SpriteType).
+ * @param type Asset category enum value (AudioType).
  * @param id Category-local entry ID.
  * @return Packed 32-bit FlatBuffers lookup key.
  */

@@ -34,6 +34,7 @@ Persona 3 Dual uses **CMake Presets** and the **Aegis Engine** compile-time HAL 
 | --- | --- | --- | --- |
 | `default` / `release` | Nintendo DS (Release + `sdcard.img`) | Docker / Dev Container (BlocksDS) | `persona-3-dual.nds`, `sdcard.img` |
 | `debug` | Nintendo DS (Debug + `sdcard.img`) | Docker / Dev Container (BlocksDS) | `persona-3-dual.nds`, `sdcard.img` |
+| `host-assets` | Asset & FlatBuffers Pipeline (`build-assets`) | Docker / Dev Container | Compiled binaries & media under `data/` |
 | `host-debug` | Game Unit Tests (`test-host`) | Docker or Native Host | `out/build/host-debug/tests/p3d_tests` |
 | `aegis-engine-host-debug` | Engine Unit Tests (`test-aegis-engine-host`) | Docker or Native Host | `out/build/aegis-host-debug/.../aegis_engine_test` |
 | `pc-debug` / `pc-release` | Native PC (SDL3 + OpenGL 3.3) | Native Host or Docker | `out/build/pc-debug/persona-3-dual-pc` (`.exe` on Windows) |
@@ -57,11 +58,11 @@ cmake --preset pc-debug
 cmake --build --preset pc-debug --parallel
 ./out/build/pc-debug/persona-3-dual-pc --data ./data
 
-# Windows (PowerShell — MSVC puts the exe under Debug/, MinGW/Ninja directly under pc-debug/)
+# Windows (PowerShell — MSVC multi-config generators use --config Debug/Release; Ninja/MinGW output directly under the build dir)
 cmake --preset pc-debug
-cmake --build --preset pc-debug --parallel
+cmake --build --preset pc-debug --config Debug --parallel
 .\out\build\pc-debug\Debug\persona-3-dual-pc.exe --data .\data
-# (or .\out\build\pc-debug\persona-3-dual-pc.exe --data .\data with Ninja/MinGW)
+# (for Release on MSVC: cmake --preset pc-release && cmake --build --preset pc-release --config Release --parallel)
 
 # Cross-compile Windows .exe or Linux binaries inside the Dev Container / Docker
 cmake --preset pc-windows-x86_64 && cmake --build --preset pc-windows-x86_64 --parallel
@@ -79,7 +80,7 @@ cmake --build --preset web-release --parallel
 python3 -m http.server 8080 --directory out/build/web-release
 # Open http://localhost:8080/
 ```
-> **Live PR Previews:** Every Pull Request automatically builds the WebAssembly bundle and deploys it to a stable per-PR GitHub Pages URL (`https://<owner>.github.io/<repo>/pr-preview/pr-<NUMBER>/`). Pushing new commits to the PR updates the same URL in place, and closing the PR cleans it up automatically. Make sure **Settings → Pages → Source** is set to the `gh-pages` branch.
+> **Live Web Previews:** Pull Requests from this repository, `workflow_dispatch` runs, and pushes to `main` automatically build the WebAssembly bundle and deploy it to GitHub Pages via `actions/upload-pages-artifact` + `actions/deploy-pages` (with a sticky preview link posted on PRs). Make sure **Settings → Pages → Source** is set to **GitHub Actions**.
 
 #### 3. Nintendo DS & Host Unit Tests (Docker / Dev Container)
 ```bash

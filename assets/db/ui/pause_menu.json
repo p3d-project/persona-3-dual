@@ -15,8 +15,6 @@
         "widget_type": "UIImageDef",
         "widget": {
           "asset_path": "graphics/PauseMenu/backgrounds/pause/pause",
-          "width": 256,
-          "height": 192,
           "sub_screen": true,
           "bg_layer": 1,
           "copy_to_sprite_palette": true
