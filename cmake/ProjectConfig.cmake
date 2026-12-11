@@ -44,16 +44,11 @@ file(GLOB_RECURSE P3D_GAME_HEADERS CONFIGURE_DEPENDS
 )
 file(GLOB_RECURSE P3D_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/source/*.cpp)
 
-set(P3D_GENERATED_DIALOGUE_SOURCES "")
-
 set(P3D_MAIN_CPP ${CMAKE_SOURCE_DIR}/source/main.cpp)
 
 if(P3D_BUILD_NDS)
     set(P3D_GAME_LIBRARY_SOURCES ${P3D_GAME_SOURCES})
     list(REMOVE_ITEM P3D_GAME_LIBRARY_SOURCES ${P3D_MAIN_CPP})
-    if(NOT P3D_USE_BUNDLED_AEGIS_ENGINE)
-        add_subdirectory(${CMAKE_SOURCE_DIR}/libs/p3d-qoa)
-    endif()
 else()
     set(P3D_GAME_LIBRARY_SOURCES
         ${CMAKE_SOURCE_DIR}/source/data/AssetDb.cpp
@@ -66,14 +61,12 @@ if(P3D_GAME_LIBRARY_SOURCES STREQUAL "")
     message(FATAL_ERROR "No game sources found for p3d_game")
 endif()
 
-if(P3D_USE_BUNDLED_AEGIS_ENGINE)
-    set(AE_BUILD_NDS ${P3D_BUILD_NDS} CACHE BOOL "Build Aegis Engine NDS sources" FORCE)
-    set(AE_BUILD_DEMO_ROM OFF CACHE BOOL "Build standalone Aegis Engine demo ROM" FORCE)
-    if(P3D_BUILD_AEGIS_ENGINE_TESTS)
-        set(AE_BUILD_TESTS ON CACHE BOOL "Build Aegis Engine tests" FORCE)
-    else()
-        set(AE_BUILD_TESTS OFF CACHE BOOL "Build Aegis Engine tests" FORCE)
-    endif()
-
-    add_subdirectory(${CMAKE_SOURCE_DIR}/libs/aegis_engine EXCLUDE_FROM_ALL)
+set(AE_BUILD_NDS ${P3D_BUILD_NDS} CACHE BOOL "Build Aegis Engine NDS sources" FORCE)
+set(AE_BUILD_DEMO_ROM OFF CACHE BOOL "Build standalone Aegis Engine demo ROM" FORCE)
+if(P3D_BUILD_AEGIS_ENGINE_TESTS)
+    set(AE_BUILD_TESTS ON CACHE BOOL "Build Aegis Engine tests" FORCE)
+else()
+    set(AE_BUILD_TESTS OFF CACHE BOOL "Build Aegis Engine tests" FORCE)
 endif()
+
+add_subdirectory(${CMAKE_SOURCE_DIR}/libs/aegis_engine EXCLUDE_FROM_ALL)

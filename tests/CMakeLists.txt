@@ -6,8 +6,12 @@ endif()
 
 add_subdirectory("${P3D_GTEST_DIR}" "${CMAKE_BINARY_DIR}/_deps/googletest" EXCLUDE_FROM_ALL)
 
-file(GLOB P3D_TEST_SOURCES CONFIGURE_DEPENDS
-    ${CMAKE_CURRENT_SOURCE_DIR}/source/*.cpp
+set(P3D_TEST_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/source/BattleCalcsCoreTest.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/source/BattleSystemTest.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/source/DataDbsTest.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/stubs/HostStubs.cpp
+    ${CMAKE_SOURCE_DIR}/source/systems/BattleSystem.cpp
 )
 
 add_executable(p3d_tests
@@ -17,6 +21,7 @@ add_executable(p3d_tests
 target_include_directories(p3d_tests
     PRIVATE
     ${CMAKE_SOURCE_DIR}/source
+    ${CMAKE_CURRENT_SOURCE_DIR}/stubs
 )
 
 target_compile_definitions(p3d_tests

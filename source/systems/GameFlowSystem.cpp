@@ -16,6 +16,7 @@
 #include "systems/SaveSystem.hpp"
 #include "systems/Systems.hpp"
 #include "ui/UI.hpp"
+#include "utils/IOUtils.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -343,7 +344,7 @@ void gameFlowSystem(entt::registry& registry)
         }
         else if (ev.eventId == "dialogue")
         {
-            startDialogue(registry, fatBasePath + ev.target);
+            startDialogue(registry, aegis::io::getBasePath() + ev.target);
         }
         else if (ev.eventId == "battle")
         {

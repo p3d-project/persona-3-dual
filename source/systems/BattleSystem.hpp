@@ -55,6 +55,7 @@ struct BattleContext
     bool advanceAfterAlert = false;
     bool endBattleAfterAlert = false;
     bool allOutAttackOfferedThisKnockdown = false;
+    bool pendingOneMore = false;
     int personaBeforeSwitch = -1;
     bool switchedPersonaThisTurn = false;
 

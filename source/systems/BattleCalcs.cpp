@@ -12,10 +12,6 @@
 #include <cstring>
 #include <fpm/math.hpp>
 
-#ifdef __NDS__
-#include "core/Logger.hpp"
-#endif
-
 namespace p3d
 {
 namespace
@@ -303,14 +299,16 @@ TurnResult resolvePersonaAction(BattleActor& user, BattleActor* target, const P3
     {
         const std::uint32_t healed = BattleCalcs::healing(user, skill);
         BattleActor& healTarget = target ? *target : user;
+        const std::int32_t hpBefore = healTarget.hp;
         healTarget.hp = std::min(healTarget.maxHp, healTarget.hp + static_cast<std::int32_t>(healed));
-        return {true, static_cast<std::int32_t>(healed), false, skillName};
+        const std::int32_t actualHealed = healTarget.hp - hpBefore;
+        return {true, actualHealed, false, skillName};
     }
 
     return {false, 0, false, skillName};
 }
 
-TurnResult resolveSwitchPersona(BattleActor& user, const P3D::Battle::BattleDb& db)
+TurnResult resolveSwitchPersona(BattleActor& user, const P3D::Battle::BattleDb& db, int targetIndex)
 {
     if (!user.charDef || !user.charDef->persona_ids() || user.charDef->persona_ids()->size() <= 1 || !db.personas())
     {
@@ -318,12 +316,26 @@ TurnResult resolveSwitchPersona(BattleActor& user, const P3D::Battle::BattleDb& 
     }
 
     const auto count = user.charDef->persona_ids()->size();
-    user.activePersonaIndex = static_cast<std::uint8_t>((user.activePersonaIndex + 1) % count);
-    const auto* nextId = user.charDef->persona_ids()->Get(user.activePersonaIndex);
+    std::uint8_t nextIdx = 0;
+    if (targetIndex < 0)
+    {
+        nextIdx = static_cast<std::uint8_t>((user.activePersonaIndex + 1) % count);
+    }
+    else if (static_cast<flatbuffers::uoffset_t>(targetIndex) < count)
+    {
+        nextIdx = static_cast<std::uint8_t>(targetIndex);
+    }
+    else
+    {
+        return {false, 0, false, ""};
+    }
+
+    const auto* nextId = user.charDef->persona_ids()->Get(nextIdx);
     if (nextId)
     {
         if (const auto* persona = db.personas()->LookupByKey(nextId->c_str()))
         {
+            user.activePersonaIndex = nextIdx;
             user.stats = persona->stats();
             return {true, 0, false, makeActionName(persona->name(), "Switch")};
         }

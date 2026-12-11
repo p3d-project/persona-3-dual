@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include "types/AudioTypes.hpp"
-
 #ifdef __NDS__
 extern "C"
 {

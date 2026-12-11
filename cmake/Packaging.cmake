@@ -11,6 +11,21 @@ file(GLOB_RECURSE P3D_SDCARD_DATA_FILES CONFIGURE_DEPENDS
 
 set(P3D_SDCARD_IMAGE_PATH ${CMAKE_SOURCE_DIR}/sdcard.img)
 
+set(P3D_SDCARD_DEPS
+    ${P3D_SDCARD_DATA_FILES}
+    ${P3D_ROM_PATH}
+    ${CMAKE_SOURCE_DIR}/cmake/PackageSdcard.cmake
+)
+
+if(TARGET p3d_assets)
+    get_property(P3D_SDCARD_ASSET_STAMPS GLOBAL PROPERTY P3D_ASSET_GROUP_STAMPS)
+    list(APPEND P3D_SDCARD_DEPS p3d_assets ${P3D_SDCARD_ASSET_STAMPS})
+endif()
+
+if(TARGET p3d_flatbuffers_gen)
+    list(APPEND P3D_SDCARD_DEPS p3d_flatbuffers_gen ${P3D_FB_OUTPUTS})
+endif()
+
 add_custom_command(
     OUTPUT ${P3D_SDCARD_IMAGE_PATH}
     COMMAND ${CMAKE_COMMAND}
@@ -19,10 +34,7 @@ add_custom_command(
     -DP3D_MFORMAT_EXECUTABLE=${P3D_MFORMAT_EXECUTABLE}
     -DP3D_MCOPY_EXECUTABLE=${P3D_MCOPY_EXECUTABLE}
     -P ${CMAKE_SOURCE_DIR}/cmake/PackageSdcard.cmake
-    DEPENDS
-    ${P3D_SDCARD_DATA_FILES}
-    ${P3D_ROM_PATH}
-    ${CMAKE_SOURCE_DIR}/cmake/PackageSdcard.cmake
+    DEPENDS ${P3D_SDCARD_DEPS}
     COMMENT "Packaging sdcard.img from ROM and data directory"
     VERBATIM
 )

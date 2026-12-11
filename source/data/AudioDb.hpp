@@ -6,6 +6,7 @@
 
 #pragma once
 #include "types/Types.hpp"
+#include <entt/entt.hpp>
 #include <string>
 
 enum class AudioType
@@ -50,26 +51,29 @@ enum class OtherAudio
 /**
  * @brief Get the audio file path.
  *
+ * @param registry Active EnTT registry holding AssetsDbContext.
  * @param type The AudioType category to look up.
  * @param id The specific track ID within the category.
  * @return Full path to the .qoa audio file, or empty string if not found.
  */
-std::string getAudioFilepath(AudioType type, int id);
+std::string getAudioFilepath(const entt::registry& registry, AudioType type, int id);
 
 /**
  * @brief Get the loop start time.
  *
+ * @param registry Active EnTT registry holding AssetsDbContext.
  * @param type The AudioType category to look up.
  * @param id The specific track ID within the category.
  * @return Loop start time in Q20.12 fixed-point seconds (0 if not found).
  */
-ae::q20_12_t getLoopStart(AudioType type, int id);
+ae::q20_12_t getLoopStart(const entt::registry& registry, AudioType type, int id);
 
 /**
  * @brief Get the loop end time.
  *
+ * @param registry Active EnTT registry holding AssetsDbContext.
  * @param type The AudioType category to look up.
  * @param id The specific track ID within the category.
  * @return Loop end time in Q20.12 fixed-point seconds (-1 if not found).
  */
-ae::q20_12_t getLoopEnd(AudioType type, int id);
+ae::q20_12_t getLoopEnd(const entt::registry& registry, AudioType type, int id);

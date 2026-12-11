@@ -26,10 +26,6 @@ if(P3D_AUTOGEN_ENTRIES)
     file(REMOVE_RECURSE ${P3D_AUTOGEN_ENTRIES})
 endif()
 
-if(EXISTS "${P3D_SOURCE_DIR}/source/data/environmentDb.cpp")
-    file(REMOVE "${P3D_SOURCE_DIR}/source/data/environmentDb.cpp")
-endif()
-
 file(GLOB P3D_ASSET_STAMPS
     "${P3D_SOURCE_DIR}/out/build/*/p3d_assets_*.stamp"
     "${CMAKE_BINARY_DIR}/p3d_assets_*.stamp"

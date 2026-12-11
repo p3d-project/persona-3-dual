@@ -60,7 +60,9 @@
         "widget": {
           "palette_slot": 1,
           "sub_screen": true,
-          "max_sprites": 12
+          "max_sprites": 12,
+          "focus_shake_px": 3,
+          "focus_shake_ms": 210
         }
       },
       {
@@ -83,8 +85,6 @@
         "widget_type": "UITextBoxDef",
         "widget": {
           "text": "",
-          "font_name": "cosmetica",
-          "font_size": 12,
           "width": 240,
           "height": 32,
           "color": 235,

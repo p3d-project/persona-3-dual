@@ -263,12 +263,14 @@ TurnResult resolveGuardAction(BattleActor& user);
 TurnResult resolvePersonaAction(BattleActor& user, BattleActor* target, const P3D::Battle::SkillDef& skill);
 
 /**
- * @brief Cycles an actor to the next Persona in its profile and updates active stats.
+ * @brief Switches an actor to the specified Persona index (or cycles to the next Persona when targetIndex < 0)
+ *        and updates active stats.
  * @param user Actor switching Personas.
  * @param db Loaded FlatBuffers BattleDb for Persona lookup.
+ * @param targetIndex Target persona slot index, or -1 to advance to the next slot.
  * @return TurnResult with hit=true and the new Persona name on success.
  */
-TurnResult resolveSwitchPersona(BattleActor& user, const P3D::Battle::BattleDb& db);
+TurnResult resolveSwitchPersona(BattleActor& user, const P3D::Battle::BattleDb& db, int targetIndex = -1);
 
 /**
  * @brief Resolves an enemy AI attack or skill, deducting HP/SP cost and applying Guard reduction.

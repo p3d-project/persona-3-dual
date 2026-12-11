@@ -6,39 +6,39 @@
       "id": 0,
       "name": "yukari_neutral",
       "sprites": [
-        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 0 },
-        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 1 },
-        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 3 },
-        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 128, "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 4 },
-        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 128, "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 5 },
-        { "sprite_size": 32, "color_format": 16, "x": 155, "y": 46,  "priority": 0, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 6 },
-        { "sprite_size": 32, "color_format": 16, "x": 153, "y": 59,  "priority": 0, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 7 },
-        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/", "sprite_type": 8, "sprite_variant": 2 }
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/top-left/top-left" },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/top-right/top-right" },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/middle-right/middle-right" },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 128, "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/bottom-left/bottom-left" },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 128, "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/bottom-right/bottom-right" },
+        { "sprite_size": 32, "color_format": 16, "x": 155, "y": 46,  "priority": 0, "asset_path": "graphics/Busts/yukari/sprites/eyes-neutral/eyes-neutral" },
+        { "sprite_size": 32, "color_format": 16, "x": 153, "y": 59,  "priority": 0, "asset_path": "graphics/Busts/yukari/sprites/mouth-neutral/mouth-neutral" },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/yukari/sprites/middle-left/middle-left" }
       ]
     },
     {
       "id": 1,
       "name": "akihiko_neutral",
       "sprites": [
-        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 0 },
-        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 1 },
-        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 3 },
-        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 128, "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 4 },
-        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 128, "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 5 },
-        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 2 },
-        { "sprite_size": 32, "color_format": 16, "x": 165, "y": 54,  "priority": 0, "asset_path": "graphics/Busts/akihiko/sprites/", "sprite_type": 8, "sprite_variant": 8 }
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/top-left/top-left" },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/top-right/top-right" },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/middle-right/middle-right" },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 128, "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/bottom-left/bottom-left" },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 128, "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/bottom-right/bottom-right" },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/akihiko/sprites/middle-left/middle-left" },
+        { "sprite_size": 32, "color_format": 16, "x": 165, "y": 54,  "priority": 0, "asset_path": "graphics/Busts/akihiko/sprites/happy/happy" }
       ]
     },
     {
       "id": 2,
       "name": "aigis_neutral",
       "sprites": [
-        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 0 },
-        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 1 },
-        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 3 },
-        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 128, "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 4 },
-        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 128, "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 5 },
-        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/", "sprite_type": 8, "sprite_variant": 2 }
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/top-left/top-left" },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 0,   "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/top-right/top-right" },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/middle-right/middle-right" },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 128, "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/bottom-left/bottom-left" },
+        { "sprite_size": 64, "color_format": 16, "x": 192, "y": 128, "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/bottom-right/bottom-right" },
+        { "sprite_size": 64, "color_format": 16, "x": 128, "y": 64,  "priority": 2, "asset_path": "graphics/Busts/aigis/sprites/middle-left/middle-left" }
       ]
     }
   ],
@@ -50,9 +50,9 @@
     { "id": 4,  "speaker": "Yukari",  "text": "Aigis has decided my bag is a security threat.",                                                          "bust_id": 0, "prev_node": 3,  "next_node": 5,  "choices": [] },
     { "id": 5,  "speaker": "Aigis",   "text": "That is not accurate. The bag itself is not the concern. The curfew is.",                                 "bust_id": 2, "prev_node": 4,  "next_node": 6,  "choices": [] },
     { "id": 6,  "speaker": "Akihiko", "text": "Nobody's arguing. Let's just sort this out.",                                                             "bust_id": 1, "prev_node": 5,  "next_node": -1, "choices": [
-      { "label": "Vouch for Yukari",    "selected": false, "next_node": 7  },
-      { "label": "Side with Aigis",     "selected": false, "next_node": 12 },
-      { "label": "Ask what's outside",  "selected": false, "next_node": 15 }
+      { "label": "Vouch for Yukari",    "next_node": 7  },
+      { "label": "Side with Aigis",     "next_node": 12 },
+      { "label": "Ask what's outside",  "next_node": 15 }
     ] },
     { "id": 7,  "speaker": "Akihiko", "text": "Come on, it's a bag, not a break-in. Let her grab it.",                                                   "bust_id": 1, "prev_node": 6,  "next_node": 8,  "choices": [] },
     { "id": 8,  "speaker": "Aigis",   "text": "...Processing.",                                                                                          "bust_id": 2, "prev_node": 7,  "next_node": 9,  "choices": [] },
@@ -67,9 +67,9 @@
     { "id": 17, "speaker": "Aigis",   "text": "What I can say is this: my directive is to ensure no one is on that path after sundown.",                 "bust_id": 2, "prev_node": 16, "next_node": 18, "choices": [] },
     { "id": 18, "speaker": "Yukari",  "text": "I-it's not like it's haunted or anything. It's just a rule.",                                             "bust_id": 0, "prev_node": 17, "next_node": 19, "choices": [] },
     { "id": 19, "speaker": "Akihiko", "text": "Alright. So what do we do about the bag.",                                                                "bust_id": 1, "prev_node": 18, "next_node": -1, "choices": [
-      { "label": "Offer to walk her",    "selected": false, "next_node": 20 },
-      { "label": "Tell her it can wait", "selected": false, "next_node": 23 },
-      { "label": "Follow the rule",      "selected": false, "next_node": 26 }
+      { "label": "Offer to walk her",    "next_node": 20 },
+      { "label": "Tell her it can wait", "next_node": 23 },
+      { "label": "Follow the rule",      "next_node": 26 }
     ] },
     { "id": 20, "speaker": "Aigis",   "text": "...Acceptable. I will permit this. Return within five minutes, or I will come retrieve you both.",        "bust_id": 2, "prev_node": 19, "next_node": 21, "choices": [] },
     { "id": 21, "speaker": "Yukari",  "text": "Thanks, Akihiko. Didn't expect that from you.",                                                           "bust_id": 0, "prev_node": 20, "next_node": 22, "choices": [] },

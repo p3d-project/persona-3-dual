@@ -54,6 +54,7 @@ function(p3d_add_asset_group group_name)
 
     add_custom_target(${P3D_GROUP_TARGET} DEPENDS ${P3D_GROUP_STAMP})
     set_property(GLOBAL APPEND PROPERTY P3D_ASSET_GROUP_TARGETS ${P3D_GROUP_TARGET})
+    set_property(GLOBAL APPEND PROPERTY P3D_ASSET_GROUP_STAMPS ${P3D_GROUP_STAMP})
 endfunction()
 
 p3d_add_asset_group(music

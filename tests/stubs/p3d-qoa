@@ -1,0 +1,10 @@
+#pragma once
+
+#include <cstdint>
+
+struct qoa_desc
+{
+    std::uint32_t channels = 0;
+    std::uint32_t samplerate = 0;
+    std::uint32_t samples = 0;
+};

@@ -36,15 +36,26 @@ extern "C"
 #include "ui/UI.hpp"
 #include "utils/IOUtils.hpp"
 #include "utils/MathUtils.hpp"
+#include "utils/TextUtils.hpp"
+
+namespace
+{
+constexpr uint16_t ndsRgb(uint8_t r, uint8_t g, uint8_t b)
+{
+    return static_cast<uint16_t>((r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10) | BIT(15));
+}
+
+constexpr uint16_t kP3dAccentPalette[2] = {
+    ndsRgb(0, 202, 105), // Dual Green   (TextColor::ACCENT_1, slot 237)
+    ndsRgb(18, 168, 88), // Dual Green 2 (TextColor::ACCENT_2, slot 238)
+};
+} // namespace
 
 // Aegis Engine 2 ECS registry
-entt::registry registry;
+static entt::registry registry;
 
 // Hardware / runtime globals
 volatile int32_t frame = 0;
-volatile uint32_t systemKeysDown = 0;
-volatile uint32_t systemKeysHeld = 0;
-std::string fatBasePath = "fat:/data/";
 Save saveData;
 
 /**
@@ -53,16 +64,6 @@ Save saveData;
 void vblank()
 {
     frame = frame + 1;
-}
-
-/**
- * @brief Polls Nintendo DS keypad state into systemKeysDown and systemKeysHeld.
- */
-void ndsPollInputCallback()
-{
-    scanKeys();
-    systemKeysDown = keysDown();
-    systemKeysHeld = keysHeld();
 }
 
 /**
@@ -87,36 +88,36 @@ int main(int argc, char* argv[])
         }
     }
 
+    std::string basePath = "fat:/data/";
     if (argc > 0 && argv[0] != nullptr)
     {
         std::string execPath(argv[0]);
         size_t lastSlash = execPath.find_last_of('/');
         if (lastSlash != std::string::npos)
         {
-            fatBasePath = execPath.substr(0, lastSlash + 1) + "data/";
+            basePath = execPath.substr(0, lastSlash + 1) + "data/";
         }
     }
 
-    setLogBasePath(fatBasePath);
+    setLogBasePath(basePath);
     setLogFrameSource(&frame);
     setTimerFrameSource(&frame);
-    aegis::io::setBasePath(fatBasePath);
+    aegis::io::setBasePath(basePath);
     clearLog();
 
-    // Load data-driven FlatBuffers DBs from FAT
-    p3d::db::loadAssetsDb(registry, fatBasePath + "db/assets_db.bin");
-    p3d::db::loadBattleDb(registry, fatBasePath + "db/battle_db.bin");
+    // Register Persona 3 Dual accent palette slots (Dual Green / Dual Green 2)
+    aegis::text::registerDefaultPalette(kP3dAccentPalette, 2, static_cast<uint8_t>(TextColor::ACCENT_1));
 
-    Globals::enableDebugPrint = false;
-    Globals::enableBillboards = true;
-    Globals::enableCharacterAnim = true;
+    // Load data-driven FlatBuffers DBs from FAT
+    p3d::db::loadAssetsDb(registry, aegis::io::getBasePath() + "db/assets_db.bin");
+    p3d::db::loadBattleDb(registry, aegis::io::getBasePath() + "db/battle_db.bin");
 
     TIMER0_CR = TIMER_ENABLE | TIMER_DIV_1;
     srand(TIMER0_DATA);
 
     // Initialize Aegis Engine 2 systems & P3D domain hooks
     aegis::audio::init(registry, (mm_addr)soundbank_bin);
-    getCameraSystem().init();
+    getCameraSystem(registry).init();
     p3d::initGameFlow(registry);
     aegis::save::readSave(&saveData, gameVersion);
 
@@ -128,11 +129,11 @@ int main(int argc, char* argv[])
     while (1)
     {
         swiWaitForVBlank();
-        ndsPollInputCallback();
+        scanKeys();
 
         auto& uiCtx = getOrCreateUIContext(registry);
-        uiCtx.keysDown = systemKeysDown;
-        uiCtx.keysHeld = systemKeysHeld;
+        uiCtx.keysDown = keysDown();
+        uiCtx.keysHeld = keysHeld();
         uiCtx.keysConsumed = 0;
         uiCtx.dt = dt;
 
@@ -160,7 +161,7 @@ int main(int argc, char* argv[])
     }
 
     shutdownSceneHardware(registry);
-    getCameraSystem().shutdown();
+    getCameraSystem(registry).shutdown();
     aegis::audio::shutdown(registry);
     return 0;
 }
