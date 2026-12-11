@@ -1,7 +1,7 @@
 /**
  * @file    BattleCalcs.cpp
  * @brief   Implements Persona 3 Reload damage, hit, heal, and action resolution formulas.
- * @author  Taha Rashid (TheBossT910 / thebosst)
+ * @author  Nolan Kolb (TrueGiles / themoonwalker8692)
  */
 
 #include "systems/BattleCalcs.hpp"

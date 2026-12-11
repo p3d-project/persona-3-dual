@@ -1,7 +1,7 @@
 /**
  * @file    Globals.cpp
  * @brief   Defines global runtime flags for Persona 3 Dual.
- * @author  Taha Rashid (TheBossT910 / thebosst)
+ * @author  Gregory Munro (ggmini)
  */
 
 #include "core/Globals.hpp"

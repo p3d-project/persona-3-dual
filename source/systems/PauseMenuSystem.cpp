@@ -1,7 +1,7 @@
 /**
  * @file    PauseMenuSystem.cpp
  * @brief   Implements the hierarchical pause menu, selector jiggle animation, and debug tools.
- * @author  Taha Rashid (TheBossT910 / thebosst)
+ * @author  Nolan Kolb (TrueGiles / themoonwalker8692)
  */
 
 #include "systems/PauseMenuSystem.hpp"

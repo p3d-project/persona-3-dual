@@ -5,7 +5,7 @@
  * Formulas directly preserved from Persona 3 Reload battle math
  * (author: Nolan Kolb / TrueGiles / themoonwalker8692), adapted to read
  * immutable P3D::Battle::*Def FlatBuffers tables zero-copy.
- * @author  Taha Rashid (TheBossT910 / thebosst)
+ * @author  Nolan Kolb (TrueGiles / themoonwalker8692)
  */
 
 #pragma once
