@@ -123,7 +123,9 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        transition: background 0.12s ease, border-color 0.12s ease;
+        transition:
+          background 0.12s ease,
+          border-color 0.12s ease;
       }
 
       .btn:hover {
@@ -398,20 +400,10 @@
           >
             Fit
           </button>
-          <button
-            class="btn"
-            id="scale-1x"
-            type="button"
-            aria-pressed="false"
-          >
+          <button class="btn" id="scale-1x" type="button" aria-pressed="false">
             1&times;
           </button>
-          <button
-            class="btn"
-            id="scale-2x"
-            type="button"
-            aria-pressed="false"
-          >
+          <button class="btn" id="scale-2x" type="button" aria-pressed="false">
             2&times;
           </button>
         </div>
@@ -458,7 +450,9 @@
         <div class="key-group">
           <div class="key-row">
             <span>D-Pad</span>
-            <span><kbd>&uarr;&darr;&larr;&rarr;</kbd> / <kbd>W J K L</kbd></span>
+            <span
+              ><kbd>&uarr;&darr;&larr;&rarr;</kbd> / <kbd>W J K L</kbd></span
+            >
           </div>
           <div class="key-row">
             <span>Touch Screen</span>
@@ -551,7 +545,7 @@
           toggleControlsBtn.classList.toggle("active", !isHidden);
           toggleControlsBtn.setAttribute(
             "aria-expanded",
-            isHidden ? "false" : "true"
+            isHidden ? "false" : "true",
           );
           canvasEl.focus();
         });
@@ -591,7 +585,7 @@
               ev.preventDefault();
             }
           },
-          { passive: false }
+          { passive: false },
         );
 
         function formatMB(bytes) {
