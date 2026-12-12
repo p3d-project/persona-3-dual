@@ -213,10 +213,10 @@ void EnvironmentView::init()
 
     lineSpacing = textSub->getLineSpacing();
 
-    std::string testMeshPath = fatBasePath + "models/makoto.mdl3";
-    if (!modelCmpt->loadMesh(&testMeshPath, true))
+    std::string meshPath = fatBasePath + "models/makoto.mdl3";
+    if (!modelCmpt->loadMesh(&meshPath, true))
     {
-        logMessage(LogSeverity::ERROR, "Failed to load model mesh: " + testMeshPath);
+        logMessage(LogSeverity::ERROR, "Failed to load model mesh: " + meshPath);
     }
     modelCmpt->setMovementComponent(movement);
     movement->setAnimatorComponent(modelCmpt->getAnimatorComponent());
@@ -497,6 +497,7 @@ void EnvironmentView::cleanup()
         textSub = nullptr;
         textSubAlt = nullptr;
         textSubOptions = nullptr;
+        modelCmpt = nullptr;
         musicCmpt = nullptr;
     }
 
