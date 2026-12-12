@@ -70,10 +70,12 @@ bool ModelComponent::loadTexture(FILE* f, MDL3Texture& tex)
 
     if (fread(imgName, 1, 32, f) != 32 || fread(&byteLength, sizeof(uint32_t), 1, f) != 1)
     {
+        logMessage(LogSeverity::ERROR, "Failed to read image header");
         return false;
     }
     if (byteLength == 0)
     {
+        logMessage(LogSeverity::ERROR, "Image date length is zero");
         return false;
     }
 
@@ -88,6 +90,7 @@ bool ModelComponent::loadTexture(FILE* f, MDL3Texture& tex)
 
     if (fread(alignedBuffer, 1, byteLength, f) != static_cast<size_t>(byteLength))
     {
+        logMessage(LogSeverity::ERROR, "Failed to read image buffer");
         free(alignedBuffer);
         return false;
     }
@@ -106,6 +109,7 @@ bool ModelComponent::loadTexture(FILE* f, MDL3Texture& tex)
                               TEXGEN_TEXCOORD | GL_TEXTURE_WRAP_S | GL_TEXTURE_WRAP_T,
                               alignedBuffer))
     {
+        logMessage(LogSeverity::ERROR, "Failed to upload texture: " + std::to_string(tex.textureID));
         free(alignedBuffer);
         return false;
     }
@@ -179,24 +183,6 @@ bool ModelComponent::loadMesh(std::string* meshFilePath, bool animated)
     model->nodeCount = rawHeader.nodeCount;
     model->texCount = rawHeader.texCount;
     model->scale = ae::q20_12_t::from_raw_value(rawHeader.scale);
-
-    if (model->texCount > MAX_TEXTURE_COUNT)
-    {
-        fclose(f);
-        model.reset();
-        logMessage(LogSeverity::ERROR,
-                   "Mesh file has too many textures: " + std::to_string(model->texCount) + " in: " + *meshFilePath);
-        return false;
-    }
-
-    if (model->nodeCount > MAX_NODES)
-    {
-        fclose(f);
-        model.reset();
-        logMessage(LogSeverity::ERROR,
-                   "Mesh file has too many nodes: " + std::to_string(model->nodeCount) + " in: " + *meshFilePath);
-        return false;
-    }
 
     if (model->texCount > MAX_TEXTURE_COUNT)
     {
