@@ -6,15 +6,15 @@
 
 #include "systems/GameFlowSystem.hpp"
 #include "Scene.hpp"
-#include "components/MovementComponent.hpp"
-#include "components/TextComponent.hpp"
 #include "core/Globals.hpp"
 #include "systems/AudioSystem.hpp"
 #include "systems/BattleSystem.hpp"
 #include "systems/DialogueSystem.hpp"
+#include "systems/MovementSystem.hpp"
 #include "systems/PauseMenuSystem.hpp"
 #include "systems/SaveSystem.hpp"
 #include "systems/Systems.hpp"
+#include "systems/TextSystem.hpp"
 #include "ui/UI.hpp"
 #include "utils/IOUtils.hpp"
 
@@ -261,8 +261,8 @@ void renderOverworldDebugPrint(entt::registry& registry)
         return;
     }
 
-    MovementComponent* movement = nullptr;
-    for (auto [entity, mov] : registry.view<MovementComponent>().each())
+    MovementRuntimeState* movement = nullptr;
+    for (auto [entity, mov] : registry.view<MovementRuntimeState>().each())
     {
         movement = &mov;
         break;
@@ -272,20 +272,23 @@ void renderOverworldDebugPrint(entt::registry& registry)
         return;
     }
 
-    uiCtx->textSub->clearArea(4, 120, 196, 68);
+    aegis::text::clearArea(*uiCtx->textSub, 4, 120, 196, 68);
     char line[64];
-    const CharacterPosition pos = movement->isCharacterAt();
+    const CharacterPosition pos = aegis::movement::getPosition(*movement);
     std::snprintf(line,
                   sizeof(line),
                   "Pos: %d, %d, %d",
                   static_cast<int>(pos.x),
                   static_cast<int>(pos.y),
                   static_cast<int>(pos.z));
-    uiCtx->textSub->drawText(line, 4, 122, TextColor::WHITE);
+    aegis::text::drawText(*uiCtx->textSub, line, 4, 122, TextColor::WHITE);
 
-    std::snprintf(
-        line, sizeof(line), "Tile: %d  Frm: %d", static_cast<int>(movement->isTileAt()), static_cast<int>(frame));
-    uiCtx->textSub->drawText(line, 4, 138, TextColor::WHITE);
+    std::snprintf(line,
+                  sizeof(line),
+                  "Tile: %d  Frm: %d",
+                  static_cast<int>(aegis::movement::getCurrentTile(*movement)),
+                  static_cast<int>(frame));
+    aegis::text::drawText(*uiCtx->textSub, line, 4, 138, TextColor::WHITE);
 }
 } // namespace
 

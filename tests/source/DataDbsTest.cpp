@@ -238,14 +238,13 @@ TEST(DataDbTest, AllElevenNativeAegisScenesLoadIntoECS)
     const auto* dorm = getActiveSceneDef(reg);
     ASSERT_NE(dorm, nullptr);
     ASSERT_TRUE(reg.ctx().contains<const Types::View3DConfig*>());
-    ASSERT_TRUE(reg.ctx().contains<const Types::CameraConfig*>());
+    ASSERT_TRUE(reg.ctx().contains<Components::Camera*>());
     EXPECT_STREQ(dorm->environment_path()->c_str(),
                  "environments/iwatodai_dorm_floor_1/iwatodai_dorm_floor_1.meta.bin");
     ASSERT_EQ(dorm->tile_triggers()->size(), 3u);
 
     int moveEntities = 0;
-    for (auto [entity, moveCfg, animCfg] :
-         reg.view<const Types::MovementConfig*, const Types::AnimationConfig*>().each())
+    for (auto [entity, moveCfg, animCfg] : reg.view<Components::Movement*, Components::Animation*>().each())
     {
         (void)entity;
         ++moveEntities;
