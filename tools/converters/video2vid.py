@@ -18,12 +18,16 @@ Layout (little-endian):
 import argparse
 import json
 import os
-import shutil
 import struct
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+if __package__:
+    from .qoa_utils import ensure_qoaconv
+else:
+    from qoa_utils import ensure_qoaconv
 
 VID_MAGIC = b"VID\0"
 AUDIO_NONE = 0
@@ -281,24 +285,6 @@ def extract_pcm_wav(
         )
     except subprocess.CalledProcessError:
         _ffmpeg_run(base + ["-af", chain] + tail)  # older ffmpeg without apad whole_dur
-
-
-def ensure_qoaconv() -> Path:
-    env = os.environ.get("QOACONV")
-    if env and Path(env).exists():
-        return Path(env)
-
-    qoa_dir = Path(__file__).resolve().parents[2] / "libs" / "p3d-qoa"
-    if qoa_dir.exists():
-        subprocess.run(["make", "qoaconv"], cwd=qoa_dir, check=True)
-        qoaconv = qoa_dir / "qoaconv"
-        if qoaconv.exists():
-            return qoaconv
-
-    found = shutil.which("qoaconv")
-    if found:
-        return Path(found)
-    raise FileNotFoundError("qoaconv not found (set QOACONV or build libs/p3d-qoa)")
 
 
 def wav_to_qoa(wav_path: str, qoa_path: str):
