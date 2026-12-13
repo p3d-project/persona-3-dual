@@ -5,8 +5,8 @@
  */
 
 #include "systems/DialogueSystem.hpp"
-#include "components/TextComponent.hpp"
 #include "core/Logger.hpp"
+#include "systems/TextSystem.hpp"
 #include "ui/UI.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
@@ -472,7 +472,7 @@ void dialogueSystem(entt::registry& registry)
             bodyDirty = tb->dirty;
         }
     }
-    const bool textDone = (!uiCtx || !uiCtx->textSub || uiCtx->textSub->appearTextDone());
+    const bool textDone = (!uiCtx || !uiCtx->textSub || aegis::text::appearTextDone(*uiCtx->textSub));
     if (!bodyDirty && textDone && ctx->currentNode->choices() && ctx->currentNode->choices()->size() > 0)
     {
         showNodeChoices(registry, *ctx);
@@ -488,15 +488,15 @@ void dialogueSystem(entt::registry& registry)
 
     consumeUIKeys(registry, KEY_A | KEY_B);
 
-    if (uiCtx && uiCtx->textSub && !uiCtx->textSub->appearTextDone())
+    if (uiCtx && uiCtx->textSub && !aegis::text::appearTextDone(*uiCtx->textSub))
     {
-        if (uiCtx->textSub->appearTextPaused())
+        if (aegis::text::appearTextPaused(*uiCtx->textSub))
         {
-            uiCtx->textSub->appearTextNextPage();
+            aegis::text::appearTextNextPage(*uiCtx->textSub);
         }
         else
         {
-            uiCtx->textSub->appearTextSkip();
+            aegis::text::appearTextSkip(*uiCtx->textSub);
         }
         return;
     }
