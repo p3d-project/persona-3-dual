@@ -48,10 +48,21 @@ if(NOT copy_rom_result EQUAL 0)
     message(FATAL_ERROR "Failed to copy ROM into sdcard.img")
 endif()
 
+set(P3D_DATA_STAGE_DIR "${CMAKE_CURRENT_BINARY_DIR}/sdcard_data_stage")
+file(REMOVE_RECURSE "${P3D_DATA_STAGE_DIR}")
+file(MAKE_DIRECTORY "${P3D_DATA_STAGE_DIR}")
+file(COPY "${P3D_DATA}"
+    DESTINATION "${P3D_DATA_STAGE_DIR}"
+    PATTERN ".gitkeep" EXCLUDE
+    PATTERN ".sentinel" EXCLUDE
+    PATTERN "log.txt" EXCLUDE
+)
+
 execute_process(
-    COMMAND "${P3D_MCOPY_EXECUTABLE}" -s -i "${P3D_SDCARD}" "${P3D_DATA}" ::/
+    COMMAND "${P3D_MCOPY_EXECUTABLE}" -s -i "${P3D_SDCARD}" "${P3D_DATA_STAGE_DIR}/data" ::/
     RESULT_VARIABLE copy_data_result
 )
+file(REMOVE_RECURSE "${P3D_DATA_STAGE_DIR}")
 if(NOT copy_data_result EQUAL 0)
     message(FATAL_ERROR "Failed to copy data directory into sdcard.img")
 endif()

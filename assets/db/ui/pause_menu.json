@@ -1,0 +1,196 @@
+{
+  "name": "pause_menu",
+  "clear_text_on_hide": true,
+  "root": {
+    "id": "root",
+    "x": 0,
+    "y": 0,
+    "widget_type": "UIEmptyDef",
+    "widget": {},
+    "children": [
+      {
+        "id": "pause_bg",
+        "x": 0,
+        "y": 0,
+        "widget_type": "UIImageDef",
+        "widget": {
+          "asset_path": "graphics/PauseMenu/backgrounds/pause/pause",
+          "sub_screen": true,
+          "bg_layer": 1,
+          "copy_to_sprite_palette": true
+        }
+      },
+      {
+        "id": "pause_status",
+        "x": 222,
+        "y": 138,
+        "widget_type": "UISpriteDef",
+        "widget": {
+          "asset_path": "graphics/PauseMenu/sprites/status-great/status-great",
+          "sprite_width": 32,
+          "sprite_height": 32,
+          "color_format": 16,
+          "palette_slot": 0,
+          "priority": 1,
+          "affine_index": 0,
+          "size_double": false,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "pause_sel_0",
+        "x": 0,
+        "y": 59,
+        "widget_type": "UISpriteDef",
+        "widget": {
+          "asset_path": "graphics/PauseMenu/sprites/selected-0/selected-0",
+          "sprite_width": 32,
+          "sprite_height": 16,
+          "color_format": 16,
+          "palette_slot": 0,
+          "priority": 1,
+          "affine_index": -1,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "pause_sel_1",
+        "x": 32,
+        "y": 59,
+        "widget_type": "UISpriteDef",
+        "widget": {
+          "asset_path": "graphics/PauseMenu/sprites/selected-1/selected-1",
+          "sprite_width": 32,
+          "sprite_height": 16,
+          "color_format": 16,
+          "palette_slot": 0,
+          "priority": 1,
+          "affine_index": -1,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "pause_sel_2",
+        "x": 64,
+        "y": 59,
+        "widget_type": "UISpriteDef",
+        "widget": {
+          "asset_path": "graphics/PauseMenu/sprites/selected-2/selected-2",
+          "sprite_width": 32,
+          "sprite_height": 16,
+          "color_format": 16,
+          "palette_slot": 0,
+          "priority": 1,
+          "affine_index": -1,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "pause_sel_3",
+        "x": 96,
+        "y": 59,
+        "widget_type": "UISpriteDef",
+        "widget": {
+          "asset_path": "graphics/PauseMenu/sprites/selected-3/selected-3",
+          "sprite_width": 32,
+          "sprite_height": 16,
+          "color_format": 16,
+          "palette_slot": 0,
+          "priority": 1,
+          "affine_index": -1,
+          "sub_screen": true
+        }
+      },
+      {
+        "id": "pause_desc",
+        "x": 72,
+        "y": 8,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "View Social Link details",
+          "color": 236,
+          "sub_screen": true,
+          "clear_x": 72,
+          "clear_y": 5,
+          "clear_w": 176,
+          "clear_h": 16,
+          "font_role": 0
+        }
+      },
+      {
+        "id": "pause_yen",
+        "x": 138,
+        "y": 89,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "9,999,999 Yen",
+          "color": 246,
+          "sub_screen": true,
+          "clear_x": 138,
+          "clear_y": 89,
+          "clear_w": 82,
+          "clear_h": 73,
+          "font_role": 0
+        }
+      },
+      {
+        "id": "pause_persona",
+        "x": 138,
+        "y": 113,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "Ara Mitama",
+          "color": 246,
+          "sub_screen": true,
+          "font_role": 0
+        }
+      },
+      {
+        "id": "pause_arcana",
+        "x": 138,
+        "y": 132,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "Chariot",
+          "color": 246,
+          "sub_screen": true,
+          "font_role": 0
+        }
+      },
+      {
+        "id": "pause_level",
+        "x": 138,
+        "y": 151,
+        "widget_type": "UILabelDef",
+        "widget": {
+          "text": "Level 99",
+          "color": 246,
+          "sub_screen": true,
+          "font_role": 0
+        }
+      },
+      {
+        "id": "pause_list",
+        "x": 26,
+        "y": 52,
+        "widget_type": "UIListDef",
+        "widget": {
+          "items": ["DEBUG", "SKILL", "ITEM", "PERSONA", "EQUIP", "STATUS", "S.LINK", "SYSTEM"],
+          "selected_index": 0,
+          "visible_count": 7,
+          "line_spacing": 19,
+          "color": 243,
+          "selected_color": 246,
+          "sub_screen": true,
+          "font_role": 2,
+          "clear_width": 110,
+          "clear_before_draw": true,
+          "slide_anim": false,
+          "move_sfx_id": 1,
+          "select_sfx_id": 2,
+          "cancel_sfx_id": 0
+        }
+      }
+    ]
+  }
+}

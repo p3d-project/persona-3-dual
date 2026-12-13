@@ -1,245 +1,122 @@
 /**
- * @file BattleSystem.hpp
- * @brief System for managing battle logic & states
- * @author Nolan Kolb (TrueGiles / themoonwalker8692)
+ * @file    BattleSystem.hpp
+ * @brief   Declares the ECS battle system, turn order state, and battle menu phases.
+ * @author  Nolan Kolb (TrueGiles / themoonwalker8692)
  */
 
 #pragma once
 
-#include "components/TextComponent.hpp"
-#include "core/routerIDs.hpp"
-#include "events/BattleEvents.hpp"
-#include "events/GenericEvents.hpp"
-#include <aegis/system.hpp>
+#include "systems/BattleCalcs.hpp"
 
-#include "components/MusicComponent.hpp"
-#include "components/menus/BattleMenu.hpp"
-
-#include <algorithm>
-#include <array>
+#include <cstdint>
+#include <entt/entt.hpp>
+#include <etl/span.h>
+#include <etl/string.h>
 #include <etl/vector.h>
-#include <memory>
-#include <nds.h>
-#include <string>
 
-#include "battleActions/actions/AttackAction.hpp"
-#include "battleActions/actions/Guard.hpp"
-#include "battleActions/actions/PersonaAction.hpp"
-#include "battleActions/actions/SwitchPersona.hpp"
-
-#include "battleActions/BattleParticipant.hpp"
-#include "battleActions/BattlePhase.hpp"
-#include "battleActions/BattleStartCondition.hpp"
-#include "battleActions/TurnResult.hpp"
-#include "battleActions/enemies/Enemy.hpp"
-#include "battleActions/enemies/EnemyProfileDb.hpp"
-#include "battleActions/party/CharacterProfileDb.hpp"
-#include "battleActions/party/PartyMember.hpp"
-#include "battleActions/party/Player.hpp"
-
-// TODO: check for dead code/unfeasible paths
-class BattleSystem : public ae::SystemRouter<BattleSystem, Event::ExecuteBattle>, public ae::Singleton<BattleSystem>
+namespace p3d
 {
-  public:
-    void init() override;
 
-    /**
-     * @brief Core update loop that processes the battle state machine and turn resolution.
-     *
-     * @details Executes every engine tick to advance the current BattlePhase. This state
-     * machine governs both the user interface flow (via battleMenuCmpt) and the underlying
-     * combat mechanics. Key responsibilities include:
-     *
-     * - Menu Navigation: Handling hardware input for base actions, skill selection, and
-     *   target filtering (e.g., preventing healing on max-HP targets, skipping dead entities).
-     * - Persona Mechanics: Managing mid-turn Persona switching and validating SP/HP
-     *   resource costs before skill execution.
-     * - Combat Flow: Resolving attacks, evaluating "1 More" states to trigger All-Out
-     *   Attack confirmations, and routing enemy AI behavior.
-     * - UI Alerts: Temporarily overriding the menu to display asynchronous combat
-     *   messages using the `pendingAlert` buffer during the `ShowAlert` phase.
-     *
-     * @param dt Fixed-point delta time passed from the aegis engine loop (currently unused).
-     */
-    void update(ae::q20_12_t /*dt*/) override;
+inline constexpr std::size_t MAX_BATTLE_PARTICIPANTS = 16;
+inline constexpr std::size_t MAX_BATTLE_OPTIONS = 16;
 
-    void shutdown() override;
-
-    // TODO: replace with ae dependancy injection
-    void setMusicComponent(MusicComponent* music);
-
-    /**
-     * @brief ETL message handler that initializes and starts a new battle.
-     *
-     * @details Acts as the initialization routine for the BattleSystem when an
-     * ExecuteBattle event is fired over the message bus.
-     *
-     * This function dynamically allocates the active combat entities (Player,
-     * PartyMember, and Enemy objects) based on the profiles provided in the
-     * message payload. It then resets all internal state machine variables, clears
-     * any pending UI alerts
-     *
-     * Finally, it calculates the initial turn order based on the battleStartCondition
-     * and advances the state machine to the first participant's initial phase.
-     *
-     * @param msg The event payload containing the character/enemy profiles and encounter conditions.
-     */
-    void on_receive(const Event::ExecuteBattle& msg);
-
-    /**
-     * @brief Fallback handler for unhandled ETL messages.
-     *
-     * @details Required by the ETL message router interface. Safely ignores
-     * any messages routed to the BattleSystem that do not have a specific handler.
-     *
-     * @param msg The unhandled incoming message (unused).
-     */
-    void on_receive_unknown(const etl::imessage& msg)
-    {
-    }
-
-  private:
-    friend class Singleton<BattleSystem>;
-    BattleSystem() : SystemRouter(BATTLE_SYSTEM_ROUTER_ID)
-    {
-    }
-
-    static constexpr u32 ACTION_ATTACK = 0;
-    static constexpr u32 ACTION_GUARD = 1;
-    static constexpr u32 ACTION_PERSONA = 2;
-    static constexpr u32 ACTION_SWITCH = 3;
-
-    u32 turnsTaken = 0;
-
-    BattlePhase phase;
-    Event::BattleResult battleResult;
-
-    BattleParticipant* currentParticipantTurn = nullptr;
-    u32 currentParticipantIndex = 0;
-
-    int selectedBattleOption = -1;
-    Skill* selectedSkill = nullptr;
-
-    bool pendingPersonaSwitch = false;
-    bool switchedPersonaThisTurn = false;
-    PersonaBase* personaBeforeSwitch = nullptr;
-
-    std::string pendingAlert;
-    BattlePhase alertReturnPhase = BattlePhase::DONE;
-
-    bool allOutAttackWasPossibleThisKnockDown = false;
-
-    // Current battle data
-    etl::vector<std::unique_ptr<BattleParticipant>, 13> ownedParticipants;
-    etl::vector<BattleParticipant*, 13> battleParticipants;
-    etl::vector<Enemy*, 8> enemies;
-    etl::vector<PartyMember*, 4> partyMembers;
-    Player* player = nullptr;
-
-    BattleStartCondition battleStartCondition = BattleStartCondition::EVEN;
-
-    // Actions
-    AttackAction attack;
-    Guard guard;
-    PersonaAction persona;
-    SwitchPersona switchPersona;
-
-    std::array<ActionBase*, 4> actions = {&attack, &guard, &persona, &switchPersona};
-
-    // Internal helpers
-    /**
-     * @brief Resolves the mathematical and state changes of a combat action against a target.
-     *
-     * @details Parses a generated TurnResult struct to apply HP modifications, clamp healing
-     * to the target's maximum HP, and buffer damage/healing numbers into pendingAlert for UI
-     * feedback. Also checks for and triggers the "1 More" state if the hit warrants it.
-     *
-     * @param r The mathematical result of the action (damage delta, hit flag, 1-More flag).
-     * @param target The participant receiving the action (can be null for non-targeted actions).
-     */
-    void applyResult(const TurnResult& r, BattleParticipant* target = nullptr);
-
-    /**
-     * @brief Progresses the battle state machine to the next logical step.
-     *
-     * @details Evaluates the board state after an action resolves. Responsibilities include:
-     * - Checking for win/loss conditions via handleDeadParticipants().
-     * - Intercepting the turn flow to prompt an All-Out Attack if all enemies are knocked down.
-     * - Granting an immediate follow-up turn if the current participant earned a "1 More".
-     * - Cycling to the next living participant's turn if the current actor is finished,
-     *   clearing their knockdown and Persona switch states in the process.
-     */
-    void advanceTurn();
-
-    /**
-     * @brief Safely transitions the state machine to a new BattlePhase.
-     *
-     * @details Acts as a router to ensure UI alerts are displayed before phase changes.
-     * If there is text buffered in pendingAlert, it intercepts the transition, forcing
-     * the system into the ShowAlert phase and saving the intended next phase into
-     * alertReturnPhase.
-     *
-     * @param nextPhase The phase the state machine should enter after all alerts are cleared.
-     */
-    void setNextPhase(BattlePhase nextPhase);
-
-    /**
-     * @brief Calculates the initial turn queue at the start of an encounter.
-     *
-     * @details Applies a random agility boost (1.2x to 1.4x) to all participants to prevent
-     * static turn orders, sorts the party and enemies individually, and then merges them
-     * based on the BattleStartCondition (forcing Party Advantage or Enemy Advantage).
-     *
-     * @note TODO: This function currently assumes it is only called once per encounter.
-     * Calling it mid-battle could result in a participant taking a double turn.
-     */
-    void calculateTurnOrder();
-
-    /**
-     * @brief Sweeps the field for dead participants and evaluates encounter end conditions.
-     *
-     * @details Iterates through all combatants to check if HP has reached 0.
-     * Triggers the individual onDead() callbacks to populate the battleResult.
-     * Immediately halts and shuts down the battle if the main player dies, or if
-     * the entire enemy side is wiped out.
-     */
-    void handleDeadParticipants();
-
-    /**
-     * @brief Filters the enemy roster for living combatants.
-     *
-     * @return A vector containing pointers to all enemies currently above 0 HP.
-     */
-    etl::vector<BattleParticipant*, 13> getAliveEnemies();
-
-    /**
-     * @brief Evaluates if an All-Out Attack condition is met.
-     *
-     * @return true if every living enemy is currently in the knocked-down state, false otherwise.
-     */
-    bool allEnemiesKnockedDown();
-
-    /**
-     * @brief Determines if a skill targets a single entity.
-     *
-     * @param type The enumerated type classification of the skill.
-     * @return true if the skill is a single-target action (e.g., Attack, single Heal/Buff),
-     *         false if it is multi-target.
-     */
-    bool isSingleTarget(SkillType type);
-
-    /**
-     * @brief Sorting predicate used to order combatants by agility.
-     *
-     * @param a The first participant to compare.
-     * @param b The second participant to compare.
-     * @return true if participant 'a' should act before participant 'b'.
-     */
-    static bool getParticipantByHigherAgility(BattleParticipant* a, BattleParticipant* b)
-    {
-        return a->currentTurnOrderAgility > b->currentTurnOrderAgility;
-    }
-
-    MusicComponent* musicCmpt = nullptr;
-    BattleMenu* battleMenuCmpt = nullptr;
+/**
+ * @brief Active state-machine phase of the turn-based battle UI.
+ */
+enum class BattlePhase : uint8_t
+{
+    INACTIVE = 0,
+    CHOOSE_ACTION,
+    CHOOSE_SKILL,
+    CHOOSE_PERSONA,
+    CHOOSE_TARGET,
+    CONFIRM_ALL_OUT_ATTACK,
+    SHOW_ALERT,
+    ENEMY_TURN,
 };
+
+/**
+ * @brief ECS context (stored in registry.ctx()) holding active battle state without core-loop heap allocations.
+ */
+struct BattleContext
+{
+    entt::registry* reg = nullptr;
+    entt::entity playerEntity = entt::null;
+    bool active = false;
+    BattlePhase phase = BattlePhase::INACTIVE;
+    BattlePhase alertReturnPhase = BattlePhase::CHOOSE_ACTION;
+
+    etl::vector<entt::entity, MAX_BATTLE_PARTICIPANTS> turnOrder;
+    std::size_t currentTurnIndex = 0;
+
+    int8_t pendingAction = -1; ///< 0 = Attack, 1 = Persona Skill.
+    const P3D::Battle::SkillDef* pendingSkill = nullptr;
+    bool targetHeal = false;
+    bool advanceAfterAlert = false;
+    bool endBattleAfterAlert = false;
+    bool allOutAttackOfferedThisKnockdown = false;
+    bool pendingOneMore = false;
+    int personaBeforeSwitch = -1;
+    bool switchedPersonaThisTurn = false;
+
+    etl::string<48> headerText;
+    etl::string<128> alertMessage;
+    etl::vector<etl::string<32>, MAX_BATTLE_OPTIONS> optionLabels;
+    etl::vector<entt::entity, MAX_BATTLE_PARTICIPANTS> targetEntities;
+    etl::vector<const P3D::Battle::SkillDef*, MAX_BATTLE_OPTIONS> skillOptions;
+    etl::vector<uint8_t, MAX_BATTLE_OPTIONS> personaIndices;
+
+    BattleResult result{};
+
+    /**
+     * @brief UIList selection callback invoked when the player confirms a battle menu item.
+     * @param selected Index of the chosen item.
+     */
+    void onSelect(int selected);
+
+    /**
+     * @brief UIList cancel callback invoked when the player presses B in a battle submenu.
+     */
+    void onCancel();
+
+    /**
+     * @brief UIList callback invoked when a battle alert banner finishes displaying.
+     */
+    void onAlertDismissed();
+};
+
+/**
+ * @brief Starts a data-driven battle encounter spawning EnTT BattleActor entities backed zero-copy by battle_db.bin.
+ * @param registry Active EnTT registry.
+ * @param playerId Character profile key for the player leader.
+ * @param partyIds Span of party member profile keys.
+ * @param enemyIds Span of enemy profile keys.
+ * @param condition Encounter start condition (even, player advantage, or enemy advantage).
+ * @return True if the battle initialized successfully.
+ */
+bool startBattle(entt::registry& registry,
+                 const char* playerId,
+                 etl::span<const char* const> partyIds,
+                 etl::span<const char* const> enemyIds,
+                 BattleStartCondition condition = BattleStartCondition::EVEN);
+
+/**
+ * @brief Ends the active battle, destroys BattleActor entities, and restores the overworld HUD and BGM.
+ * @param registry Active EnTT registry.
+ */
+void endBattle(entt::registry& registry);
+
+/**
+ * @brief Returns whether a battle encounter is currently active.
+ * @param registry Active EnTT registry.
+ * @return True if a battle is active.
+ */
+bool isBattleActive(const entt::registry& registry);
+
+/**
+ * @brief Advances turn-based combat logic, enemy AI turns, and battle_menu UI state.
+ * @param registry Active EnTT registry.
+ */
+void battleSystem(entt::registry& registry);
+
+} // namespace p3d

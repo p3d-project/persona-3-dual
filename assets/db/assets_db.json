@@ -1,0 +1,17 @@
+{
+  "audio": [
+    { "key": 65536,  "type": 1, "id": 0, "filename": "battle/mass_destruction",                               "loop_start_raw": 0,      "loop_end_raw": -4096  },
+    { "key": 131072, "type": 2, "id": 0, "filename": "locations/iwatodaiDorm/iwatodai_dorm",                  "loop_start_raw": 5325,   "loop_end_raw": -4096  },
+    { "key": 131073, "type": 2, "id": 1, "filename": "locations/iwatodaiStreets/summer_bound",                "loop_start_raw": 0,      "loop_end_raw": -4096  },
+    { "key": 131074, "type": 2, "id": 2, "filename": "locations/paulowniaMall/overworld/color_your_night",    "loop_start_raw": 0,      "loop_end_raw": -4096  },
+    { "key": 131075, "type": 2, "id": 3, "filename": "locations/paulowniaMall/station/paulownia_mall",        "loop_start_raw": 0,      "loop_end_raw": -4096  },
+    { "key": 196608, "type": 3, "id": 0, "filename": "menus/contract/mistic",                                 "loop_start_raw": 0,      "loop_end_raw": -4096  },
+    { "key": 196609, "type": 3, "id": 1, "filename": "menus/title/tightrope",                                 "loop_start_raw": 73572,  "loop_end_raw": 270672 },
+    { "key": 196610, "type": 3, "id": 2, "filename": "menus/velvetRoom/aria_of_the_soul",                     "loop_start_raw": 0,      "loop_end_raw": -4096  },
+    { "key": 262144, "type": 4, "id": 0, "filename": "other/after_the_battle",                                "loop_start_raw": 98304,  "loop_end_raw": -4096  },
+    { "key": 262145, "type": 4, "id": 1, "filename": "other/because_i_will_protect_you",                      "loop_start_raw": 0,      "loop_end_raw": -4096  },
+    { "key": 262146, "type": 4, "id": 2, "filename": "other/club_escapade_nouveau_metalmoth_remix",           "loop_start_raw": 0,      "loop_end_raw": -4096  },
+    { "key": 262147, "type": 4, "id": 3, "filename": "other/peace",                                           "loop_start_raw": 192758, "loop_end_raw": -4096  },
+    { "key": 262148, "type": 4, "id": 4, "filename": "other/want_to_be_close",                                "loop_start_raw": 192758, "loop_end_raw": -4096  }
+  ]
+}

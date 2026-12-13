@@ -1,0 +1,81 @@
+/**
+ * @file    AssetDb.cpp
+ * @brief   Implements FlatBuffers AssetsDb loading and audio path lookups.
+ * @author  Taha Rashid (TheBossT910 / thebosst)
+ */
+
+#include "data/AssetDb.hpp"
+#include "data/AudioDb.hpp"
+#include "utils/FlatBufferLoader.hpp"
+
+#ifdef __NDS__
+#include "core/Logger.hpp"
+#include "utils/IOUtils.hpp"
+#endif
+
+namespace p3d::db
+{
+
+bool loadAssetsDb(entt::registry& registry, const std::string& path)
+{
+    std::vector<std::uint8_t> buffer;
+    const auto* db = aegis::io::loadFlatBuffer<P3D::AssetsDb>(path, P3D::VerifyAssetsDbBuffer, buffer);
+    if (!db)
+    {
+#ifdef __NDS__
+        logMessage(LogSeverity::ERROR, "Failed to load AssetsDb from: " + path);
+#endif
+        return false;
+    }
+
+    auto& ctx = registry.ctx().contains<AssetsDbContext>() ? registry.ctx().get<AssetsDbContext>()
+                                                           : registry.ctx().emplace<AssetsDbContext>();
+    ctx.buffer = std::move(buffer);
+    ctx.db = P3D::GetAssetsDb(ctx.buffer.data());
+    return true;
+}
+
+const P3D::AssetsDb* getAssetsDb(const entt::registry& registry)
+{
+    const auto* ctx = registry.ctx().find<AssetsDbContext>();
+    return ctx ? ctx->db : nullptr;
+}
+
+} // namespace p3d::db
+
+namespace
+{
+const P3D::AudioEntry* findAudioEntry(const entt::registry& registry, AudioType type, int id)
+{
+    const auto* db = p3d::db::getAssetsDb(registry);
+    if (!db || !db->audio())
+    {
+        return nullptr;
+    }
+    return db->audio()->LookupByKey(p3d::db::makeAssetKey(static_cast<int>(type), id));
+}
+} // namespace
+
+#ifdef __NDS__
+std::string getAudioFilepath(const entt::registry& registry, AudioType type, int id)
+{
+    const auto* entry = findAudioEntry(registry, type, id);
+    if (!entry || !entry->filename() || entry->filename()->size() == 0)
+    {
+        return "";
+    }
+    return aegis::io::getBasePath() + "music/" + entry->filename()->str() + ".qoa";
+}
+#endif
+
+ae::q20_12_t getLoopStart(const entt::registry& registry, AudioType type, int id)
+{
+    const auto* entry = findAudioEntry(registry, type, id);
+    return entry ? ae::q20_12_t::from_raw_value(entry->loop_start_raw()) : ae::q20_12_t{0};
+}
+
+ae::q20_12_t getLoopEnd(const entt::registry& registry, AudioType type, int id)
+{
+    const auto* entry = findAudioEntry(registry, type, id);
+    return entry ? ae::q20_12_t::from_raw_value(entry->loop_end_raw()) : ae::q20_12_t{-1};
+}

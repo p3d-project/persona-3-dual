@@ -44,42 +44,35 @@ if(P3D_BUILD_NDS)
     set(CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES ${CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES})
 endif()
 
-# Source layout rules: generated asset outputs live in source/maps, source/models,
-# and source/dialogue and must not be included in the normal source glob.
-file(GLOB_RECURSE P3D_GAME_HEADERS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/source/*.hpp)
+file(GLOB_RECURSE P3D_GAME_HEADERS CONFIGURE_DEPENDS
+    ${CMAKE_SOURCE_DIR}/source/*.h
+    ${CMAKE_SOURCE_DIR}/source/*.hpp
+)
 file(GLOB_RECURSE P3D_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/source/*.cpp)
-
-file(GLOB P3D_DIALOGUE_INPUTS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/assets/dialogue/*.dlg)
-set(P3D_GENERATED_DIALOGUE_SOURCES "")
-
-foreach(dlg IN LISTS P3D_DIALOGUE_INPUTS)
-    get_filename_component(dialogue_stem "${dlg}" NAME_WE)
-    list(APPEND P3D_GENERATED_DIALOGUE_SOURCES "${CMAKE_SOURCE_DIR}/source/dialogue/${dialogue_stem}_dialogue.cpp")
-endforeach()
-
-list(FILTER P3D_GAME_HEADERS EXCLUDE REGEX "/source/(maps|models|dialogue)/")
-list(FILTER P3D_GAME_SOURCES EXCLUDE REGEX "/source/(maps|models|dialogue)/")
 
 set(P3D_MAIN_CPP ${CMAKE_SOURCE_DIR}/source/main.cpp)
 
 if(P3D_BUILD_NDS)
     set(P3D_GAME_LIBRARY_SOURCES ${P3D_GAME_SOURCES})
     list(REMOVE_ITEM P3D_GAME_LIBRARY_SOURCES ${P3D_MAIN_CPP})
-    add_subdirectory(${CMAKE_SOURCE_DIR}/libs/p3d-qoa)
 else()
-    set(P3D_GAME_LIBRARY_SOURCES ${CMAKE_SOURCE_DIR}/source/battleActions/skills/BattleCalcsCoreTestExample.cpp)
+    set(P3D_GAME_LIBRARY_SOURCES
+        ${CMAKE_SOURCE_DIR}/source/data/AssetDb.cpp
+        ${CMAKE_SOURCE_DIR}/source/data/BattleDb.cpp
+        ${CMAKE_SOURCE_DIR}/source/systems/BattleCalcs.cpp
+    )
 endif()
 
 if(P3D_GAME_LIBRARY_SOURCES STREQUAL "")
     message(FATAL_ERROR "No game sources found for p3d_game")
 endif()
 
-if(P3D_USE_BUNDLED_AEGIS_ENGINE)
-    if(P3D_BUILD_AEGIS_ENGINE_TESTS)
-        set(AEGIS_ENGINE_BUILD_TESTS ON CACHE BOOL "Build Aegis Engine tests" FORCE)
-    else()
-        set(AEGIS_ENGINE_BUILD_TESTS OFF CACHE BOOL "Build Aegis Engine tests" FORCE)
-    endif()
-
-    add_subdirectory(${CMAKE_SOURCE_DIR}/libs/aegis_engine EXCLUDE_FROM_ALL)
+set(AE_BUILD_NDS ${P3D_BUILD_NDS} CACHE BOOL "Build Aegis Engine NDS sources" FORCE)
+set(AE_BUILD_DEMO_ROM OFF CACHE BOOL "Build standalone Aegis Engine demo ROM" FORCE)
+if(P3D_BUILD_AEGIS_ENGINE_TESTS)
+    set(AE_BUILD_TESTS ON CACHE BOOL "Build Aegis Engine tests" FORCE)
+else()
+    set(AE_BUILD_TESTS OFF CACHE BOOL "Build Aegis Engine tests" FORCE)
 endif()
+
+add_subdirectory(${CMAKE_SOURCE_DIR}/libs/aegis_engine EXCLUDE_FROM_ALL)

@@ -14,12 +14,8 @@ if(NOT DEFINED P3D_GRIT_EXECUTABLE OR "${P3D_GRIT_EXECUTABLE}" STREQUAL "")
     set(P3D_GRIT_EXECUTABLE "grit")
 endif()
 
-if(NOT DEFINED P3D_PAWNCC_EXECUTABLE OR "${P3D_PAWNCC_EXECUTABLE}" STREQUAL "")
-    set(P3D_PAWNCC_EXECUTABLE "pawncc")
-endif()
 set(ASSETS_DIR "${P3D_SOURCE_DIR}/assets")
 set(DATA_DIR "${P3D_SOURCE_DIR}/data")
-set(SOURCE_DIR "${P3D_SOURCE_DIR}/source")
 set(TOOLS_DIR "${P3D_SOURCE_DIR}/tools")
 
 if(NOT DEFINED P3D_ASSET_GROUP)
@@ -87,22 +83,6 @@ function(p3d_grit_flags_for_png png out_var)
     set(${out_var} ${grit_flags} PARENT_SCOPE)
 endfunction()
 
-p3d_group_enabled(dialogue P3D_RUN_DIALOGUE)
-
-if(P3D_RUN_DIALOGUE)
-    # Dialogue .dlg -> source/dialogue/*_dialogue.cpp
-    file(GLOB DIALOGUE_FILES "${ASSETS_DIR}/dialogue/*.dlg")
-
-    foreach(dlg IN LISTS DIALOGUE_FILES)
-        get_filename_component(stem "${dlg}" NAME_WE)
-        file(MAKE_DIRECTORY "${SOURCE_DIR}/dialogue")
-        p3d_run(
-            WORKING_DIRECTORY "${SOURCE_DIR}/dialogue"
-            COMMAND "${P3D_PYTHON_EXECUTABLE}" "${TOOLS_DIR}/build_asset.py" "${dlg}" "${stem}"
-        )
-    endforeach()
-endif()
-
 p3d_group_enabled(music P3D_RUN_MUSIC)
 
 if(P3D_RUN_MUSIC)
@@ -138,22 +118,16 @@ if(P3D_RUN_VIDEO)
     endforeach()
 endif()
 
-p3d_group_enabled(environments P3D_RUN_ENVIRONMENTS)
+p3d_group_enabled(sfx P3D_RUN_SFX)
 
-if(P3D_RUN_ENVIRONMENTS)
-    # Environments .obj -> data/environments/<name> + sentinel
-    file(GLOB ENV_OBJ_FILES "${ASSETS_DIR}/environments/*/*.obj")
+if(P3D_RUN_SFX)
+    # SFX .wav -> data/sfx/*.wav
+    file(GLOB SFX_WAV_FILES "${ASSETS_DIR}/sfx/*.wav")
+    file(MAKE_DIRECTORY "${DATA_DIR}/sfx")
 
-    foreach(obj IN LISTS ENV_OBJ_FILES)
-        get_filename_component(env_dir "${obj}" DIRECTORY)
-        get_filename_component(env_name "${env_dir}" NAME)
-        set(out_dir "${DATA_DIR}/environments/${env_name}")
-        file(MAKE_DIRECTORY "${out_dir}")
-        p3d_run(
-            WORKING_DIRECTORY "${P3D_SOURCE_DIR}"
-            COMMAND "${P3D_PYTHON_EXECUTABLE}" "${TOOLS_DIR}/build_asset.py" "${obj}" "${out_dir}"
-        )
-        file(TOUCH "${out_dir}/.sentinel")
+    foreach(wav IN LISTS SFX_WAV_FILES)
+        get_filename_component(wav_name "${wav}" NAME)
+        file(COPY_FILE "${wav}" "${DATA_DIR}/sfx/${wav_name}" ONLY_IF_DIFFERENT)
     endforeach()
 endif()
 
@@ -161,6 +135,7 @@ p3d_group_enabled(models P3D_RUN_MODELS)
 
 if(P3D_RUN_MODELS)
     file(GLOB MODEL_GLB_FILES "${ASSETS_DIR}/models/*.glb")
+    file(MAKE_DIRECTORY "${DATA_DIR}/models")
     foreach(model_glb IN LISTS MODEL_GLB_FILES)
         get_filename_component(model_name "${model_glb}" NAME_WE)
         set(model_out_file "${DATA_DIR}/models/${model_name}.mdl3")
@@ -168,32 +143,6 @@ if(P3D_RUN_MODELS)
         p3d_run(
             WORKING_DIRECTORY "${ASSETS_DIR}/models"
             COMMAND "${P3D_PYTHON_EXECUTABLE}" "${TOOLS_DIR}/converters/glb2anim_model.py" "${model_glb}" "${model_out_file}"
-        )
-    endforeach()
-endif()
-
-p3d_group_enabled(maps P3D_RUN_MAPS)
-
-if(P3D_RUN_MAPS)
-    file(GLOB LEGACY_MAP_HEADERS
-        "${SOURCE_DIR}/maps/*.h"
-        "${SOURCE_DIR}/maps/*.hh"
-        "${SOURCE_DIR}/maps/*.hxx"
-    )
-
-    if(LEGACY_MAP_HEADERS)
-        file(REMOVE ${LEGACY_MAP_HEADERS})
-    endif()
-
-    file(GLOB JMAP_FILES "${ASSETS_DIR}/maps/*.jmap")
-
-    foreach(jmap IN LISTS JMAP_FILES)
-        get_filename_component(stem "${jmap}" NAME_WE)
-        set(jmap_out "${SOURCE_DIR}/maps/${stem}.hpp")
-        file(MAKE_DIRECTORY "${SOURCE_DIR}/maps")
-        p3d_run(
-            WORKING_DIRECTORY "${P3D_SOURCE_DIR}"
-            COMMAND "${P3D_PYTHON_EXECUTABLE}" "${TOOLS_DIR}/build_asset.py" "${jmap}" "${jmap_out}"
         )
     endforeach()
 endif()
