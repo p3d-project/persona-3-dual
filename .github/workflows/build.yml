@@ -246,7 +246,7 @@ jobs:
       # Single release step: creates the tag, publishes with formatted notes,
       # and attaches all build artifacts in one action.
       - name: Create release
-        if: github.event_name != 'pull_request'
+        if: github.ref_name == 'main'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.version.outputs.tag }}
