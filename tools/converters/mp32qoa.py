@@ -7,12 +7,16 @@ Keys: frequency, channels, lowpass_hz (None = auto 40% of frequency, 0 = off), g
 
 import argparse
 import json
-import os
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+if __package__:
+    from .qoa_utils import ensure_qoaconv
+else:
+    from qoa_utils import ensure_qoaconv
 
 MAX_SAMPLERATE = 16777215  # QOA stores the sample rate in 24 bits
 DEFAULTS = {"frequency": 32000, "channels": 1, "lowpass_hz": None, "gain_db": -3.0}
@@ -84,29 +88,6 @@ def prepare_wav(source: str, wav: str, cfg: dict) -> None:
     if result.returncode != 0:
         print("ffmpeg stderr:\n" + result.stderr, file=sys.stderr)
         raise subprocess.CalledProcessError(result.returncode, cmd)
-
-
-def ensure_qoaconv() -> Path:
-    env = os.environ.get("QOACONV")
-    if env and Path(env).exists():
-        return Path(env)
-
-    qoa_dir = Path(__file__).resolve().parents[2] / "libs" / "p3d-qoa"
-    if qoa_dir.exists():
-        made = subprocess.run(
-            ["make", "qoaconv"], cwd=qoa_dir, capture_output=True, text=True
-        )
-        if made.returncode != 0:
-            print(made.stdout + made.stderr, file=sys.stderr)
-            raise subprocess.CalledProcessError(made.returncode, made.args)
-        qoaconv = qoa_dir / "qoaconv"
-        if qoaconv.exists():
-            return qoaconv
-
-    found = shutil.which("qoaconv")
-    if found:
-        return Path(found)
-    raise FileNotFoundError("qoaconv not found (set QOACONV or build libs/p3d-qoa)")
 
 
 def resolve_output(output_file: str, source: Path) -> Path:
