@@ -101,14 +101,14 @@ struct BattleActor
  */
 struct BattleCalcs
 {
-    static inline constexpr ae::q20_12_t levelMultipliers[24] = {
+    static inline constexpr ae::q20_12_t LEVEL_MULTIPLIERS[24] = {
         ae::q20_12_t{0.5},  ae::q20_12_t{0.51}, ae::q20_12_t{0.53}, ae::q20_12_t{0.59}, ae::q20_12_t{0.66},
         ae::q20_12_t{0.75}, ae::q20_12_t{0.84}, ae::q20_12_t{0.91}, ae::q20_12_t{0.97}, ae::q20_12_t{0.99},
         ae::q20_12_t{1.0},  ae::q20_12_t{1.0},  ae::q20_12_t{1.0},  ae::q20_12_t{1.0},  ae::q20_12_t{1.01},
         ae::q20_12_t{1.03}, ae::q20_12_t{1.09}, ae::q20_12_t{1.16}, ae::q20_12_t{1.25}, ae::q20_12_t{1.34},
         ae::q20_12_t{1.41}, ae::q20_12_t{1.47}, ae::q20_12_t{1.49}, ae::q20_12_t{1.5}};
 
-    static inline constexpr std::uint8_t magicBoostTableHeal[20] = {
+    static inline constexpr std::uint8_t MAGIC_BOOST_TABLE_HEAL[20] = {
         0,   ///< 1-5
         6,   ///< 6-10
         12,  ///< 11-15

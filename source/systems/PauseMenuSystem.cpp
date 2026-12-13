@@ -22,9 +22,9 @@ namespace p3d
 {
 namespace
 {
-constexpr etl::array<const char*, 8> kRootOptions = {
+constexpr etl::array<const char*, 8> ROOT_OPTIONS = {
     "DEBUG", "SKILL", "ITEM", "PERSONA", "EQUIP", "STATUS", "S.LINK", "SYSTEM"};
-constexpr etl::array<PauseMenuId, 8> kRootSubmenus = {
+constexpr etl::array<PauseMenuId, 8> ROOT_SUBMENUS = {
     PauseMenuId::DEBUG,
     PauseMenuId::SKILL,
     PauseMenuId::ITEM,
@@ -35,7 +35,7 @@ constexpr etl::array<PauseMenuId, 8> kRootSubmenus = {
     PauseMenuId::SYSTEM,
 };
 
-constexpr etl::array<const char*, 8> kViewOptions = {
+constexpr etl::array<const char*, 8> VIEW_OPTIONS = {
     "DisclaimerView",
     "IntroView",
     "MainMenuView",
@@ -46,7 +46,7 @@ constexpr etl::array<const char*, 8> kViewOptions = {
     "PaulowniaMallView",
 };
 
-constexpr etl::array<const char*, 8> kViewScenes = {
+constexpr etl::array<const char*, 8> VIEW_SCENES = {
     "scenes/disclaimer.bin",
     "scenes/intro.bin",
     "scenes/main_menu.bin",
@@ -57,16 +57,16 @@ constexpr etl::array<const char*, 8> kViewScenes = {
     "scenes/paulownia_mall.bin",
 };
 
-constexpr etl::array<const char*, 3> kCutsceneOptions = {"IntroVideo", "Cutscene1", "Cutscene2"};
-constexpr etl::array<const char*, 3> kCutsceneScenes = {
+constexpr etl::array<const char*, 3> CUTSCENE_OPTIONS = {"IntroVideo", "Cutscene1", "Cutscene2"};
+constexpr etl::array<const char*, 3> CUTSCENE_SCENES = {
     "scenes/intro_video.bin", "scenes/cutscene_1.bin", "scenes/cutscene_2.bin"};
 
-constexpr etl::array<const char*, 4> kMusicOptions = {"Battle", "Location", "Menu", "Other"};
-constexpr etl::array<const char*, 1> kBattleMusicOptions = {"Mass Destruction"};
-constexpr etl::array<const char*, 4> kLocationMusicOptions = {
+constexpr etl::array<const char*, 4> MUSIC_OPTIONS = {"Battle", "Location", "Menu", "Other"};
+constexpr etl::array<const char*, 1> BATTLE_MUSIC_OPTIONS = {"Mass Destruction"};
+constexpr etl::array<const char*, 4> LOCATION_MUSIC_OPTIONS = {
     "Iwatodai Dorm", "Changing Seasons", "Color Your Night", "Paulownia Mall"};
-constexpr etl::array<const char*, 3> kMenuMusicOptions = {"Mistic", "Tightrope", "Aria of the Soul"};
-constexpr etl::array<const char*, 5> kOtherMusicOptions = {
+constexpr etl::array<const char*, 3> MENU_MUSIC_OPTIONS = {"Mistic", "Tightrope", "Aria of the Soul"};
+constexpr etl::array<const char*, 5> OTHER_MUSIC_OPTIONS = {
     "After the Battle",
     "Because I Will Protect You",
     "Club Escapade Nouveau MetalMoth Remix",
@@ -74,20 +74,20 @@ constexpr etl::array<const char*, 5> kOtherMusicOptions = {
     "Want To Be Close",
 };
 
-constexpr etl::array<const char*, 9> kPartyOptions = {
+constexpr etl::array<const char*, 9> PARTY_OPTIONS = {
     "Makoto", "Yukari", "Junpei", "Akihiko", "Mitsuru", "Aigis", "Ken", "Koromaru", "Shinjiro"};
-constexpr etl::array<const char*, 2> kSkillActions = {"Skill 1", "Skill 2"};
-constexpr etl::array<const char*, 3> kItemOptions = {"Life Stone", "Medicine", "Bead"};
-constexpr etl::array<const char*, 3> kPersonaOptions = {"Jack Frost", "Black Frost", "King Frost"};
-constexpr etl::array<const char*, 3> kSLinkOptions = {"Fool", "Magician", "Emperor"};
-constexpr etl::array<const char*, 6> kSystemOptions = {
+constexpr etl::array<const char*, 2> SKILL_ACTIONS = {"Skill 1", "Skill 2"};
+constexpr etl::array<const char*, 3> ITEM_OPTIONS = {"Life Stone", "Medicine", "Bead"};
+constexpr etl::array<const char*, 3> PERSONA_OPTIONS = {"Jack Frost", "Black Frost", "King Frost"};
+constexpr etl::array<const char*, 3> SLINK_OPTIONS = {"Fool", "Magician", "Emperor"};
+constexpr etl::array<const char*, 6> SYSTEM_OPTIONS = {
     "Tutorial", "Config", "Dictionary", "Load Data", "Save Data", "Return to Title"};
 
-constexpr etl::array<const char*, 25> kCharacterAnimOptions = {
+constexpr etl::array<const char*, 25> CHARACTER_ANIM_OPTIONS = {
     "Auto Anim", "0000", "0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0009", "0010", "0011",
     "0012",      "0013", "0014", "0015", "0016", "0017", "0018", "0019", "0020", "0021", "0022", "root"};
 
-constexpr etl::array<const char*, 4> kSelectorIds = {"pause_sel_0", "pause_sel_1", "pause_sel_2", "pause_sel_3"};
+constexpr etl::array<const char*, 4> SELECTOR_IDS = {"pause_sel_0", "pause_sel_1", "pause_sel_2", "pause_sel_3"};
 
 void updateCameraLabel(entt::registry& registry, PauseMenuContext& ctx)
 {
@@ -130,7 +130,7 @@ void updateSelectorSprites(entt::registry& registry, const PauseMenuContext& ctx
     const int visibleRow = list->selectedIndex - list->scrollOffset;
     const int offsetY = list->lineSpacing * visibleRow + static_cast<int>(ctx.jiggleOffsetY);
 
-    for (const char* id : kSelectorIds)
+    for (const char* id : SELECTOR_IDS)
     {
         if (auto* w = findUIWidget(registry, "pause_menu", id))
         {
@@ -185,9 +185,9 @@ void triggerSelectorJiggle(entt::registry& registry, PauseMenuContext& ctx)
 
 void markPauseLabelsDirty(entt::registry& registry)
 {
-    static constexpr etl::array<const char*, 5> kLabelIds = {
+    static constexpr etl::array<const char*, 5> LABEL_IDS = {
         "pause_desc", "pause_yen", "pause_persona", "pause_arcana", "pause_level"};
-    for (const char* id : kLabelIds)
+    for (const char* id : LABEL_IDS)
     {
         if (auto* w = findUIWidget(registry, "pause_menu", id))
         {
@@ -236,7 +236,7 @@ void applyPauseMenu(
     switch (id)
     {
     case PauseMenuId::ROOT:
-        pushAll(kRootOptions);
+        pushAll(ROOT_OPTIONS);
         break;
     case PauseMenuId::DEBUG:
         updateCameraLabel(registry, ctx);
@@ -249,48 +249,48 @@ void applyPauseMenu(
         list->items.push_back(etl::string_view(ctx.cameraOptionLabel));
         break;
     case PauseMenuId::VIEW:
-        pushAll(kViewOptions);
+        pushAll(VIEW_OPTIONS);
         break;
     case PauseMenuId::CUTSCENE:
-        pushAll(kCutsceneOptions);
+        pushAll(CUTSCENE_OPTIONS);
         break;
     case PauseMenuId::MUSIC:
-        pushAll(kMusicOptions);
+        pushAll(MUSIC_OPTIONS);
         break;
     case PauseMenuId::BATTLE_MUSIC:
-        pushAll(kBattleMusicOptions);
+        pushAll(BATTLE_MUSIC_OPTIONS);
         break;
     case PauseMenuId::LOCATION_MUSIC:
-        pushAll(kLocationMusicOptions);
+        pushAll(LOCATION_MUSIC_OPTIONS);
         break;
     case PauseMenuId::MENU_MUSIC:
-        pushAll(kMenuMusicOptions);
+        pushAll(MENU_MUSIC_OPTIONS);
         break;
     case PauseMenuId::OTHER_MUSIC:
-        pushAll(kOtherMusicOptions);
+        pushAll(OTHER_MUSIC_OPTIONS);
         break;
     case PauseMenuId::CHARACTER_ANIM:
-        pushAll(kCharacterAnimOptions);
+        pushAll(CHARACTER_ANIM_OPTIONS);
         break;
     case PauseMenuId::SKILL:
     case PauseMenuId::EQUIP:
     case PauseMenuId::STATUS:
-        pushAll(kPartyOptions);
+        pushAll(PARTY_OPTIONS);
         break;
     case PauseMenuId::SKILLS_LIST:
-        pushAll(kSkillActions);
+        pushAll(SKILL_ACTIONS);
         break;
     case PauseMenuId::ITEM:
-        pushAll(kItemOptions);
+        pushAll(ITEM_OPTIONS);
         break;
     case PauseMenuId::PERSONA:
-        pushAll(kPersonaOptions);
+        pushAll(PERSONA_OPTIONS);
         break;
     case PauseMenuId::S_LINK:
-        pushAll(kSLinkOptions);
+        pushAll(SLINK_OPTIONS);
         break;
     case PauseMenuId::SYSTEM:
-        pushAll(kSystemOptions);
+        pushAll(SYSTEM_OPTIONS);
         break;
     }
 
@@ -371,9 +371,9 @@ void PauseMenuContext::onSelect(int selected)
     switch (currentMenu)
     {
     case PauseMenuId::ROOT:
-        if (selected >= 0 && selected < static_cast<int>(kRootSubmenus.size()))
+        if (selected >= 0 && selected < static_cast<int>(ROOT_SUBMENUS.size()))
         {
-            pushPauseMenu(registry, *this, kRootSubmenus[static_cast<std::size_t>(selected)]);
+            pushPauseMenu(registry, *this, ROOT_SUBMENUS[static_cast<std::size_t>(selected)]);
         }
         break;
 
@@ -402,7 +402,7 @@ void PauseMenuContext::onSelect(int selected)
             break;
         case 6:
         {
-            static constexpr etl::array<CameraMode, 4> kModes = {
+            static constexpr etl::array<CameraMode, 4> CAMERA_MODES = {
                 CameraMode::FREE, CameraMode::STATIC, CameraMode::CCTV, CameraMode::FOLLOW};
             CameraSystem& cam = getCameraSystem(registry);
             const CameraMode cur = cam.getMode();
@@ -413,15 +413,15 @@ void PauseMenuContext::onSelect(int selected)
             else
             {
                 std::size_t idx = 0;
-                for (std::size_t i = 0; i < kModes.size(); ++i)
+                for (std::size_t i = 0; i < CAMERA_MODES.size(); ++i)
                 {
-                    if (kModes[i] == cur)
+                    if (CAMERA_MODES[i] == cur)
                     {
-                        idx = (i + 1) % kModes.size();
+                        idx = (i + 1) % CAMERA_MODES.size();
                         break;
                     }
                 }
-                cam.setMode(kModes[idx]);
+                cam.setMode(CAMERA_MODES[idx]);
             }
             int prevSel = selected;
             int prevScr = 0;
@@ -441,16 +441,16 @@ void PauseMenuContext::onSelect(int selected)
         break;
 
     case PauseMenuId::VIEW:
-        if (selected >= 0 && selected < static_cast<int>(kViewScenes.size()))
+        if (selected >= 0 && selected < static_cast<int>(VIEW_SCENES.size()))
         {
-            transitionFromPause(registry, kViewScenes[selected]);
+            transitionFromPause(registry, VIEW_SCENES[selected]);
         }
         break;
 
     case PauseMenuId::CUTSCENE:
-        if (selected >= 0 && selected < static_cast<int>(kCutsceneScenes.size()))
+        if (selected >= 0 && selected < static_cast<int>(CUTSCENE_SCENES.size()))
         {
-            transitionFromPause(registry, kCutsceneScenes[selected]);
+            transitionFromPause(registry, CUTSCENE_SCENES[selected]);
         }
         break;
 

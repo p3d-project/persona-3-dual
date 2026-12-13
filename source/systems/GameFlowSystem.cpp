@@ -131,7 +131,7 @@ struct GameFlowContext
         }
         else if (currentMenu == MainMenuId::LOAD_GAME)
         {
-            static constexpr etl::array<const char*, 6> kLevelScenes = {
+            static constexpr etl::array<const char*, 6> LEVEL_SCENES = {
                 "scenes/cutscene_1.bin",
                 "scenes/iwatodai_dorm.bin",
                 "scenes/iwatodai_streets.bin",
@@ -139,10 +139,10 @@ struct GameFlowContext
                 "scenes/paulownia_mall.bin",
                 "scenes/sign_contract.bin",
             };
-            if (selected >= 0 && selected < static_cast<int>(kLevelScenes.size()))
+            if (selected >= 0 && selected < static_cast<int>(LEVEL_SCENES.size()))
             {
                 aegis::audio::pauseAudio();
-                requestSceneTransition(*reg, kLevelScenes[static_cast<std::size_t>(selected)], 3277);
+                requestSceneTransition(*reg, LEVEL_SCENES[static_cast<std::size_t>(selected)], 3277);
             }
         }
     }
@@ -204,9 +204,9 @@ void bindMainMenuUI(entt::registry& registry, GameFlowContext& ctx)
     std::snprintf(buf,
                   sizeof(buf),
                   "Version %u.%u.%u",
-                  static_cast<unsigned>(gameVersion.majorVersion),
-                  static_cast<unsigned>(gameVersion.minorVersion),
-                  static_cast<unsigned>(gameVersion.patchVersion));
+                  static_cast<unsigned>(GAME_VERSION.majorVersion),
+                  static_cast<unsigned>(GAME_VERSION.minorVersion),
+                  static_cast<unsigned>(GAME_VERSION.patchVersion));
     ctx.versionString = buf;
     ctx.menuStack.clear();
     ctx.applyMainMenu(MainMenuId::ROOT, 0, 0);
@@ -353,9 +353,9 @@ void gameFlowSystem(entt::registry& registry)
         }
         else if (ev.eventId == "battle")
         {
-            static constexpr etl::array<const char*, 2> kParty = {"junpei", "yukari"};
-            static constexpr etl::array<const char*, 2> kEnemies = {"cowardly_maya", "merciless_maya"};
-            startBattle(registry, "player", kParty, kEnemies);
+            static constexpr etl::array<const char*, 2> DEMO_PARTY = {"junpei", "yukari"};
+            static constexpr etl::array<const char*, 2> DEMO_ENEMIES = {"cowardly_maya", "merciless_maya"};
+            startBattle(registry, "player", DEMO_PARTY, DEMO_ENEMIES);
         }
     }
 

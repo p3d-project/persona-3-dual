@@ -17,8 +17,8 @@
 namespace p3d
 {
 
-inline constexpr std::size_t maxBattleParticipants = 16;
-inline constexpr std::size_t maxBattleOptions = 16;
+inline constexpr std::size_t MAX_BATTLE_PARTICIPANTS = 16;
+inline constexpr std::size_t MAX_BATTLE_OPTIONS = 16;
 
 /**
  * @brief Active state-machine phase of the turn-based battle UI.
@@ -46,7 +46,7 @@ struct BattleContext
     BattlePhase phase = BattlePhase::INACTIVE;
     BattlePhase alertReturnPhase = BattlePhase::CHOOSE_ACTION;
 
-    etl::vector<entt::entity, maxBattleParticipants> turnOrder;
+    etl::vector<entt::entity, MAX_BATTLE_PARTICIPANTS> turnOrder;
     std::size_t currentTurnIndex = 0;
 
     int8_t pendingAction = -1; ///< 0 = Attack, 1 = Persona Skill.
@@ -61,10 +61,10 @@ struct BattleContext
 
     etl::string<48> headerText;
     etl::string<128> alertMessage;
-    etl::vector<etl::string<32>, maxBattleOptions> optionLabels;
-    etl::vector<entt::entity, maxBattleParticipants> targetEntities;
-    etl::vector<const P3D::Battle::SkillDef*, maxBattleOptions> skillOptions;
-    etl::vector<uint8_t, maxBattleOptions> personaIndices;
+    etl::vector<etl::string<32>, MAX_BATTLE_OPTIONS> optionLabels;
+    etl::vector<entt::entity, MAX_BATTLE_PARTICIPANTS> targetEntities;
+    etl::vector<const P3D::Battle::SkillDef*, MAX_BATTLE_OPTIONS> skillOptions;
+    etl::vector<uint8_t, MAX_BATTLE_OPTIONS> personaIndices;
 
     BattleResult result{};
 

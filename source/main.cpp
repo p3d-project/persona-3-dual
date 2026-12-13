@@ -35,7 +35,7 @@ constexpr uint16_t ndsRgb(uint8_t r, uint8_t g, uint8_t b)
     return static_cast<uint16_t>((r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10) | (1u << 15));
 }
 
-constexpr uint16_t kP3dAccentPalette[2] = {
+constexpr uint16_t P3D_ACCENT_PALETTE[2] = {
     ndsRgb(0, 202, 105), // Dual Green   (TextColor::ACCENT_1, slot 237)
     ndsRgb(18, 168, 88), // Dual Green 2 (TextColor::ACCENT_2, slot 238)
 };
@@ -82,7 +82,7 @@ int main(int argc, char* argv[])
     auto& registry = engine.registry();
 
     // Register Persona 3 Dual accent palette slots (Dual Green / Dual Green 2)
-    aegis::text::registerDefaultPalette(kP3dAccentPalette, 2, static_cast<uint8_t>(TextColor::ACCENT_1));
+    aegis::text::registerDefaultPalette(P3D_ACCENT_PALETTE, 2, static_cast<uint8_t>(TextColor::ACCENT_1));
 
     // Load data-driven FlatBuffers DBs
     p3d::db::loadAssetsDb(registry, engine.dataBasePath() + "db/assets_db.bin");
@@ -90,7 +90,7 @@ int main(int argc, char* argv[])
 
     // Initialize P3D domain hooks and save data
     p3d::initGameFlow(registry);
-    aegis::save::readSave(&saveData, gameVersion);
+    aegis::save::readSave(&saveData, GAME_VERSION);
 
     // Boot into Aegis Engine 2 data-driven initial scene
     requestSceneTransition(registry, "scenes/disclaimer.bin");
