@@ -18,7 +18,7 @@ if(EXISTS "${PAWN_ROOT}")
         $<BUILD_INTERFACE:${PAWN_ROOT}/include>
     )
 
-    target_compile_definitions(pawn_amx PUBLIC
+    target_compile_definitions(pawn_amx PRIVATE
         # TODO: See if the ARM assembly version of AMX is worth it...
         # AMX_ASM=1
         FIXEDPOINT
@@ -30,6 +30,13 @@ if(EXISTS "${PAWN_ROOT}")
         AMX_TOKENTHREADING
         AMX_NO_OVERLAY          # Overlay might not be needed??
         AMX_NATIVETABLE=nativeFuncs
+    )
+
+    target_compile_options(pawn_amx PRIVATE
+        -mthumb
+        -mcpu=arm946e-s+nofp
+        -ffunction-sections
+        -fdata-sections
     )
 
     # Suppress warnings from Pawn source code
