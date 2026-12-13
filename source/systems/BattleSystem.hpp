@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <array>
 #include <etl/vector.h>
+#include <memory>
 #include <nds.h>
 #include <string>
 
@@ -129,6 +130,7 @@ class BattleSystem : public ae::SystemRouter<BattleSystem, Event::ExecuteBattle>
     bool allOutAttackWasPossibleThisKnockDown = false;
 
     // Current battle data
+    etl::vector<std::unique_ptr<BattleParticipant>, 13> ownedParticipants;
     etl::vector<BattleParticipant*, 13> battleParticipants;
     etl::vector<Enemy*, 8> enemies;
     etl::vector<PartyMember*, 4> partyMembers;
