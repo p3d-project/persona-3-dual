@@ -148,8 +148,10 @@ target_link_options(p3d_arm9_elf PRIVATE
     -mthumb
     -mcpu=arm946e-s+nofp
     -Wl,-Map,${CMAKE_BINARY_DIR}/${P3D_NAME}.map
-    -specs=${P3D_SPECS_FILE}
 )
+if(NOT CMAKE_EXE_LINKER_FLAGS MATCHES "ds_arm9\\.specs")
+    target_link_options(p3d_arm9_elf PRIVATE -specs=${P3D_SPECS_FILE})
+endif()
 
 if(TARGET p3d_assets)
     add_dependencies(p3d_arm9_elf p3d_assets)

@@ -164,6 +164,37 @@ void applyNodeBust(entt::registry& registry, DialogueContext& ctx, std::int32_t 
     setUISpriteGroupItems(registry, "dialogue", "dialogue_bust", items, true);
 }
 
+void preloadDialogueBusts(const Types::DialogueGraph* graph)
+{
+    if (!graph || !graph->busts())
+    {
+        return;
+    }
+
+    etl::vector<etl::string_view, 32> paths;
+    for (flatbuffers::uoffset_t bIdx = 0; bIdx < graph->busts()->size() && !paths.full(); ++bIdx)
+    {
+        const auto* bust = graph->busts()->Get(bIdx);
+        if (!bust || !bust->sprites())
+        {
+            continue;
+        }
+        for (flatbuffers::uoffset_t sIdx = 0; sIdx < bust->sprites()->size() && !paths.full(); ++sIdx)
+        {
+            const auto* s = bust->sprites()->Get(sIdx);
+            if (s && s->asset_path() && s->asset_path()->size() > 0)
+            {
+                paths.emplace_back(s->asset_path()->c_str(), s->asset_path()->size());
+            }
+        }
+    }
+
+    if (!paths.empty())
+    {
+        preloadUISpriteGroupAssets(etl::span<const etl::string_view>(paths.data(), paths.size()));
+    }
+}
+
 void applyNodeToWidgets(entt::registry& registry, DialogueContext& ctx, const Types::DialogueNodeDef* node)
 {
     if (!node)
@@ -370,6 +401,8 @@ bool startDialogue(entt::registry& registry, const std::string& binPath)
         }
     }
 
+    preloadDialogueBusts(ctx.graph);
+
     if (auto* tree = getUIScreenTree(registry, "dialogue"))
     {
         ctx.panelHandle = tree->animator_.animate(ctx.panelOffsetY)
@@ -422,6 +455,10 @@ void dialogueSystem(entt::registry& registry)
 
     if (ctx->phase == DialoguePhase::OPENING)
     {
+        if (isUISpriteGroupPreloadDone())
+        {
+            finishUISpriteGroupPreload();
+        }
         setDialogueBoxOffsetY(registry, static_cast<int>(ctx->panelOffsetY));
         if (!ctx->panelHandle.isValid())
         {
