@@ -20,7 +20,7 @@
 namespace p3d
 {
 
-inline constexpr std::size_t maxDialogueChoices = 8;
+inline constexpr std::size_t MAX_DIALOGUE_CHOICES = 8;
 
 /**
  * @brief Lifecycle phase of the dialogue overlay.
@@ -49,8 +49,8 @@ struct DialogueContext
 
     etl::string<32> speakerText;
     etl::string<256> bodyText;
-    etl::vector<etl::string<64>, maxDialogueChoices> choiceLabels;
-    etl::vector<int32_t, maxDialogueChoices> choiceTargets;
+    etl::vector<etl::string<64>, MAX_DIALOGUE_CHOICES> choiceLabels;
+    etl::vector<int32_t, MAX_DIALOGUE_CHOICES> choiceTargets;
     bool showingChoices = false;
 
     ae::q20_12_t panelOffsetY{0};

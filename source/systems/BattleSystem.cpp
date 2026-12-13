@@ -138,7 +138,7 @@ const BattleActor* firstAliveParty(const entt::registry& registry, const BattleC
 
 BattleActor* pickRandomAliveParty(entt::registry& registry, const BattleContext& ctx)
 {
-    etl::vector<BattleActor*, maxBattleParticipants> alive;
+    etl::vector<BattleActor*, MAX_BATTLE_PARTICIPANTS> alive;
     for (entt::entity e : ctx.turnOrder)
     {
         if (auto* a = registry.try_get<BattleActor>(e); a && !a->isEnemy() && a->hp > 0 && !alive.full())

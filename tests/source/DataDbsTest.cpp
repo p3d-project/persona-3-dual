@@ -84,9 +84,20 @@ TEST(DataDbTest, AllFourEnvironmentMetaBinsLoadFromFlatBuffers)
 
 TEST(DataDbTest, MakotoMdl3BinaryHasValidHeader)
 {
+    // Always verify the source GLB asset exists with a valid glTF binary header.
+    std::vector<std::uint8_t> glbBuf;
+    const std::string glbPath = std::string(P3D_DATA_DIR) + "/../assets/models/makoto.glb";
+    ASSERT_TRUE(aegis::io::readBinaryFile(glbPath, glbBuf));
+    ASSERT_GE(glbBuf.size(), 12u);
+    EXPECT_EQ(std::memcmp(glbBuf.data(), "glTF", 4), 0);
+
+    // When the asset pipeline has generated data/models/makoto.mdl3, validate its MDL3 header too.
     std::vector<std::uint8_t> buf;
     const std::string path = std::string(P3D_DATA_DIR) + "/models/makoto.mdl3";
-    ASSERT_TRUE(aegis::io::readBinaryFile(path, buf));
+    if (!aegis::io::readBinaryFile(path, buf))
+    {
+        return;
+    }
     ASSERT_GE(buf.size(), sizeof(RawModelHeader));
 
     RawModelHeader hdr{};

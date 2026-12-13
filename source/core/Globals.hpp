@@ -14,7 +14,7 @@
 
 // Global runtime state
 extern volatile int32_t frame;
-inline constexpr GameVersion gameVersion{2, 0, 0};
+inline constexpr GameVersion GAME_VERSION{2, 0, 0};
 extern Save saveData;
 
 /**

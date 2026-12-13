@@ -195,7 +195,7 @@ ae::q20_12_t BattleCalcs::getLevelDifference(std::uint32_t attackerLevel, std::u
     std::int32_t diff = static_cast<std::int32_t>(attackerLevel) - static_cast<std::int32_t>(defenderLevel);
     diff = std::clamp(diff, std::int32_t{-13}, std::int32_t{10});
     /// offset so -13 is 0
-    return levelMultipliers[diff + 13];
+    return LEVEL_MULTIPLIERS[diff + 13];
 }
 
 ae::q20_12_t BattleCalcs::getAffinityMtpByValue(std::uint32_t affinity)
@@ -228,7 +228,7 @@ std::uint8_t BattleCalcs::getMagicBoostHeal(std::uint8_t magic)
 {
     std::uint8_t index = (magic > 0) ? static_cast<std::uint8_t>((magic - 1) / 5) : 0;
     index = std::clamp(index, std::uint8_t{0}, std::uint8_t{19});
-    return magicBoostTableHeal[index];
+    return MAGIC_BOOST_TABLE_HEAL[index];
 }
 
 TurnResult resolveAttackAction(BattleActor& user, BattleActor& target)

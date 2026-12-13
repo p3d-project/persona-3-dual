@@ -23,7 +23,7 @@ namespace p3d
 {
 namespace
 {
-constexpr int kDialogueBoxSpriteCount = 34;
+constexpr int DIALOGUE_BOX_SPRITE_COUNT = 34;
 
 void expandDialogueMarkup(etl::string_view input, etl::string<256>& out)
 {
@@ -59,7 +59,7 @@ void expandDialogueMarkup(etl::string_view input, etl::string<256>& out)
 void setDialogueBoxOffsetY(entt::registry& registry, int offsetY)
 {
     char idBuf[16];
-    for (int i = 0; i < kDialogueBoxSpriteCount; ++i)
+    for (int i = 0; i < DIALOGUE_BOX_SPRITE_COUNT; ++i)
     {
         std::snprintf(idBuf, sizeof(idBuf), "dlg_%d", i);
         if (auto* w = findUIWidget(registry, "dialogue", idBuf))
