@@ -131,6 +131,22 @@ if(P3D_RUN_SFX)
     endforeach()
 endif()
 
+p3d_group_enabled(models P3D_RUN_MODELS)
+
+if(P3D_RUN_MODELS)
+    file(GLOB MODEL_GLB_FILES "${ASSETS_DIR}/models/*.glb")
+    file(MAKE_DIRECTORY "${DATA_DIR}/models")
+    foreach(model_glb IN LISTS MODEL_GLB_FILES)
+        get_filename_component(model_name "${model_glb}" NAME_WE)
+        set(model_out_file "${DATA_DIR}/models/${model_name}.mdl3")
+
+        p3d_run(
+            WORKING_DIRECTORY "${ASSETS_DIR}/models"
+            COMMAND "${P3D_PYTHON_EXECUTABLE}" "${TOOLS_DIR}/converters/glb2anim_model.py" "${model_glb}" "${model_out_file}"
+        )
+    endforeach()
+endif()
+
 p3d_group_enabled(graphics P3D_RUN_GRAPHICS)
 
 if(P3D_RUN_GRAPHICS)
@@ -156,13 +172,12 @@ if(P3D_RUN_GRAPHICS)
         )
     endforeach()
 
-    # Environment/model texture paths resolve through IOManager's self-named fallback.
-    file(GLOB_RECURSE ENV_MODEL_PNG_FILES
+    # Environment texture paths resolve through IOManager's self-named fallback.
+    file(GLOB_RECURSE ENV_PNG_FILES
         "${ASSETS_DIR}/environments/*.png"
-        "${ASSETS_DIR}/models/*.png"
     )
 
-    foreach(png IN LISTS ENV_MODEL_PNG_FILES)
+    foreach(png IN LISTS ENV_PNG_FILES)
         file(RELATIVE_PATH rel "${ASSETS_DIR}" "${png}")
         get_filename_component(rel_dir "${rel}" DIRECTORY)
         get_filename_component(stem "${png}" NAME_WE)

@@ -46,6 +46,12 @@ endif()
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
+# Put GCC's own header folders in compile_commands.json, because clang-tidy
+# can't find them itself.
+if(P3D_BUILD_NDS)
+    set(CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES ${CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES})
+endif()
+
 file(GLOB_RECURSE P3D_GAME_HEADERS CONFIGURE_DEPENDS
     ${CMAKE_SOURCE_DIR}/source/*.h
     ${CMAKE_SOURCE_DIR}/source/*.hpp

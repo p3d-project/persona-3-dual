@@ -5,8 +5,8 @@
 #include "dialogueTypes_generated.h"
 #include "environmentTypes_generated.h"
 #include "mapTypes_generated.h"
-#include "modelMeta_generated.h"
 #include "scenes_generated.h"
+#include "types/ModelTypes.hpp"
 #include "ui/UI.hpp"
 #include "uiTypes_generated.h"
 #include "utils/FlatBufferLoader.hpp"
@@ -82,25 +82,22 @@ TEST(DataDbTest, AllFourEnvironmentMetaBinsLoadFromFlatBuffers)
     EXPECT_EQ(dorm->billboards()->Get(0)->tex_slot(), 31);
 }
 
-TEST(DataDbTest, MakotoModelMetaLoadsAndResolvesClips)
+TEST(DataDbTest, MakotoMdl3BinaryHasValidHeader)
 {
     std::vector<std::uint8_t> buf;
-    const std::string path = std::string(P3D_DATA_DIR) + "/models/makoto/makoto.meta.bin";
-    const auto* meta = aegis::io::loadFlatBuffer<Types::ModelMeta>(path, Types::VerifyModelMetaBuffer, buf);
-    ASSERT_NE(meta, nullptr);
-    EXPECT_STREQ(meta->name()->c_str(), "makoto");
-    ASSERT_EQ(meta->textures()->size(), 5u);
-    EXPECT_EQ(meta->textures()->Get(1)->width(), 64);
-    EXPECT_EQ(meta->textures()->Get(1)->height(), 32);
-    EXPECT_FALSE(meta->textures()->Get(1)->is_rgba());
+    const std::string path = std::string(P3D_DATA_DIR) + "/models/makoto.mdl3";
+    ASSERT_TRUE(aegis::io::readBinaryFile(path, buf));
+    ASSERT_GE(buf.size(), sizeof(RawModelHeader));
 
-    ASSERT_EQ(meta->clips()->size(), 24u);
-    const auto* walk = meta->clips()->LookupByKey("PLAYER_ROOT_MODEL_MOTION_0002");
-    ASSERT_NE(walk, nullptr);
-    EXPECT_EQ(walk->index(), 3);
-    const auto* idle = meta->clips()->LookupByKey("PLAYER_ROOT_MODEL_MOTION");
-    ASSERT_NE(idle, nullptr);
-    EXPECT_EQ(idle->index(), 0);
+    RawModelHeader hdr{};
+    std::memcpy(&hdr, buf.data(), sizeof(RawModelHeader));
+    EXPECT_EQ(std::memcmp(hdr.magic, "MDL3", 4), 0);
+    EXPECT_GT(hdr.nodeCount, 0u);
+    EXPECT_LE(hdr.nodeCount, MAX_NODES);
+    EXPECT_GT(hdr.texCount, 0u);
+    EXPECT_LE(hdr.texCount, MAX_TEXTURE_COUNT);
+    EXPECT_GT(hdr.animCount, 0u);
+    EXPECT_LE(hdr.animCount, MAX_ANIMATIONS);
 }
 
 TEST(DataDbTest, DemoDialogueGraphLoadsWithControlCodesAndBranches)
@@ -252,7 +249,7 @@ TEST(DataDbTest, AllElevenNativeAegisScenesLoadIntoECS)
         EXPECT_STREQ(moveCfg->collision_map_path()->c_str(), "maps/iwatodai_dorm_floor_1.bin");
         ASSERT_EQ(moveCfg->stairs()->size(), 3u);
         ASSERT_EQ(moveCfg->landings()->size(), 1u);
-        EXPECT_STREQ(animCfg->meta_file_path()->c_str(), "models/makoto/makoto.meta.bin");
+        EXPECT_STREQ(animCfg->model_file_path()->c_str(), "models/makoto.mdl3");
     }
     EXPECT_EQ(moveEntities, 1);
 

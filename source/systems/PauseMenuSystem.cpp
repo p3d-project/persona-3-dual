@@ -6,11 +6,12 @@
 
 #include "systems/PauseMenuSystem.hpp"
 #include "Scene.hpp"
-#include "controllers/AnimationController.hpp"
+#include "components/ModelAnimator.hpp"
 #include "core/Globals.hpp"
 #include "data/AudioDb.hpp"
 #include "hal/Input.hpp"
 #include "systems/AudioSystem.hpp"
+#include "systems/ModelAnimatorSystem.hpp"
 #include "systems/SaveSystem.hpp"
 #include "types/P3DAudioTypes.hpp"
 #include "ui/UI.hpp"
@@ -502,18 +503,19 @@ void PauseMenuContext::onSelect(int selected)
 
     case PauseMenuId::CHARACTER_ANIM:
     {
-        auto* animCtrl = AnimationController::getInstance();
-        animCtrl->stop();
         if (selected == 0)
         {
             Globals::enableCharacterAnim = !Globals::enableCharacterAnim;
         }
         else if (selected >= 1 && selected <= 24)
         {
-            animCtrl->set(selected - 1, true);
+            for (auto [entity, animator] : registry.view<aegis::components::ModelAnimator>().each())
+            {
+                (void)entity;
+                aegis::modelAnimator::switchAnimation(animator, static_cast<uint8_t>(selected - 1), true);
+            }
             Globals::enableCharacterAnim = false;
         }
-        animCtrl->play();
         break;
     }
 

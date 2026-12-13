@@ -32,6 +32,8 @@ jobs:
           key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
           restore-keys: pre-commit-${{ runner.os }}-
       - name: Run pre-commit
+        env:
+          SKIP: clang-tidy
         run: |
           python3 -m pip install --no-cache-dir pre-commit
           pre-commit run --all-files
@@ -162,6 +164,10 @@ jobs:
           path: ${{ github.workspace }}/build-version.txt
           retention-days: 1
 
+      # Install this branch's tools/requirements.txt
+      - name: Install Python requirements
+        run: /root/.venv/bin/pip install --no-cache-dir -r tools/requirements.txt
+
       # Primary build path during migration: CMake presets.
       # Print ccache stats after the build so cache effectiveness is visible
       # in the Actions log.
@@ -170,6 +176,14 @@ jobs:
           cmake --preset nds-release
           cmake --build --preset build-nds-sdcard -j"$(nproc)"
           ccache -s
+
+      # After the build, because the sources include generated headers.
+      - name: Lint game sources
+        run: >
+          /root/.venv/bin/run-clang-tidy.py -quiet
+          -clang-tidy-binary /root/.venv/bin/clang-tidy
+          -p out/build/nds-release
+          'source/'
 
       - name: Compress and Package Assets
         run: |
