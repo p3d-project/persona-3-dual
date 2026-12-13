@@ -6,7 +6,7 @@
 # ==========================================
 # Base stage - used by GitHub Actions CI and inherited by devcontainer
 # ==========================================
-FROM skylyrac/blocksds:dev-v1.23.0 AS base
+FROM skylyrac/blocksds:dev-v2.0.2 AS base
 
 LABEL maintainer="The P3D Project"
 LABEL description="Multi-platform build environment for Persona 3 Dual (NDS, PC, Web)"
