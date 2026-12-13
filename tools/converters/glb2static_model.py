@@ -4,6 +4,8 @@ import pygltflib
 import numpy as np
 
 from glb_utils import (
+    MAX_16_BIT_INT,
+    UNITS_PER_METER,
     get_prop,
     read_accessor_data,
     build_nds_display_list,
@@ -200,9 +202,11 @@ def parse_mesh(gltf, textures):
         gltf: The glTF object.
         textures: List of texture information.
     Returns:
-        A list of display lists for the mesh."""
+        A list of display lists for the mesh, and the factor the model was shrunk by
+        so it fits v16 (1.0 if it already fits)."""
     global_matrices = compute_global_matrices(gltf)
     tex_batches = {}
+    checked_skins = set()
 
     for node_index, node in enumerate(gltf.nodes):
         mesh_id = get_prop(node, "mesh", None)
@@ -211,6 +215,29 @@ def parse_mesh(gltf, textures):
 
         # Get the world matrix for this node so we can transform the mesh to world space
         world_matrix = global_matrices[node_index]
+
+        # glTF ignores a skinned mesh node's transform. If every joint's world matrix
+        # cancels its inverse bind matrix, the raw positions are the bind pose.
+        skin_id = get_prop(node, "skin", None)
+        if skin_id is not None:
+            world_matrix = np.eye(4)
+            if skin_id not in checked_skins:
+                checked_skins.add(skin_id)
+                skin = gltf.skins[skin_id]
+                joints = get_prop(skin, "joints", [])
+                ibm_accessor = get_prop(skin, "inverseBindMatrices", None)
+                ibms = (
+                    read_accessor_data(gltf, ibm_accessor).reshape(len(joints), 4, 4)
+                    if ibm_accessor is not None
+                    else np.tile(np.eye(4), (len(joints), 1, 1))
+                )
+                if not all(
+                    np.allclose(global_matrices[joint] @ ibm.T, np.eye(4), atol=1e-4)
+                    for joint, ibm in zip(joints, ibms)
+                ):
+                    print(
+                        f"  WARNING: Skin {skin_id} joints are not at their bind pose; using the raw vertex positions."
+                    )
 
         mesh = gltf.meshes[mesh_id]
 
@@ -233,7 +260,9 @@ def parse_mesh(gltf, textures):
                 else None
             )
 
-            world_positions = transform_positions(positions, world_matrix) * 160
+            world_positions = (
+                transform_positions(positions, world_matrix) * UNITS_PER_METER
+            )
             tex_slot, uvs = resolve_primitive_material(gltf, primitive)
 
             triangles = extract_primitive_triangles(
@@ -241,13 +270,29 @@ def parse_mesh(gltf, textures):
             )
             tex_batches.setdefault(tex_slot, []).extend(triangles)
 
+    # Shrink the whole model only if some coordinate would overflow v16
+    max_coord = max(
+        (
+            float(np.max(np.abs(v)))
+            for triangles in tex_batches.values()
+            for v_tri, _, _ in triangles
+            for v in v_tri
+        ),
+        default=0.0,
+    )
+    factor = min(1.0, MAX_16_BIT_INT / (4096.0 * max_coord)) if max_coord else 1.0
+
     # Build display lists for each texture batch
     sub_lists = []
     for tex_slot, triangles in tex_batches.items():
         tex_w = textures[tex_slot]["w"] if 0 <= tex_slot < len(textures) else 128
         tex_h = textures[tex_slot]["h"] if 0 <= tex_slot < len(textures) else 128
 
-        dl_words = build_nds_display_list(triangles, tex_w, tex_h)
+        scaled = [
+            ([v * factor for v in v_tri], uv_tri, col_tri)
+            for v_tri, uv_tri, col_tri in triangles
+        ]
+        dl_words = build_nds_display_list(scaled, tex_w, tex_h)
         sub_lists.append(
             {"texSlot": tex_slot, "dlSize": len(dl_words), "dlWords": dl_words}
         )
@@ -258,7 +303,7 @@ def parse_mesh(gltf, textures):
             "subListCount": len(sub_lists),
             "subLists": sub_lists,
         }
-    ]
+    ], factor
 
 
 def convert_glb_to_mdls(input_glb: str, output_path: str):
@@ -275,10 +320,11 @@ def convert_glb_to_mdls(input_glb: str, output_path: str):
     textures, images = construct_texture_table(gltf)
 
     # Parse Mesh hierarchy and construct display list
-    nodes = parse_mesh(gltf, textures)
+    nodes, factor = parse_mesh(gltf, textures)
 
     # Write to the MDL3 file
-    write_mdl_file(output_path, nodes, textures, images)
+    # The game multiplies by this to undo the shrink factor
+    write_mdl_file(output_path, nodes, textures, images, scale=1.0 / factor)
 
 
 if __name__ == "__main__":

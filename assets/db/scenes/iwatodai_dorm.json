@@ -83,8 +83,8 @@
         ]
       },
       "animation": {
-        "model_file_path": "models/makoto/makoto.bin",
-        "meta_file_path": "models/makoto/makoto.meta.bin",
+        "model_file_path": "models/makoto.mdl3",
+        "animated": true,
         "walk_clip_name": "PLAYER_ROOT_MODEL_MOTION_0002",
         "idle_clip_name": "PLAYER_ROOT_MODEL_MOTION",
         "walk_clip_index": 3,
