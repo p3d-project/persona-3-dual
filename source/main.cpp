@@ -1,22 +1,22 @@
 /**
  * @file    main.cpp
- * @brief   Persona 3 Dual Nintendo DS entry point and deterministic ECS main loop.
+ * @brief   Persona 3 Dual cross-platform entry point and deterministic ECS main loop.
  * @author  Taha Rashid (TheBossT910 / thebosst)
  */
 
-#include <cstdio>
-#include <nds.h>
-
+#ifdef AE_PLATFORM_NDS
 extern "C"
 {
 #include "soundbank_bin.h"
 }
+#endif
 
 #include "Engine.hpp"
 #include "Scene.hpp"
 #include "core/Globals.hpp"
 #include "data/AssetDb.hpp"
 #include "data/BattleDb.hpp"
+#include "hal/System.hpp"
 #include "systems/BattleSystem.hpp"
 #include "systems/DialogueSystem.hpp"
 #include "systems/GameFlowSystem.hpp"
@@ -60,22 +60,27 @@ void onPostScene(entt::registry& registry, ae::q20_12_t)
 } // namespace
 
 /**
- * @brief Nintendo DS application entry point initializing Aegis Engine, game DBs, and the ECS loop.
+ * @brief Cross-platform application entry point initializing Aegis Engine, game DBs, and the ECS loop.
  * @param argc Argument count passed by the loader.
  * @param argv Argument vector (argv[0] is used to derive the data directory when available).
  * @return Exit status code (0 on shutdown).
  */
 int main(int argc, char* argv[])
 {
-    aegis::Engine engine(argc, argv, {.soundbankBin = soundbank_bin});
+    aegis::EngineConfig config{};
+#ifdef AE_PLATFORM_NDS
+    config.soundbankBin = soundbank_bin;
+#endif
+
+    aegis::Engine engine(argc, argv, config);
     if (!engine.isReady())
     {
-        consoleDemoInit();
-        std::fprintf(stderr, "FAT initialization failed!\nPlease ensure the data folder or sdcard.img is accessible.");
-        while (1)
-        {
-            swiWaitForVBlank();
-        }
+#ifdef AE_PLATFORM_NDS
+        aegis::hal::fatalError("FAT initialization failed!\nPlease ensure sdcard.img or your SD card is accessible.");
+#else
+        aegis::hal::fatalError("SDL3 platform initialization failed!\nCheck video/graphics driver and data folder.");
+#endif
+        return 1;
     }
 
     gActiveEngine = &engine;

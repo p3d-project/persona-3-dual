@@ -3,10 +3,10 @@ name: Build ROM
 on:
   push:
     branches: [main, master]
-    paths-ignore: ['tools/**', 'docs/**', 'unistore/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
+    paths-ignore: ['docs/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
   pull_request:
     branches: [main, master]
-    paths-ignore: ['tools/**', 'docs/**', 'unistore/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
+    paths-ignore: ['docs/**', 'Dockerfile', '.dockerignore', '*.md', '**.md']
   workflow_dispatch:
 
 concurrency:
@@ -14,26 +14,36 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
-  pull-requests: read
+  contents: read
 
 jobs:
   # 1. Linting
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
-      - uses: pre-commit/action@v3.0.1
+      - name: Cache pre-commit environments
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+          restore-keys: pre-commit-${{ runner.os }}-
+      - name: Run pre-commit
         env:
           SKIP: clang-tidy
+        run: |
+          python3 -m pip install --no-cache-dir pre-commit
+          pre-commit run --all-files
 
   # 2. Containerized build
   build:
     needs: lint
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     # Run all steps directly inside custom compiler environment.
     container:
@@ -56,7 +66,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           lfs: false # Restored via cache below
@@ -82,7 +92,7 @@ jobs:
 
       - name: Cache Git LFS objects
         id: cache-lfs
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.git/lfs
           key: lfs-${{ runner.os }}-${{ steps.lfs-key.outputs.hash }}
@@ -112,7 +122,7 @@ jobs:
       # while restore-keys falls back to the most recent prior build so
       # unchanged translation units are still cache hits.
       - name: Cache ccache objects
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.ccache
           key: ccache-${{ runner.os }}-${{ github.sha }}
@@ -125,20 +135,6 @@ jobs:
           ccache -z  # Zero stats so per-run hit rate is visible in the log
 
       # --- 3. Build & compile ---
-      - name: Ensure required build tools are present
-        run: |
-          MISSING_PACKAGES=""
-          if ! command -v cmake >/dev/null 2>&1; then
-            MISSING_PACKAGES="${MISSING_PACKAGES} cmake"
-          fi
-          if ! command -v ninja >/dev/null 2>&1; then
-            MISSING_PACKAGES="${MISSING_PACKAGES} ninja-build"
-          fi
-          if [ -n "${MISSING_PACKAGES}" ]; then
-            apt-get update
-            apt-get install -y --no-install-recommends ${MISSING_PACKAGES}
-          fi
-
       - name: Generate version tag
         id: version
         if: github.event_name != 'pull_request'
@@ -162,7 +158,7 @@ jobs:
 
       - name: Upload version artifact
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-version
           path: ${{ github.workspace }}/build-version.txt
@@ -192,7 +188,14 @@ jobs:
       - name: Compress and Package Assets
         run: |
           zip sdcard.img.zip sdcard.img
-          zip -r data.zip data/
+          zip -r data.zip data/ -x '*.gitkeep' '*.sentinel' 'data/log.txt'
+
+      - name: Upload compiled data for multi-platform jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: p3d-compiled-data
+          path: ${{ github.workspace }}/data.zip
+          retention-days: 1
 
       # --- 4. Validate and publish ---
       - name: Validate Output
@@ -244,7 +247,7 @@ jobs:
       # and attaches all build artifacts in one action.
       - name: Create release
         if: github.ref_name == 'main'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: ${{ steps.version.outputs.release_name }}
@@ -254,3 +257,244 @@ jobs:
             persona-3-dual.nds
             sdcard.img.zip
             data.zip
+
+  # 3. Host Unit Tests (Game + Aegis Engine)
+  host-tests:
+    needs: lint
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/${{ github.repository }}/p3d-builder:latest
+      options: --user root
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - run: git config --global --add safe.directory '*'
+      - name: Build and run P3D & Aegis Engine host tests
+        run: |
+          cmake --preset host-debug
+          cmake --build --preset build-host-tests -j"$(nproc)"
+          ctest --preset test-host
+          cmake --preset aegis-engine-host-debug
+          cmake --build --preset build-aegis-engine-tests -j"$(nproc)"
+          ctest --preset test-aegis-engine-host
+
+  # 4. Native Linux PC Builds (x86_64 + ARM64)
+  build-linux:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-latest
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+            libxi-dev libxfixes-dev libxss-dev libwayland-dev libxkbcommon-dev \
+            libasound2-dev libpulse-dev libdbus-1-dev libudev-dev
+      - name: Configure and build ${{ matrix.name }}
+        run: |
+          cmake --preset pc-release -G Ninja
+          cmake --build --preset pc-release -j"$(nproc)"
+      - name: Upload ${{ matrix.name }} binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: p3d-bin-${{ matrix.name }}
+          path: out/build/pc-release/persona-3-dual-pc
+          retention-days: 1
+
+  # 4b. Native Windows x86_64 PC Build (MSVC)
+  build-windows:
+    needs: lint
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Configure and build windows-x86_64
+        run: |
+          cmake --preset pc-release
+          cmake --build --preset pc-release --config Release --parallel
+      - name: Upload windows-x86_64 binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: p3d-bin-windows-x86_64
+          path: out/build/pc-release/Release/persona-3-dual-pc.exe
+          retention-days: 1
+
+  # 5. Web (Emscripten + WebGL 2.0) + Live Per-PR Preview Deployment
+  build-web:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build
+      - name: Setup Emscripten SDK
+        uses: emscripten-core/setup-emsdk@v16
+      - name: Download compiled data
+        uses: actions/download-artifact@v8
+        with:
+          name: p3d-compiled-data
+          path: ${{ github.workspace }}
+      - name: Extract compiled data
+        run: unzip -oq data.zip
+      - name: Build WebAssembly bundle (Emscripten + SDL3)
+        run: |
+          cmake --preset web-release
+          cmake --build --preset web-release -j"$(nproc)"
+          mkdir -p web-dist
+          cp out/build/web-release/index.html out/build/web-release/index.js out/build/web-release/index.wasm web-dist/
+          test -f out/build/web-release/index.data && cp out/build/web-release/index.data web-dist/
+      - name: Upload Web bundle artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: p3d-web-dist
+          path: web-dist/
+          retention-days: 7
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: web-dist
+
+  deploy-web-preview:
+    needs: build-web
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      github.event_name == 'workflow_dispatch' ||
+      github.ref == 'refs/heads/main' ||
+      github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      pull-requests: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Web build to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Post or update sticky PR preview comment
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const prNumber = context.payload.pull_request.number;
+            const url = '${{ steps.deployment.outputs.page_url }}';
+            const marker = '<!-- p3d-web-preview -->';
+            const shortSha = context.sha.slice(0, 7);
+            const body = [
+              marker,
+              '### Playable Web Preview Ready',
+              '',
+              `**[Launch Live Web Preview](${url})**`,
+              '',
+              `- **Commit:** \`${shortSha}\``,
+              `- **Updated (UTC):** ${new Date().toISOString()}`,
+              '- **Controls:** Arrows / `W J K L` = D-Pad, `Z`/`Space` = A, `X`/`Backspace`/`Esc` = B, `S` = X (Pause), `A` = Y, `Q`/`E` = L/R, `Enter`/`P` = Start, `Tab` = Select, Click/Touch bottom screen'
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+                body
+              });
+            }
+
+  # 6. macOS Universal Build
+  build-macos:
+    needs: lint
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Configure and build macos-universal
+        run: |
+          cmake --preset pc-macos-universal
+          cmake --build --preset pc-macos-universal --parallel
+      - name: Upload macos-universal binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: p3d-bin-macos-universal
+          path: out/build/pc-macos-universal/persona-3-dual-pc
+          retention-days: 1
+
+  # 7. Package Self-Contained PC Bundles (Executable + Compiled /data)
+  package-pc:
+    needs: [build, build-linux, build-windows, build-macos]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-universal
+            bin: persona-3-dual-pc
+          - name: windows-x86_64
+            bin: persona-3-dual-pc.exe
+          - name: linux-x86_64
+            bin: persona-3-dual-pc
+          - name: linux-arm64
+            bin: persona-3-dual-pc
+    steps:
+      - name: Download compiled data
+        uses: actions/download-artifact@v8
+        with:
+          name: p3d-compiled-data
+          path: work
+      - name: Download ${{ matrix.name }} binary
+        uses: actions/download-artifact@v8
+        with:
+          name: p3d-bin-${{ matrix.name }}
+          path: bundle
+      - name: Assemble ready-to-run bundle
+        run: |
+          if [ "${{ matrix.bin }}" = "persona-3-dual-pc" ]; then
+            chmod +x "bundle/${{ matrix.bin }}"
+          fi
+          unzip -oq work/data.zip -d bundle
+          test -f bundle/data/db/assets_db.bin
+          test -f bundle/data/scenes/disclaimer.bin
+          ls -la bundle bundle/data
+      - name: Upload self-contained ${{ matrix.name }} artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: p3d-${{ matrix.name }}
+          path: bundle/
+          retention-days: 7

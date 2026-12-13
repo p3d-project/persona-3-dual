@@ -8,10 +8,8 @@
 #include "data/AudioDb.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
-#ifdef __NDS__
 #include "core/Logger.hpp"
 #include "utils/IOUtils.hpp"
-#endif
 
 namespace p3d::db
 {
@@ -22,9 +20,7 @@ bool loadAssetsDb(entt::registry& registry, const std::string& path)
     const auto* db = aegis::io::loadFlatBuffer<P3D::AssetsDb>(path, P3D::VerifyAssetsDbBuffer, buffer);
     if (!db)
     {
-#ifdef __NDS__
         logMessage(LogSeverity::ERROR, "Failed to load AssetsDb from: " + path);
-#endif
         return false;
     }
 
@@ -56,7 +52,6 @@ const P3D::AudioEntry* findAudioEntry(const entt::registry& registry, AudioType 
 }
 } // namespace
 
-#ifdef __NDS__
 std::string getAudioFilepath(const entt::registry& registry, AudioType type, int id)
 {
     const auto* entry = findAudioEntry(registry, type, id);
@@ -66,7 +61,6 @@ std::string getAudioFilepath(const entt::registry& registry, AudioType type, int
     }
     return aegis::io::getBasePath() + "music/" + entry->filename()->str() + ".qoa";
 }
-#endif
 
 ae::q20_12_t getLoopStart(const entt::registry& registry, AudioType type, int id)
 {

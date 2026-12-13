@@ -33,7 +33,15 @@ set(P3D_BLOCKSDS_LIBRARY_DIRS
 set(P3D_PROJECT_VENV_PYTHON "$ENV{HOME}/.venv/bin/python3")
 
 if(EXISTS "${P3D_PROJECT_VENV_PYTHON}")
-    set(Python3_EXECUTABLE "${P3D_PROJECT_VENV_PYTHON}" CACHE FILEPATH "Python interpreter for project tools" FORCE)
+    execute_process(
+        COMMAND "${P3D_PROJECT_VENV_PYTHON}" --version
+        RESULT_VARIABLE _P3D_VENV_PYTHON_RC
+        OUTPUT_QUIET
+        ERROR_QUIET
+    )
+    if(_P3D_VENV_PYTHON_RC EQUAL 0)
+        set(Python3_EXECUTABLE "${P3D_PROJECT_VENV_PYTHON}" CACHE FILEPATH "Python interpreter for project tools" FORCE)
+    endif()
 endif()
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
@@ -52,7 +60,7 @@ file(GLOB_RECURSE P3D_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/source/
 
 set(P3D_MAIN_CPP ${CMAKE_SOURCE_DIR}/source/main.cpp)
 
-if(P3D_BUILD_NDS)
+if(P3D_BUILD_NDS OR P3D_BUILD_PC OR P3D_BUILD_WEB)
     set(P3D_GAME_LIBRARY_SOURCES ${P3D_GAME_SOURCES})
     list(REMOVE_ITEM P3D_GAME_LIBRARY_SOURCES ${P3D_MAIN_CPP})
 else()
@@ -68,6 +76,13 @@ if(P3D_GAME_LIBRARY_SOURCES STREQUAL "")
 endif()
 
 set(AE_BUILD_NDS ${P3D_BUILD_NDS} CACHE BOOL "Build Aegis Engine NDS sources" FORCE)
+if(P3D_BUILD_PC OR P3D_BUILD_WEB)
+    set(AE_PLATFORM "SDL3" CACHE STRING "Target HAL platform" FORCE)
+elseif(P3D_BUILD_NDS)
+    set(AE_PLATFORM "NDS" CACHE STRING "Target HAL platform" FORCE)
+else()
+    set(AE_PLATFORM "NULL" CACHE STRING "Target HAL platform" FORCE)
+endif()
 set(AE_BUILD_DEMO_ROM OFF CACHE BOOL "Build standalone Aegis Engine demo ROM" FORCE)
 if(P3D_BUILD_AEGIS_ENGINE_TESTS)
     set(AE_BUILD_TESTS ON CACHE BOOL "Build Aegis Engine tests" FORCE)

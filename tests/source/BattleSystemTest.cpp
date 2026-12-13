@@ -2,6 +2,7 @@
 #include "data/AssetDb.hpp"
 #include "data/BattleDb.hpp"
 #include "ui/UI.hpp"
+#include "utils/IOUtils.hpp"
 #include "utils/MathUtils.hpp"
 
 #include <cstdint>
@@ -33,10 +34,17 @@ class BattleSystemTest : public ::testing::Test
   protected:
     void SetUp() override
     {
+        prevBasePath = aegis::io::getBasePath();
+        aegis::io::setBasePath(std::string(P3D_DATA_DIR) + "/");
         ASSERT_TRUE(p3d::db::loadAssetsDb(reg, std::string(P3D_DATA_DIR) + "/db/assets_db.bin"));
         ASSERT_TRUE(p3d::db::loadBattleDb(reg, std::string(P3D_DATA_DIR) + "/db/battle_db.bin"));
         ASSERT_TRUE(loadUIScreen(reg, "battle_menu", std::string(P3D_DATA_DIR) + "/ui/battle_menu.bin"));
         ASSERT_TRUE(loadUIScreen(reg, "menu_hud", std::string(P3D_DATA_DIR) + "/ui/menu_hud.bin"));
+    }
+
+    void TearDown() override
+    {
+        aegis::io::setBasePath(prevBasePath);
     }
 
     p3d::BattleContext& ctx()
@@ -58,6 +66,7 @@ class BattleSystemTest : public ::testing::Test
     }
 
     entt::registry reg;
+    std::string prevBasePath;
 };
 } // namespace
 

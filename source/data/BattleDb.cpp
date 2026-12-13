@@ -7,7 +7,7 @@
 #include "data/BattleDb.hpp"
 #include "utils/FlatBufferLoader.hpp"
 
-#ifdef __NDS__
+#if defined(AE_PLATFORM_NDS) || defined(AE_PLATFORM_SDL3)
 #include "core/Logger.hpp"
 #endif
 
@@ -20,7 +20,7 @@ bool loadBattleDb(entt::registry& registry, const std::string& path)
     const auto* db = aegis::io::loadFlatBuffer<P3D::Battle::BattleDb>(path, P3D::Battle::VerifyBattleDbBuffer, buffer);
     if (!db)
     {
-#ifdef __NDS__
+#if defined(AE_PLATFORM_NDS) || defined(AE_PLATFORM_SDL3)
         logMessage(LogSeverity::ERROR, "Failed to load BattleDb from: " + path);
 #endif
         return false;

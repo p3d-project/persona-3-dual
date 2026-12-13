@@ -10,6 +10,7 @@
 #include "ui/UI.hpp"
 #include "uiTypes_generated.h"
 #include "utils/FlatBufferLoader.hpp"
+#include "utils/IOUtils.hpp"
 
 #include <entt/entt.hpp>
 #include <gtest/gtest.h>
@@ -33,8 +34,11 @@ TEST(DataDbTest, AssetsDbLoadsAndResolvesKeys)
     EXPECT_EQ(tightrope->loop_start_raw(), 73572);
     EXPECT_EQ(tightrope->loop_end_raw(), 270672);
 
+    const std::string prevBasePath = aegis::io::getBasePath();
+    aegis::io::setBasePath(std::string(P3D_DATA_DIR) + "/");
     EXPECT_EQ(getAudioFilepath(reg, AudioType::MENU, static_cast<int>(MenuAudio::TIGHTROPE)),
               std::string(P3D_DATA_DIR) + "/music/menus/title/tightrope.qoa");
+    aegis::io::setBasePath(prevBasePath);
     EXPECT_EQ(getLoopStart(reg, AudioType::MENU, static_cast<int>(MenuAudio::TIGHTROPE)).raw_value(), 73572);
     EXPECT_EQ(getLoopEnd(reg, AudioType::MENU, static_cast<int>(MenuAudio::TIGHTROPE)).raw_value(), 270672);
 

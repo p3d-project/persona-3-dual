@@ -6,7 +6,7 @@
 
 #pragma once
 
-#ifdef __NDS__
+#ifdef AE_PLATFORM_NDS
 extern "C"
 {
 #include "soundbank.h"
