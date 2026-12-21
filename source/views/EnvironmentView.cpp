@@ -294,6 +294,8 @@ ViewState EnvironmentView::update()
             // ShowMenu clears textSub, so show the screen after it to keep the text displayed
             ae::broadcastEvent(Event::ShowMenu{pauseMenuCmpt});
             ae::broadcastEvent(Event::ShowScreen{pauseMenuScreen});
+
+            sfxCmpt->playSFX(SFX::MENU_OPEN, 255, 128);
         }
 
         const bool alertDisplayed = pauseMenuCmpt->isAlertDisplayed();
@@ -321,6 +323,8 @@ ViewState EnvironmentView::update()
             prevAlertActive = false;
             textSub->clearScreen();
             pauseMenuScreen->cancelAnimation();
+
+            sfxCmpt->playSFX(SFX::MENU_CLOSE, 255, 128);
 
             ae::broadcastEvent(Event::HideAllMenus{});
 
@@ -499,6 +503,7 @@ void EnvironmentView::cleanup()
         textSubOptions = nullptr;
         modelCmpt = nullptr;
         musicCmpt = nullptr;
+        sfxCmpt = nullptr;
     }
 
     // entity

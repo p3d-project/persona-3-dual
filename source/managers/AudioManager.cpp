@@ -24,6 +24,12 @@ void AudioManager::init()
 
     // initialize maxmod (for sfx)
     mmInitDefaultMem((mm_addr)soundbank_bin);
+
+    // load every SFX up front.
+    for (mm_word i = 0; i < MSL_NSAMPS; ++i)
+    {
+        mmLoadEffect(i);
+    }
 }
 
 void AudioManager::process()
@@ -331,11 +337,6 @@ void AudioManager::stopAudio()
 
     mmStreamClose();
     isAudioRegistered = false;
-}
-
-void AudioManager::registerSFX(SFX sfx)
-{
-    mmLoadEffect((int)sfx);
 }
 
 void AudioManager::playSFX(SFX sfx, int volume, int panning)

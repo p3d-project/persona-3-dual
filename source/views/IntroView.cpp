@@ -163,8 +163,6 @@ void IntroView::init()
     graphics->unloadGraphic(logoRight);
 
     // point to music
-    sfxCmpt->registerSFX(SFX::SFX_0);
-    sfxCmpt->registerSFX(SFX::SFX_2);
     musicCmpt->registerMusic(AudioType::MENU, MenuAudio::TIGHTROPE);
 
     // hide sub screen text and attribution text layer
@@ -228,13 +226,13 @@ ViewState IntroView::update()
         // transition to menu state on any input
         if ((systemKeysDown & KEY_A) || (systemKeysDown & KEY_START) || (systemKeysDown & KEY_TOUCH))
         {
-            sfxCmpt->playSFX(SFX::SFX_2, 255, 128);
+            sfxCmpt->playSFX(SFX::SELECT, 255, 128);
             nextViewState = ViewState::MAIN_MENU;
             transitionTriggered = true;
         }
         else if (systemKeysDown & KEY_B)
         {
-            sfxCmpt->playSFX(SFX::SFX_0, 255, 128);
+            sfxCmpt->playSFX(SFX::CANCEL, 255, 128);
             nextViewState = ViewState::INTRO_VIDEO;
             transitionTriggered = true;
         }
