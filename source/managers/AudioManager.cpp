@@ -14,16 +14,12 @@ extern "C"
 
 void AudioManager::init()
 {
-    // initialize maxmod (for audio)
-    mm_ds_system sys;
-    sys.mod_count = 0;
-    sys.samp_count = 0;
-    sys.mem_bank = 0;
-    mmInit(&sys);
+    // initialize maxmod (for audio and sfx)
+    if (!mmInitDefaultMem((mm_addr)soundbank_bin))
+    {
+        logMessage(LogSeverity::FATAL, "Failed to initialize Maxmod");
+    }
     isAudioRegistered = false;
-
-    // initialize maxmod (for sfx)
-    mmInitDefaultMem((mm_addr)soundbank_bin);
 }
 
 void AudioManager::process()
