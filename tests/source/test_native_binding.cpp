@@ -348,6 +348,53 @@ consteval bool verifyConstexprCellRefAndStringHelpers()
         return false;
     }
 
+    // Empty output buffer fails loudly with TooLong and resets outLen
+    const std::array<cell, 1> emptyCell{0};
+    outLen = 77;
+    const auto emptyOutRes = pawn_bindings::detail::scanAmxString(emptyCell, etl::span<char>{}, &outLen);
+    if (emptyOutRes.has_value() || emptyOutRes.error() != pawn_bindings::detail::StringReadError::TooLong ||
+        outLen != 0u)
+    {
+        return false;
+    }
+
+    // Empty source span fails with Unterminated, NUL-terminates out, and resets outLen
+    std::array<char, 2> emptySrcOut{'x', 'y'};
+    outLen = 77;
+    const auto emptySrcRes = pawn_bindings::detail::scanAmxString(etl::span<const cell>{}, emptySrcOut, &outLen);
+    if (emptySrcRes.has_value() || emptySrcRes.error() != pawn_bindings::detail::StringReadError::Unterminated ||
+        outLen != 0u || emptySrcOut[0] != '\0')
+    {
+        return false;
+    }
+
+    // 1-byte output buffer holds empty string "" cleanly and rejects non-empty strings
+    std::array<char, 1> oneByteOut{'z'};
+    const auto oneByteOk = pawn_bindings::detail::scanAmxString(emptyCell, oneByteOut, &outLen);
+    if (!oneByteOk.has_value() || oneByteOk.begin() == nullptr || !oneByteOk.begin()->empty() || outLen != 0u ||
+        oneByteOut[0] != '\0')
+    {
+        return false;
+    }
+    const std::array<cell, 2> singleCharCell{'A', 0};
+    oneByteOut[0] = 'z';
+    const auto oneByteFail = pawn_bindings::detail::scanAmxString(singleCharCell, oneByteOut, &outLen);
+    if (oneByteFail.has_value() || oneByteFail.error() != pawn_bindings::detail::StringReadError::TooLong ||
+        outLen != 0u || oneByteOut[0] != '\0')
+    {
+        return false;
+    }
+
+    // Packed overflow mid-cell writes prefix, NUL-terminates, and records decoded length
+    const std::array<cell, 2> packedAbcd{static_cast<cell>(0x41424344u), 0};
+    std::array<char, 3> packedShortOut{'x', 'x', 'x'};
+    const auto packedOverflow = pawn_bindings::detail::scanAmxString(packedAbcd, packedShortOut, &outLen);
+    if (packedOverflow.has_value() || packedOverflow.error() != pawn_bindings::detail::StringReadError::TooLong ||
+        outLen != 2u || packedShortOut[0] != 'A' || packedShortOut[1] != 'B' || packedShortOut[2] != '\0')
+    {
+        return false;
+    }
+
     return true;
 }
 static_assert(verifyConstexprCellRefAndStringHelpers());

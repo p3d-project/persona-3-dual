@@ -23,12 +23,15 @@ if(EXISTS "${PAWN_ROOT}")
         $<$<AND:$<PLATFORM_ID:Linux>,$<NOT:$<BOOL:${P3D_BUILD_NDS}>>>:$<BUILD_INTERFACE:${PAWN_ROOT}/linux>>
     )
 
+    target_compile_definitions(pawn_amx PUBLIC
+        PAWN_CELL_SIZE=32
+        HAVE_STDINT_H=1
+    )
+
     target_compile_definitions(pawn_amx PRIVATE
         # TODO: See if the ARM assembly version of AMX is worth it...
         # AMX_ASM=1
         FIXEDPOINT
-        PAWN_CELL_SIZE=32
-        HAVE_STDINT_H=1
         AMX_ANSIONLY            # UTF-8 strings
         AMX_NODYNALOAD          # Disable dynamic loading
         AMX_NOPROPLIST          # Reduce unnecessary mallocs
@@ -37,12 +40,14 @@ if(EXISTS "${PAWN_ROOT}")
         $<$<BOOL:${P3D_BUILD_NDS}>:AMX_NATIVETABLE=nativeFuncs>
     )
 
-    target_compile_options(pawn_amx PRIVATE
-        -mthumb
-        -mcpu=arm946e-s+nofp
-        -ffunction-sections
-        -fdata-sections
-    )
+    if(P3D_BUILD_NDS)
+        target_compile_options(pawn_amx PRIVATE
+            -mthumb
+            -mcpu=arm946e-s+nofp
+            -ffunction-sections
+            -fdata-sections
+        )
+    endif()
 
     # Suppress warnings from Pawn source code
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")

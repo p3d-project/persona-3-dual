@@ -181,6 +181,66 @@ enum class StringReadError : std::uint8_t
 }
 
 /**
+ * @brief Decoded prefix length and optional error from scanning packed or unpacked AMX string cells.
+ */
+struct AmxScanResult
+{
+    std::size_t len = 0;
+    etl::optional<StringReadError> error = StringReadError::Unterminated;
+};
+
+/**
+ * @brief Decodes packed AMX cells (4 characters per 32-bit cell) into @p payload without a trailing NUL.
+ */
+[[nodiscard]] constexpr AmxScanResult scanPackedAmxString(etl::span<const cell> src, etl::span<char> payload)
+{
+    constexpr int kTopByteShift = static_cast<int>(sizeof(cell) - 1) * CHAR_BIT;
+    std::size_t len = 0;
+
+    for (cell cur : src)
+    {
+        for (int shift = kTopByteShift; shift >= 0; shift -= CHAR_BIT)
+        {
+            const char chr = static_cast<char>(static_cast<ucell>(cur) >> shift);
+            if (chr == '\0')
+            {
+                return {.len = len, .error = etl::nullopt};
+            }
+            if (len == payload.size())
+            {
+                return {.len = len, .error = StringReadError::TooLong};
+            }
+            payload[len++] = chr;
+        }
+    }
+
+    return {.len = len, .error = StringReadError::Unterminated};
+}
+
+/**
+ * @brief Decodes unpacked AMX cells (1 character per cell) into @p payload without a trailing NUL.
+ */
+[[nodiscard]] constexpr AmxScanResult scanUnpackedAmxString(etl::span<const cell> src, etl::span<char> payload)
+{
+    std::size_t len = 0;
+
+    for (cell curCell : src)
+    {
+        if (curCell == 0)
+        {
+            return {.len = len, .error = etl::nullopt};
+        }
+        if (len == payload.size())
+        {
+            return {.len = len, .error = StringReadError::TooLong};
+        }
+        payload[len++] = static_cast<char>(curCell);
+    }
+
+    return {.len = len, .error = StringReadError::Unterminated};
+}
+
+/**
  * @brief Decodes a packed or unpacked AMX string from @p src into @p out.
  *
  * Always writes a NUL terminator into @p out when @p out is non-empty, even on failure.
@@ -197,81 +257,39 @@ constexpr etl::expected<etl::string_view, StringReadError> scanAmxString(etl::sp
                                                                          etl::span<char> out,
                                                                          std::size_t* outWrittenLen = nullptr)
 {
-    if (outWrittenLen != nullptr)
-    {
-        *outWrittenLen = 0;
-    }
     if (out.empty())
     {
+        if (outWrittenLen != nullptr)
+        {
+            *outWrittenLen = 0;
+        }
         return etl::unexpected(StringReadError::TooLong);
     }
 
-    std::size_t len = 0;
-    const std::size_t maxOut = out.size() - 1;
-
-    auto err = [&](StringReadError status) -> etl::expected<etl::string_view, StringReadError>
+    AmxScanResult result{};
+    if (!src.empty())
     {
-        out[len] = '\0';
-        if (outWrittenLen != nullptr)
+        const etl::span<char> payload{out.data(), out.size() - 1};
+        if (isPackedAmxString(src))
         {
-            *outWrittenLen = len;
+            result = scanPackedAmxString(src, payload);
         }
-        return etl::unexpected(status);
-    };
-
-    auto okay = [&]() -> etl::expected<etl::string_view, StringReadError>
-    {
-        out[len] = '\0';
-        if (outWrittenLen != nullptr)
+        else
         {
-            *outWrittenLen = len;
+            result = scanUnpackedAmxString(src, payload);
         }
-        return etl::string_view{out.data(), len};
-    };
-
-    if (src.empty())
-    {
-        return err(StringReadError::Unterminated);
     }
 
-    // Packed cell scanning
-    if (isPackedAmxString(src))
+    out[result.len] = '\0';
+    if (outWrittenLen != nullptr)
     {
-        constexpr int kTopByteShift = static_cast<int>(sizeof(cell) - 1) * CHAR_BIT;
-        for (cell cur : src)
-        {
-            for (int shift = kTopByteShift; shift >= 0; shift -= CHAR_BIT)
-            {
-                const char chr = static_cast<char>(static_cast<ucell>(cur) >> shift);
-                if (chr == '\0')
-                {
-                    return okay();
-                }
-                if (len == maxOut)
-                {
-                    return err(StringReadError::TooLong);
-                }
-                out[len++] = chr;
-            }
-        }
-
-        return err(StringReadError::Unterminated);
+        *outWrittenLen = result.len;
     }
-
-    // Unpacked String Scanning
-    for (cell curCell : src)
+    if (result.error.has_value())
     {
-        if (curCell == 0)
-        {
-            return okay();
-        }
-        if (len == maxOut)
-        {
-            return err(StringReadError::TooLong);
-        }
-        out[len++] = static_cast<char>(curCell);
+        return etl::unexpected(*result.error);
     }
-    return err(StringReadError::Unterminated);
+    return etl::string_view{out.data(), result.len};
 }
 
 /**
