@@ -11,7 +11,7 @@ extern "C"
 /**
  * @brief QOA audio stream data
  */
-struct qoaplay_desc
+struct QoaPlayDesc
 {
     qoa_desc info;
     FILE* file;
@@ -31,7 +31,9 @@ struct qoaplay_desc
  */
 enum class SFX
 {
-    SFX_0 = SFX_CANCEL,
-    SFX_1 = SFX_MENU,
-    SFX_2 = SFX_SELECT
+    CANCEL = SFX_CANCEL,
+    NAVIGATION = SFX_NAVIGATION,
+    SELECT = SFX_SELECT,
+    MENU_OPEN = SFX_MENU_OPEN,
+    MENU_CLOSE = SFX_MENU_CLOSE
 };

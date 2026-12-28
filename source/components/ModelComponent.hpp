@@ -6,6 +6,8 @@
  */
 
 #pragma once
+#include "components/ModelAnimatorComponent.hpp"
+#include "components/MovementComponent.hpp"
 #include "managers/RenderManager.hpp"
 #include "types/aeTypes.hpp"
 
@@ -16,7 +18,7 @@
 class ModelComponent : public ae::Component
 {
   public:
-    static constexpr ae::ComponentTypeID TYPE_ID = static_cast<ae::ComponentTypeID>(ComponentType::Model);
+    static constexpr ae::ComponentTypeID TYPE_ID = static_cast<ae::ComponentTypeID>(ComponentType::MODEL);
 
     void init() override
     {
@@ -40,14 +42,32 @@ class ModelComponent : public ae::Component
     /**
      * @brief Loads a mesh from a file into memory.
      * @param meshFilePath The path to the mesh file to load.
+     * @param animated Whether the mesh is animated or static. Defaults to false.
      * @return true if the mesh was successfully loaded, false otherwise.
+     * @note If the animated parameter does not match the actual mesh type, the function will return false and not load the mesh.
      */
-    bool loadMesh(std::string* meshFilePath);
+    bool loadMesh(std::string* meshFilePath, bool animated = false);
 
     /**
      * @brief Draws the loaded mesh to the screen.
      */
-    void drawMesh();
+    void drawModel();
+
+    /**
+     * @brief Set the pointer to the MovementComponent for this entity
+     *
+     * @param movementComponent The movement component to use for this entity.
+     * @note This is built around the animated player model and is likely to be changed in the future. If there is no movement
+     * component, the model will be drawn at the origin (0, 0, 0)
+     */
+    void setMovementComponent(MovementComponent* movementComponent);
+
+    /**
+     * @brief Get the Animator Component object
+     *
+     * @return ModelAnimatorComponent* The associated ModelAnimatorComponent
+     */
+    ModelAnimatorComponent* getAnimatorComponent();
 
   protected:
     void submitToManager() override
@@ -56,8 +76,12 @@ class ModelComponent : public ae::Component
 
   private:
     std::unique_ptr<MDL3Model> model;
+    std::unique_ptr<ModelAnimatorComponent> animator;
 
     RenderManager& render = RenderManager::getInstance();
+    bool isAnimated = false;
+    MathManager& math = MathManager::getInstance();
+    MovementComponent* movement = nullptr;
 
     /**
      * @brief Loads a texture header from the file buffer into memory.
@@ -75,4 +99,23 @@ class ModelComponent : public ae::Component
      * @note The function allocates a 32-bit aligned buffer for the GPU upload and frees it after use.
      */
     bool loadTexture(FILE* f, MDL3Texture& tex);
+
+    /**
+     * @brief Builds the node hierarchy for the loaded model, establishing parent-child relationships between nodes.
+     *
+     * @param model The model for which to build the node hierarchy.
+     */
+    inline void buildNodeHierarchy(MDL3Model& model);
+
+    /// @brief Draws the model to the screen without any animation
+    void drawModelStatic();
+    /// @brief Draws the model to the screen with animations
+    void drawModelAnimated();
+
+    /**
+     * @brief Recursively draws a node and its children, applying transformations from the nodes and their animations.
+     *
+     * @param nodeIndex The node to render
+     */
+    void drawNodeRecursive(uint8_t nodeIndex);
 };

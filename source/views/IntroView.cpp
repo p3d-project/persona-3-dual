@@ -119,7 +119,7 @@ void IntroView::init()
     dmaCopy(skySub.pal, &VRAM_H_EXT_PALETTE[1][0], skySub.palLen);
 
     // configure text component
-    text->configureText(TextConfig(textVideoBufferSub, &FONT_NAME, FONT_SIZE));
+    text->configureText(TextConfig(textVideoBufferSub, &fontName, fontSize));
 
     // map vram to extended palette
     vramSetBankE(VRAM_E_BG_EXT_PALETTE);
@@ -163,8 +163,6 @@ void IntroView::init()
     graphics->unloadGraphic(logoRight);
 
     // point to music
-    sfxCmpt->registerSFX(SFX::SFX_0);
-    sfxCmpt->registerSFX(SFX::SFX_2);
     musicCmpt->registerMusic(AudioType::MENU, MenuAudio::TIGHTROPE);
 
     // hide sub screen text and attribution text layer
@@ -228,13 +226,13 @@ ViewState IntroView::update()
         // transition to menu state on any input
         if ((systemKeysDown & KEY_A) || (systemKeysDown & KEY_START) || (systemKeysDown & KEY_TOUCH))
         {
-            sfxCmpt->playSFX(SFX::SFX_2, 255, 128);
+            sfxCmpt->playSFX(SFX::SELECT, 255, 128);
             nextViewState = ViewState::MAIN_MENU;
             transitionTriggered = true;
         }
         else if (systemKeysDown & KEY_B)
         {
-            sfxCmpt->playSFX(SFX::SFX_0, 255, 128);
+            sfxCmpt->playSFX(SFX::CANCEL, 255, 128);
             nextViewState = ViewState::INTRO_VIDEO;
             transitionTriggered = true;
         }
@@ -358,7 +356,7 @@ ViewState IntroView::update()
             animateText = true;
             REG_BLDCNT_SUB = BLEND_ALPHA | BLEND_SRC_BG3 | BLEND_DST_BG0 | BLEND_DST_BG1 | BLEND_DST_BACKDROP;
             REG_BLDALPHA_SUB = textAlpha | ((16 - textAlpha) << 8);
-            text->drawText("\xFF\x02\x01Press Any Button", 35, 82, TextColor::White);
+            text->drawText("\xFF\x02\x01Press Any Button", 35, 82, TextColor::WHITE);
         }
 
         // setup blending for overlay

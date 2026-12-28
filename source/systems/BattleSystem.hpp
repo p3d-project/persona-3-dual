@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <array>
 #include <etl/vector.h>
+#include <memory>
 #include <nds.h>
 #include <string>
 
@@ -99,7 +100,7 @@ class BattleSystem : public ae::SystemRouter<BattleSystem, Event::ExecuteBattle>
 
   private:
     friend class Singleton<BattleSystem>;
-    BattleSystem() : SystemRouter(kBattleSystemRouterID)
+    BattleSystem() : SystemRouter(BATTLE_SYSTEM_ROUTER_ID)
     {
     }
 
@@ -124,17 +125,18 @@ class BattleSystem : public ae::SystemRouter<BattleSystem, Event::ExecuteBattle>
     PersonaBase* personaBeforeSwitch = nullptr;
 
     std::string pendingAlert;
-    BattlePhase alertReturnPhase = BattlePhase::Done;
+    BattlePhase alertReturnPhase = BattlePhase::DONE;
 
     bool allOutAttackWasPossibleThisKnockDown = false;
 
     // Current battle data
+    etl::vector<std::unique_ptr<BattleParticipant>, 13> ownedParticipants;
     etl::vector<BattleParticipant*, 13> battleParticipants;
     etl::vector<Enemy*, 8> enemies;
     etl::vector<PartyMember*, 4> partyMembers;
     Player* player = nullptr;
 
-    BattleStartCondition battleStartCondition = BattleStartCondition::Even;
+    BattleStartCondition battleStartCondition = BattleStartCondition::EVEN;
 
     // Actions
     AttackAction attack;

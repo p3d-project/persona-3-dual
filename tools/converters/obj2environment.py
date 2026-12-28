@@ -32,8 +32,15 @@ BLOCK_RE = re.compile(
 
 
 def _format_cpp_h_files(paths: list[str]) -> None:
-    clang_format = shutil.which("clang-format")
+    clang_format = shutil.which(
+        "clang-format", path=os.path.dirname(sys.executable)
+    ) or shutil.which("clang-format")
     if clang_format is None:
+        print(
+            "Warning: clang-format not found; generated files are not formatted. "
+            "Install tools/requirements.txt.",
+            file=sys.stderr,
+        )
         return
     inputs = [p for p in paths if os.path.exists(p)]
     if not inputs:
@@ -46,6 +53,10 @@ def _format_cpp_h_files(paths: list[str]) -> None:
 
 def sanitize(name):
     return re.sub(r"[^a-zA-Z0-9_]", "_", name)
+
+
+def entry_symbol(base_name):
+    return f"{base_name.upper()}_ENVIRONMENT_DB_ENTRY"
 
 
 def escape_c_string(s):
@@ -378,7 +389,7 @@ def generate_entry_block(
     n_tex = len(dl_groups)
     textures_symbol = "NULL"
     if n_tex > 0:
-        textures_symbol = f"{base_name}_textures"
+        textures_symbol = f"{base_name.upper()}_TEXTURES"
         lines.append(f"static const EnvironmentTexture {textures_symbol}[{n_tex}] = {{")
         for tex_key, _, tw, th in dl_groups:
             if tex_key == "__no_texture__":
@@ -395,7 +406,7 @@ def generate_entry_block(
     n_bb = len(billboards)
     billboards_symbol = "NULL"
     if n_bb > 0:
-        billboards_symbol = f"{base_name}_billboards"
+        billboards_symbol = f"{base_name.upper()}_BILLBOARDS"
         lines.append(f"static const BillboardData {billboards_symbol}[{n_bb}] = {{")
         for b in billboards:
             name = escape_c_string(b.get("name") or "")
@@ -418,7 +429,7 @@ def generate_entry_block(
         lines.append("")
 
     # EnvironmentDbEntry
-    lines.append(f"const EnvironmentDbEntry {base_name}EnvironmentDbEntry = {{")
+    lines.append(f"const EnvironmentDbEntry {entry_symbol(base_name)} = {{")
     lines.append(f'    "{base_name}",')
     lines.append(f'    "{bin_runtime_path}",')
 
@@ -437,7 +448,7 @@ def generate_entry_block(
 
 def update_environment_db(db_path, base_name, new_block, struct_header):
     """Insert or replace this environment's block in environmentDb.cpp, then
-    regenerate the g_environmentDb[] lookup array covering every block found."""
+    regenerate the environmentDb[] lookup array covering every block found."""
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
 
     blocks = {}
@@ -466,11 +477,11 @@ def update_environment_db(db_path, base_name, new_block, struct_header):
             f.write(blocks[name])
             f.write("\n\n")
 
-        f.write(f"const EnvironmentDbEntry* g_environmentDb[{len(order)}] = {{\n")
+        f.write(f"const EnvironmentDbEntry* environmentDb[{len(order)}] = {{\n")
         for name in order:
-            f.write(f"    &{name}EnvironmentDbEntry,\n")
+            f.write(f"    &{entry_symbol(name)},\n")
         f.write("};\n\n")
-        f.write(f"const int g_environmentDbCount = {len(order)};\n")
+        f.write(f"extern const int ENVIRONMENT_DB_COUNT = {len(order)};\n")
 
     _format_cpp_h_files([db_path])
 
@@ -739,7 +750,7 @@ if __name__ == "__main__":
         type=str,
         default="data/environmentDb.hpp",
         help="Include path written at the top of environmentDb.cpp "
-        "(default: data/environmentDb.h)",
+        "(default: data/environmentDb.hpp)",
     )
     parser.add_argument(
         "--bin-runtime-prefix",

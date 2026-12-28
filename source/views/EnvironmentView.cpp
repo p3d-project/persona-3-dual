@@ -1,7 +1,6 @@
 #include "EnvironmentView.hpp"
 #include "core/globals.hpp"
 #include "core/logger.hpp"
-#include "models/makoto.hpp"
 #include "systems/BattleSystem.hpp"
 
 #include <nds.h>
@@ -43,35 +42,6 @@ const unsigned int* EnvironmentView::loadBitmap(const std::string& path, Graphic
     return reinterpret_cast<const unsigned int*>(asset.tiles);
 }
 
-void EnvironmentView::setupModel()
-{
-    GraphicAsset modelTextures[MODEL_MAKOTO_TEX_COUNT] = {};
-    const unsigned int* bitmapsMakoto[MODEL_MAKOTO_TEX_COUNT] = {nullptr};
-
-    const std::string basePath = fatBasePath + "models/makoto/";
-
-    // load textures
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_0] =
-        loadBitmap(basePath + "makoto_texture_0", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_0]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_1] =
-        loadBitmap(basePath + "makoto_texture_1", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_1]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_2] =
-        loadBitmap(basePath + "makoto_texture_2", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_2]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_3] =
-        loadBitmap(basePath + "makoto_texture_3", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_3]);
-    bitmapsMakoto[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_4] =
-        loadBitmap(basePath + "makoto_texture_4", modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_4]);
-
-    makoto_loadTextures(*animationCtrl, (const unsigned int**)bitmapsMakoto);
-
-    // unload texture graphics
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_0]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_1]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_2]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_3]);
-    graphics->unloadGraphic(modelTextures[MODEL_MAKOTO_TEX_MAKOTO_TEXTURE_4]);
-}
-
 // -------------------------------------------------
 // Environment
 
@@ -91,7 +61,7 @@ void EnvironmentView::setupEnvironment()
     {
         logMessage(LogSeverity::ERROR, "Failed to load environment " + std::string(dbEntry->name));
         textSub->drawText(
-            "EnvironmentView: failed to load environment " + std::string(dbEntry->name), 0, 0, TextColor::Red);
+            "EnvironmentView: failed to load environment " + std::string(dbEntry->name), 0, 0, TextColor::RED);
     }
 
     for (int i = 0; i < dbEntry->textureCount; ++i)
@@ -118,6 +88,7 @@ void EnvironmentView::init()
         textSubOptions = engine.createComponent<TextComponent>();
         musicCmpt = engine.createComponent<MusicComponent>();
         sfxCmpt = engine.createComponent<SFXComponent>();
+        modelCmpt = engine.createComponent<ModelComponent>();
 
         environment->addComponent(graphics);
         environment->addComponent(text);
@@ -126,6 +97,7 @@ void EnvironmentView::init()
         environment->addComponent(textSubOptions);
         environment->addComponent(musicCmpt);
         environment->addComponent(sfxCmpt);
+        environment->addComponent(modelCmpt);
 
         UISystem::getInstance().setSFXComponent(sfxCmpt);
     }
@@ -197,11 +169,6 @@ void EnvironmentView::init()
     setupCamera();
     ae::broadcastEvent(Event::ConfigureCamera(camConfig));
 
-    // setup character model (identical across rooms)
-    std::string modelPath = fatBasePath + "models/";
-    animationCtrl->loadModel((modelPath + "makoto/makoto.bin").c_str());
-    setupModel();
-
     // setup main screen text engine
     int bgText = bgInit(3, BgType_Bmp8, BgSize_B8_256x256, 0, 0);
     textVideoBuffer = (uint16_t*)bgGetGfxPtr(bgText);
@@ -233,9 +200,6 @@ void EnvironmentView::init()
     // setup dialogue
     setupDialogue();
 
-    // setup music (room-specific path/loop points)
-    setupMusic();
-
     // setup view phases
     prevPauseState = false;
     prevAlertActive = false;
@@ -248,6 +212,17 @@ void EnvironmentView::init()
     bgSetPriority(0, 2); // set 3D view on main to be behind text layer
 
     lineSpacing = textSub->getLineSpacing();
+
+    std::string meshPath = fatBasePath + "models/makoto.mdl3";
+    if (!modelCmpt->loadMesh(&meshPath, true))
+    {
+        logMessage(LogSeverity::ERROR, "Failed to load model mesh: " + meshPath);
+    }
+    modelCmpt->setMovementComponent(movement);
+    movement->setAnimatorComponent(modelCmpt->getAnimatorComponent());
+
+    // setup music (room-specific path/loop points)
+    setupMusic();
 
     logMessage(LogSeverity::DEBUG, "EnvironmentView initialized for: " + std::string(dbEntry->name));
 }
@@ -319,6 +294,8 @@ ViewState EnvironmentView::update()
             // ShowMenu clears textSub, so show the screen after it to keep the text displayed
             ae::broadcastEvent(Event::ShowMenu{pauseMenuCmpt});
             ae::broadcastEvent(Event::ShowScreen{pauseMenuScreen});
+
+            sfxCmpt->playSFX(SFX::MENU_OPEN, 255, 128);
         }
 
         const bool alertDisplayed = pauseMenuCmpt->isAlertDisplayed();
@@ -346,6 +323,8 @@ ViewState EnvironmentView::update()
             prevAlertActive = false;
             textSub->clearScreen();
             pauseMenuScreen->cancelAnimation();
+
+            sfxCmpt->playSFX(SFX::MENU_CLOSE, 255, 128);
 
             ae::broadcastEvent(Event::HideAllMenus{});
 
@@ -461,15 +440,6 @@ ViewState EnvironmentView::update()
         env.drawBillboards(Globals::enableBillboards, camPos.eye.x, camPos.eye.y, camPos.eye.z);
         glPopMatrix(1);
 
-        // model
-        glPushMatrix();
-
-        glTranslatef32(charPos.x.raw_value(), charPos.y.raw_value(), charPos.z.raw_value());
-        glRotateYi(MathManager::getInstance().degreesToCyclicAngle(charPos.facingAngle));
-        glPolyFmt(POLY_ALPHA(31) | POLY_CULL_BACK | POLY_FOG | POLY_ID(1));
-        animationCtrl->render();
-        glPopMatrix(1);
-
         glFlush(0);
 
         if (Globals::enableDebugPrint)
@@ -497,7 +467,7 @@ ViewState EnvironmentView::update()
                 debugText += buf;
 
                 // screen height - 5 lines * (size of text in each line + spacing between each line)
-                textSub->drawText(debugText, 1, 192 - 5 * (fontSize + lineSpacing), TextColor::Red);
+                textSub->drawText(debugText, 1, 192 - 5 * (fontSize + lineSpacing), TextColor::RED);
             }
         }
 
@@ -510,8 +480,6 @@ ViewState EnvironmentView::update()
         break;
     }
     }
-
-    animationCtrl->update();
 
     return ViewState::KEEP_CURRENT;
 }
@@ -533,7 +501,9 @@ void EnvironmentView::cleanup()
         textSub = nullptr;
         textSubAlt = nullptr;
         textSubOptions = nullptr;
+        modelCmpt = nullptr;
         musicCmpt = nullptr;
+        sfxCmpt = nullptr;
     }
 
     // entity
@@ -556,9 +526,6 @@ void EnvironmentView::cleanup()
 
     dialogueFirstLine = nullptr;
 
-    animationCtrl->unloadTextures();
-    animationCtrl->stop();
-
     env.cleanup();
 
     BaseView::cleanup();
@@ -575,11 +542,11 @@ void EnvironmentView::setupPauseMenu()
     pauseMenuScreen->setOptionsTextComponent(textSubOptions);
     pauseMenuScreen->setMenu(pauseMenuCmpt);
     pauseMenuCmpt->setVisibleOptions(pauseMenuScreen->getVisibleOptions());
-    pauseMenuScreen->setYenText("9,999,999 Yen", TextColor::DarkestBlue);
-    pauseMenuScreen->setPersonaText("Ara Mitama", TextColor::DarkestBlue);
-    pauseMenuScreen->setArcanaText("Chariot", TextColor::DarkestBlue);
-    pauseMenuScreen->setLevelText("Level 99", TextColor::DarkestBlue);
-    pauseMenuScreen->setDescriptionText("View Social Link details", TextColor::White);
+    pauseMenuScreen->setYenText("9,999,999 Yen", TextColor::DARKEST_BLUE);
+    pauseMenuScreen->setPersonaText("Ara Mitama", TextColor::DARKEST_BLUE);
+    pauseMenuScreen->setArcanaText("Chariot", TextColor::DARKEST_BLUE);
+    pauseMenuScreen->setLevelText("Level 99", TextColor::DARKEST_BLUE);
+    pauseMenuScreen->setDescriptionText("View Social Link details", TextColor::WHITE);
 }
 
 void EnvironmentView::setupMenuHUD(const std::string& location)
@@ -587,5 +554,5 @@ void EnvironmentView::setupMenuHUD(const std::string& location)
     menuHUDScreen = MenuHUDScreen::getInstance();
 
     menuHUDScreen->setTextComponent(textSub);
-    menuHUDScreen->setTextContent(location, TextColor::White);
+    menuHUDScreen->setTextContent(location, TextColor::WHITE);
 }

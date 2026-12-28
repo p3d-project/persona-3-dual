@@ -44,18 +44,11 @@ class AudioManager : public ae::Manager, public ae::Singleton<AudioManager>
     void stopAudio();
 
     /**
-     * @brief Register the SFX to be played
-     *
-     * @param sfx the SFX to register
-     */
-    void registerSFX(SFX sfx);
-
-    /**
-     * @brief Play the specified registered SFX
+     * @brief Play the specified SFX
      *
      * @param sfx the SFX to play
-     * @param volume the volume of the SFX. Range is from 0-127
-     * @param panning the direction to play the sound effect (left to right). The range is 0-127 (64 plays both left and right equally)
+     * @param volume the volume of the SFX. Range is from 0 (silent) to 255 (normal)
+     * @param panning the direction to play the sound effect (left to right). Range is from 0 (far left) to 255 (far right); 128 is centred
      */
     void playSFX(SFX sfx, int volume, int panning);
 
@@ -82,7 +75,7 @@ class AudioManager : public ae::Manager, public ae::Singleton<AudioManager>
     friend class Singleton<AudioManager>;
     AudioManager() = default;
 
-    qoaplay_desc* qp = nullptr;
+    QoaPlayDesc* qp = nullptr;
     bool isLoopingEnabled = false;
     bool isAudioRegistered = false;
     int startFrame = 0;
@@ -134,7 +127,7 @@ class AudioManager : public ae::Manager, public ae::Singleton<AudioManager>
      * @param num_samples the number of samples
      * @return uint32_t the frame length
      */
-    uint32_t decode(short* sample_data, int num_samples);
+    uint32_t decode(short* sampleData, int numSamples);
 
     /**
      * @brief Callback for maxmod audio streaming, acting as a wrapper for processStream

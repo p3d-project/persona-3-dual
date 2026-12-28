@@ -36,7 +36,7 @@ void UISystem::update(ae::q20_12_t dt)
         if (!activeMenu->alertMessagePrinted)
         {
             text->clearScreen();
-            text->drawText(activeMenu->alertText, 0, 0, TextColor::White);
+            text->drawText(activeMenu->alertText, 0, 0, TextColor::WHITE);
             activeMenu->alertMessagePrinted = true;
         }
         else if (systemKeysDown & (KEY_A | KEY_B))
@@ -44,7 +44,7 @@ void UISystem::update(ae::q20_12_t dt)
             cancelSFX();
             if (sfxCmpt != nullptr)
             {
-                sfxCmpt->playSFX((systemKeysDown & KEY_A) ? SFX::SFX_2 : SFX::SFX_0, 255, 128);
+                sfxCmpt->playSFX((systemKeysDown & KEY_A) ? SFX::SELECT : SFX::CANCEL, 255, 128);
             }
             activeMenu->clearAlert();
             renderUIText = true;
@@ -79,7 +79,7 @@ void UISystem::update(ae::q20_12_t dt)
     {
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_1, 255, 128);
+            sfxCmpt->playSFX(SFX::NAVIGATION, 255, 128);
         }
         activeMenu->selectedOption = (activeMenu->selectedOption + 1) % activeMenu->options.size();
         activeMenu->animateSelection();
@@ -89,7 +89,7 @@ void UISystem::update(ae::q20_12_t dt)
     {
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_1, 255, 128);
+            sfxCmpt->playSFX(SFX::NAVIGATION, 255, 128);
         }
         activeMenu->selectedOption =
             (activeMenu->selectedOption + activeMenu->options.size() - 1) % activeMenu->options.size();
@@ -116,7 +116,7 @@ void UISystem::update(ae::q20_12_t dt)
         cancelSFX();
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_2, 255, 128);
+            sfxCmpt->playSFX(SFX::SELECT, 255, 128);
         }
         text->clearScreen();
         renderUIText = true;
@@ -138,7 +138,7 @@ void UISystem::update(ae::q20_12_t dt)
         if (activeMenu->isActive && activeMenu->isAlertActive())
         {
             renderUIText = false;
-            text->drawText(activeMenu->alertText, 0, 0, TextColor::White);
+            text->drawText(activeMenu->alertText, 0, 0, TextColor::WHITE);
             activeMenu->alertMessagePrinted = true;
             return;
         }
@@ -148,7 +148,7 @@ void UISystem::update(ae::q20_12_t dt)
         cancelSFX();
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_0, 255, 128);
+            sfxCmpt->playSFX(SFX::CANCEL, 255, 128);
         }
         activeMenu->selectedOption = 0;
         activeMenu->startIndex = 0;
@@ -162,7 +162,7 @@ void UISystem::update(ae::q20_12_t dt)
     {
         if (frame % 60 < 30)
         {
-            text->drawText(activeMenu->pauseMessage, 0, 0, TextColor::White);
+            text->drawText(activeMenu->pauseMessage, 0, 0, TextColor::WHITE);
         }
         else
         {
@@ -186,7 +186,7 @@ void UISystem::update(ae::q20_12_t dt)
                  i++)
             {
                 int option = activeMenu->startIndex + i;
-                TextColor color = option == activeMenu->selectedOption ? TextColor::Blue : TextColor::White;
+                TextColor color = option == activeMenu->selectedOption ? TextColor::BLUE : TextColor::WHITE;
                 int x = option == activeMenu->selectedOption ? 10 + activeMenu->selectionOffset() : 10;
                 text->drawText(activeMenu->options[option].name, x, textSize + textSize * i, color);
             }
@@ -390,13 +390,6 @@ void UISystem::on_receive(const Event::ShowMenu& msg)
     }
 
     logMessage(LogSeverity::DEBUG, "ShowMenu event processed");
-
-    if (sfxCmpt != nullptr)
-    {
-        sfxCmpt->registerSFX(SFX::SFX_1);
-        sfxCmpt->registerSFX(SFX::SFX_2);
-        sfxCmpt->registerSFX(SFX::SFX_0);
-    }
 
     if (activeMenu != nullptr)
     {

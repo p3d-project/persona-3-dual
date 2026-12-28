@@ -32,9 +32,6 @@ void SignContractView::init()
     setBrightness(3, -16);
 
     // setup music
-    sfxCmpt->registerSFX(SFX::SFX_1);
-    sfxCmpt->registerSFX(SFX::SFX_2);
-    sfxCmpt->registerSFX(SFX::SFX_0);
     musicCmpt->registerMusic(AudioType::MENU, MenuAudio::MISTIC);
 
     videoSetMode(MODE_5_2D);
@@ -116,7 +113,7 @@ ViewState SignContractView::update()
             else
             {
                 cancelSFX();
-                sfxCmpt->playSFX(SFX::SFX_1, 255, 128);
+                sfxCmpt->playSFX(SFX::NAVIGATION, 255, 128);
             }
         }
         break;

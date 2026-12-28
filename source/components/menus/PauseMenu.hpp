@@ -1,6 +1,6 @@
 #pragma once
+#include "components/ModelAnimatorComponent.hpp"
 #include "components/menus/UIMenu.hpp"
-#include "controllers/AnimationController.hpp"
 #include "data/audioDb.hpp"
 #include "managers/UIManager.hpp"
 #include "systems/CameraSystem.hpp"
@@ -58,7 +58,7 @@ class PauseMenu : public UIMenu
     UIManager& ui = UIManager::getInstance();
 
     etl::array<CameraMode, 4> cameraModes = {
-        CameraMode::Free, CameraMode::Static, CameraMode::CCTV, CameraMode::Follow};
+        CameraMode::FREE, CameraMode::STATIC, CameraMode::CCTV, CameraMode::FOLLOW};
 
     etl::array<MenuOption, 8> menuOptions = {
         MenuOption{"DEBUG", -1, menuBind(&PauseMenu::openDebugMenu)},
@@ -263,7 +263,7 @@ class PauseMenu : public UIMenu
     ViewState otherMusicOptionSelected();
     ViewState playMusicOptionSelected(AudioType type, int audioId);
 
-    AnimationController* animationCtrl = AnimationController::getInstance();
+    ModelAnimatorComponent* animationCmpt = nullptr;
 
     void resetHook() override;
     void closeHook() override;
@@ -276,4 +276,11 @@ class PauseMenu : public UIMenu
     ViewState updateHook() override;
 
     bool isClosed = false;
+
+    /**
+     * @brief Set the Aaimator component to modify through the debug menu
+     *
+     * @param animator The animator component to use
+     */
+    void setAnimatorComponent(ModelAnimatorComponent* animator);
 };

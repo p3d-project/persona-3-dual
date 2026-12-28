@@ -2,17 +2,14 @@
 #include "core/globals.hpp"
 #include "core/logger.hpp"
 
-// TODO: remove hardcoded model references
-#include "models/makoto.hpp"
-
 // TODO: decouple camera with movement (so that movement can be used by other entities) (make a seperate component?)
 // TODO: decouple animation controller with movement (make a seperate component?)
 
 void MovementComponent::init()
 {
     active = false;
-    walkAnim = (int)MODEL_MAKOTO_PLAYER_ROOT_MODEL_MOTION_0002;
-    idleAnim = (int)MODEL_MAKOTO_PLAYER_ROOT_MODEL_MOTION;
+    walkAnim = 3;
+    idleAnim = 0;
 }
 
 void MovementComponent::destroy()
@@ -71,9 +68,9 @@ void MovementComponent::update(ae::q20_12_t)
     if (deltaX != ae::q20_12_t{0} || deltaZ != ae::q20_12_t{0})
     {
         // set walking animation
-        if (Globals::enableCharacterAnim && (animationCtrl->getCurrentAnimIndex() != walkAnim))
+        if (Globals::enableCharacterAnim && animationCmpt && (animationCmpt->getCurrentAnimationIndex() != walkAnim))
         {
-            animationCtrl->set(walkAnim, true);
+            animationCmpt->switchAnimation((uint8_t)walkAnim, true);
         }
 
         // normalize diagonal movement to prevent faster speed
@@ -87,12 +84,11 @@ void MovementComponent::update(ae::q20_12_t)
     else
     {
         // set idle animation
-        if (Globals::enableCharacterAnim && (animationCtrl->getCurrentAnimIndex() != idleAnim))
+        if (Globals::enableCharacterAnim && animationCmpt && (animationCmpt->getCurrentAnimationIndex() != idleAnim))
         {
-            animationCtrl->set(idleAnim, true);
+            animationCmpt->switchAnimation((uint8_t)idleAnim, true);
         }
     }
-    animationCtrl->play();
 
     nextX = config.characterTranslate.x + deltaX;
     nextZ = config.characterTranslate.z + deltaZ;
@@ -171,6 +167,11 @@ TileType MovementComponent::isTileAt(int tileX, int tileZ)
 
     // else use collision data
     return (TileType)config.collisionMap[(tileZ * config.mapWidth) + tileX];
+}
+
+void MovementComponent::setAnimatorComponent(ModelAnimatorComponent* animation)
+{
+    animationCmpt = animation;
 }
 
 bool MovementComponent::isTileWalkable(ae::q20_12_t worldX, ae::q20_12_t worldZ)

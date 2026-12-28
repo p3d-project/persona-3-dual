@@ -1,8 +1,30 @@
 #pragma once
 
+#include <aegis/types.hpp>
 #include <etl/vector.h>
 #include <memory>
+#include <memory_resource>
 #include <nds.h>
+
+constexpr uint8_t MAX_NODES = 107;
+constexpr uint8_t MAX_TEXTURE_COUNT = 5;
+constexpr uint8_t MAX_NODE_TRACKS = 79;
+constexpr uint8_t MAX_CHILDREN_COUNT = 30;
+constexpr uint8_t MAX_SUBLIST_COUNT = 11;
+constexpr uint8_t MAX_ANIMATIONS = 24;
+
+/**
+ * @brief Represents a memory arena for animation data.
+ */
+struct AnimArena
+{
+    std::pmr::monotonic_buffer_resource resource;
+
+    // Pass null_memory_resource() so it never falls back to the global heap if full
+    AnimArena(uint8_t* buffer, size_t bytes) : resource(buffer, bytes, std::pmr::null_memory_resource())
+    {
+    }
+};
 
 /**
  * @brief Represents a texture used in a 3D model.
@@ -18,8 +40,6 @@ struct MDL3Texture
     MDL3Texture() = default;
     ~MDL3Texture() = default;
 };
-
-// TODO: figure out a way to make the vector sizes dynamic or compiletimed
 
 /**
  * @brief Represents a position keyframe in an animation.
@@ -45,25 +65,30 @@ struct QuaternionKey
 struct NodeTrack
 {
     int32_t nodeIndex = -1;
-    etl::vector<PositionKey, 64> translations;
-    etl::vector<QuaternionKey, 64> rotations;
+    std::pmr::vector<PositionKey> translations;
+    std::pmr::vector<QuaternionKey> rotations;
+
+    NodeTrack() = default;
+    explicit NodeTrack(AnimArena& arena) : translations(&arena.resource), rotations(&arena.resource)
+    {
+    }
 };
 
 /**
  * @brief Represents an animation in the 3D model.
  */
-struct Animation_N
+struct AnimationN
 {
     char name[32] = {0};
-    uint32_t numFrames = 0;
+    int16_t numFrames = 0;
     int16_t fps;
-    etl::vector<NodeTrack, 64> tracks;
+    etl::vector<NodeTrack, MAX_NODE_TRACKS> tracks;
 };
 
 /**
  * @brief Represents a sublist of a node in the 3D model.
  */
-struct SubList_N
+struct SubListN
 {
     int32_t texSlot = -1;
     int32_t dlSize = 0;
@@ -76,7 +101,8 @@ struct SubList_N
 struct Node
 {
     int32_t pid = -1;
-    etl::vector<SubList_N, 64> subLists;
+    etl::vector<SubListN, MAX_SUBLIST_COUNT> subLists;
+    etl::vector<int8_t, MAX_CHILDREN_COUNT> children;
 };
 
 /**
@@ -86,9 +112,10 @@ struct MDL3Model
 {
     uint32_t nodeCount = 0;
     uint32_t texCount = 0;
-    etl::vector<MDL3Texture, 8> textures;
-    etl::vector<Node, 64> nodes;
-
+    ae::q20_12_t scale{1}; ///< Scale that restores the size the converter shrank the model from.
+    etl::vector<MDL3Texture, MAX_TEXTURE_COUNT> textures;
+    etl::vector<Node, MAX_NODES> nodes;
+    etl::vector<int8_t, 1> roots;
     MDL3Model() = default;
     ~MDL3Model() = default;
 };
@@ -117,7 +144,11 @@ struct RawModelHeader
     uint32_t nodeCount = 0;
     uint32_t animCount = 0;
     uint32_t texCount = 0;
+    int32_t scale = 0; ///< Raw q20.12 scale that restores the model's size.
 };
+
+/// Must match the header packed by write_mdl_file in tools/converters/glb_utils.py.
+static_assert(sizeof(RawModelHeader) == 20, "RawModelHeader must match the MDL3 header written by the converters");
 
 /**
  * @brief Represents the header of a raw node file.
@@ -128,4 +159,35 @@ struct RawNodeHeader
     int32_t pid = -1;
     uint32_t subListCount = 0;
 };
+
+/**
+ * @brief Represent the data for a translation keyframe in an animation track.
+ * @note This struct is to be used for reading translation keyframes from a file.
+ */
+struct RawTrackTranslationData
+{
+    int16_t frame;
+    int32_t x;
+    int32_t y;
+    int32_t z;
+};
+
+/**
+ * @brief Represent the data for a rotation keyframe in an animation track.
+ * @note This struct is to be used for reading rotation keyframes from a file.
+ */
+struct RawTrackRotationData
+{
+    int16_t frame;
+    int16_t x;
+    int16_t y;
+    int16_t z;
+    int16_t w;
+};
 #pragma pack(pop)
+
+namespace
+{
+constexpr PositionKey DEFAULT_POSITION_KEY{0, 0, 0, 0};
+constexpr QuaternionKey DEFAULT_QUATERNION_KEY{0, 0, 0, 0, 4096};
+}; // namespace

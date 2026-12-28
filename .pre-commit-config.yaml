@@ -42,3 +42,18 @@ repos:
         language: pygrep
         types_or: [c, c++]
         files: ^(source|include|tests)/
+
+      # C++ headers must use .hpp, never .h.
+      # See https://adamj.eu/tech/2024/01/24/pre-commit-fail-hook/
+      - id: no-dot-h-headers
+        name: header naming
+        entry: Rename these headers to .hpp
+        language: fail
+        files: \.h$
+
+      # Does not work outside of the dev container, only in the dev container / CI.
+      - id: clang-tidy
+        name: clang-tidy (dev container only)
+        entry: sh -c '[ "$PWD" = /work ] || exit 0; command -v clang-tidy >/dev/null || { echo "clang-tidy not on PATH, skipping" >&2; exit 0; }; for b in out/build/nds-debug-sdcard out/build/nds-release out/build/nds-debug; do [ -f "$b/compile_commands.json" ] && exec clang-tidy --quiet -p "$b" "$@"; done; echo "No NDS build configured, skipping clang-tidy" >&2' --
+        language: system
+        files: ^source/.*\.(cpp|hpp)$

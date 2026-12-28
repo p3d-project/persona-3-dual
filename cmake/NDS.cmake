@@ -93,19 +93,11 @@ add_dependencies(p3d_game p3d_maxmod_soundbank)
 target_compile_definitions(p3d_game PUBLIC __NDS__ __BLOCKSDS__ ARM9)
 target_compile_options(p3d_game PUBLIC
     -Wall
-    -mthumb
-    -mcpu=arm946e-s+nofp
     -ffunction-sections
     -fdata-sections
     -fno-exceptions
     -fno-rtti
 )
-
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    target_compile_options(p3d_game PUBLIC -O2 -ggdb -Wno-psabi)
-else()
-    target_compile_options(p3d_game PUBLIC -O2)
-endif()
 
 add_executable(p3d_arm9_elf ${P3D_MAIN_CPP} ${P3D_LINK_EXTRA_OBJECTS})
 target_link_libraries(p3d_arm9_elf PRIVATE p3d_game)
@@ -120,7 +112,7 @@ target_link_directories(p3d_arm9_elf PRIVATE ${P3D_BLOCKSDS_LIBRARY_DIRS})
 target_link_libraries(p3d_arm9_elf PRIVATE
     -Wl,--start-group
     mm9
-    nds9
+    $<IF:$<CONFIG:Debug>,nds9d,nds9>
     stdc++
     c
     -Wl,--end-group
