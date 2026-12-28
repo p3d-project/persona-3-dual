@@ -64,9 +64,19 @@ if(P3D_BUILD_NDS)
     set(P3D_GAME_LIBRARY_SOURCES ${P3D_GAME_SOURCES})
     list(REMOVE_ITEM P3D_GAME_LIBRARY_SOURCES ${P3D_MAIN_CPP})
     add_subdirectory(${CMAKE_SOURCE_DIR}/libs/p3d-qoa)
-    include(cmake/Pawn.cmake)
 else()
     set(P3D_GAME_LIBRARY_SOURCES ${CMAKE_SOURCE_DIR}/source/battleActions/skills/BattleCalcsCoreTestExample.cpp)
+    if(P3D_BUILD_TESTS)
+        list(APPEND P3D_GAME_LIBRARY_SOURCES
+            ${CMAKE_SOURCE_DIR}/source/core/logger.cpp
+            ${CMAKE_SOURCE_DIR}/source/scripting/NativeBinding.cpp
+            ${CMAKE_SOURCE_DIR}/source/scripting/PublicCall.cpp
+        )
+    endif()
+endif()
+
+if(P3D_BUILD_NDS OR P3D_BUILD_TESTS)
+    include(cmake/Pawn.cmake)
 endif()
 
 if(P3D_GAME_LIBRARY_SOURCES STREQUAL "")

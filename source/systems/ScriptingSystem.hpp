@@ -33,7 +33,7 @@ class ScriptingSystem : public ae::System, public ae::Singleton<ScriptingSystem>
     /**
      * @brief Initializes the scripting system.
      */
-    void init() override;
+    void init() final;
 
     /**
      * @brief Engine per-frame update loop.
@@ -42,12 +42,12 @@ class ScriptingSystem : public ae::System, public ae::Singleton<ScriptingSystem>
      *
      * @param dt Fixed-point delta time passed from the aegis engine loop.
      */
-    void update(ae::q20_12_t dt) override;
+    void update(ae::q20_12_t dt) final;
 
     /**
      * @brief Cleans up the VM and resets scripting state upon engine shutdown.
      */
-    void shutdown() override;
+    void shutdown() final;
 
     /**
      * @brief Loads a compiled AMX script from disk into VM memory.

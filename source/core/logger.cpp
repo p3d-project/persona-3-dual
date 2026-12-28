@@ -1,11 +1,16 @@
 #include "logger.hpp"
 
+#if defined(__NDS__)
 #include "core/globals.hpp"
 #include <cstdint>
 #include <string>
+#else
+#include <cstdlib>
+#endif
 
 namespace
 {
+#if defined(__NDS__)
 struct LogStats
 {
     uint32_t total = 0;
@@ -17,6 +22,7 @@ struct LogStats
 
 LogStats stats;
 bool isLogSessionStarted = false;
+#endif
 
 /**
  * @brief Get the string name of the LogSeverity
@@ -57,6 +63,7 @@ const char* severityName(LogSeverity severity)
     return severityStr;
 }
 
+#if defined(__NDS__)
 /**
  * @brief Helper to increment the number of LogSeverity stats
  *
@@ -92,8 +99,10 @@ void incrementStats(LogSeverity severity)
     }
     }
 }
+#endif
 } // namespace
 
+#if defined(__NDS__)
 void clearLog()
 {
     const std::string logPath = fatBasePath.empty() ? "fat:/data/log.txt" : (fatBasePath + "log.txt");
@@ -200,3 +209,26 @@ void logMessage(LogSeverity severity, std::string_view message, std::source_loca
         }
     }
 }
+#else
+void clearLog()
+{
+}
+
+void logMessage(LogSeverity severity, std::string_view message, std::source_location location)
+{
+    std::fprintf(stderr,
+                 "[%s] file: %s(%d) `%s`: %.*s\n",
+                 severityName(severity),
+                 location.file_name(),
+                 static_cast<int>(location.line()),
+                 location.function_name(),
+                 static_cast<int>(message.size()),
+                 message.data() != nullptr ? message.data() : "");
+
+    if (severity == LogSeverity::FATAL)
+    {
+        std::fflush(stderr);
+        std::abort();
+    }
+}
+#endif

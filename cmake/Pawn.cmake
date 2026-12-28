@@ -10,12 +10,17 @@ if(EXISTS "${PAWN_ROOT}")
         "${PAWN_ROOT}/amx/amxaux.c"
     )
 
+    if(UNIX AND NOT P3D_BUILD_NDS AND EXISTS "${PAWN_ROOT}/linux/getch.c")
+        list(APPEND PAWN_AMX_SOURCES "${PAWN_ROOT}/linux/getch.c")
+    endif()
+
     add_library(pawn_amx STATIC ${PAWN_AMX_SOURCES})
     add_library(pawn::amx ALIAS pawn_amx)
 
     target_include_directories(pawn_amx PUBLIC
         $<BUILD_INTERFACE:${PAWN_ROOT}/amx>
         $<BUILD_INTERFACE:${PAWN_ROOT}/include>
+        $<$<AND:$<PLATFORM_ID:Linux>,$<NOT:$<BOOL:${P3D_BUILD_NDS}>>>:$<BUILD_INTERFACE:${PAWN_ROOT}/linux>>
     )
 
     target_compile_definitions(pawn_amx PUBLIC
@@ -29,7 +34,7 @@ if(EXISTS "${PAWN_ROOT}")
         AMX_NOPROPLIST          # Reduce unnecessary mallocs
         AMX_TOKENTHREADING
         AMX_NO_OVERLAY          # Overlay might not be needed??
-        AMX_NATIVETABLE=nativeFuncs
+        $<$<BOOL:${P3D_BUILD_NDS}>:AMX_NATIVETABLE=nativeFuncs>
     )
 
     # Suppress warnings from Pawn source code
@@ -41,9 +46,11 @@ if(EXISTS "${PAWN_ROOT}")
         )
     endif()
 
-    # Ensure host Pawn compiler executable is available
-    include(cmake/PawnCompiler.cmake)
-    p3d_ensure_pawncc()
+    # Ensure host Pawn compiler executable is available when building NDS ROM or assets
+    if(P3D_BUILD_NDS OR P3D_ENABLE_ASSETS)
+        include(cmake/PawnCompiler.cmake)
+        p3d_ensure_pawncc()
+    endif()
 else()
     message(WARNING "Pawn root directory not found at ${PAWN_ROOT}")
 endif()
