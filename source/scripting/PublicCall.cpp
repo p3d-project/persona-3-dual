@@ -51,7 +51,7 @@ cell* allotCells(AMX* amx, std::size_t cellCount)
 [[nodiscard]] cell* pushSingleArg(AMX* amx, const detail::PushValue& arg)
 {
     using detail::PushKind;
-    if (arg.kind == PushKind::Scalar)
+    if (arg.kind == PushKind::SCALAR)
     {
         const int err = amx_Push(amx, arg.scalar);
         checkPrecondition(err == AMX_ERR_NONE, "Pawn VM stack exhausted in amx_Push");
@@ -62,14 +62,14 @@ cell* allotCells(AMX* amx, std::size_t cellCount)
     {
         switch (item.kind)
         {
-        case PushKind::ArrayIn:
-            return item.arrayIn.count > 0 ? item.arrayIn.count : 1u;
-        case PushKind::OutBuf:
+        case PushKind::ARRAY_IN:
+            return item.arrayIn.count > 0 ? item.arrayIn.count : 1U;
+        case PushKind::OUT_BUF:
             return item.outBuf.count;
-        case PushKind::UnpackedString:
-        case PushKind::PackedString:
-            return detail::stringCellCount(item.stringIn.len, item.kind == PushKind::PackedString);
-        case PushKind::Scalar:
+        case PushKind::UNPACKED_STRING:
+        case PushKind::PACKED_STRING:
+            return detail::stringCellCount(item.stringIn.len, item.kind == PushKind::PACKED_STRING);
+        case PushKind::SCALAR:
             std::unreachable();
         }
         std::unreachable();
@@ -80,7 +80,7 @@ cell* allotCells(AMX* amx, std::size_t cellCount)
 
     switch (arg.kind)
     {
-    case PushKind::ArrayIn:
+    case PushKind::ARRAY_IN:
         if (arg.arrayIn.count > 0)
         {
             std::memcpy(allotted, arg.arrayIn.data, arg.arrayIn.count * sizeof(cell));
@@ -91,22 +91,22 @@ cell* allotCells(AMX* amx, std::size_t cellCount)
         }
         break;
 
-    case PushKind::OutBuf:
+    case PushKind::OUT_BUF:
         std::fill_n(allotted, arg.outBuf.count, cell{0});
         arg.outBuf.slot->ptr = allotted;
         break;
 
-    case PushKind::UnpackedString:
-    case PushKind::PackedString:
+    case PushKind::UNPACKED_STRING:
+    case PushKind::PACKED_STRING:
     {
-        const bool packed = (arg.kind == PushKind::PackedString);
-        const etl::string_view str_view(arg.stringIn.len > 0 ? arg.stringIn.data : "", arg.stringIn.len);
-        const bool written = detail::writeAmxString(etl::span<cell>{allotted, allocCells}, str_view, packed);
+        const bool packed = (arg.kind == PushKind::PACKED_STRING);
+        const etl::string_view strView(arg.stringIn.len > 0 ? arg.stringIn.data : "", arg.stringIn.len);
+        const bool written = detail::writeAmxString(etl::span<cell>{allotted, allocCells}, strView, packed);
         checkPrecondition(written, "writeAmxString failed into freshly allotted VM cells");
         break;
     }
 
-    case PushKind::Scalar:
+    case PushKind::SCALAR:
         std::unreachable();
     }
 
@@ -119,18 +119,18 @@ cell* allotCells(AMX* amx, std::size_t cellCount)
 
 bool HeapString::read(etl::span<char> out, std::size_t& outLen) const
 {
-    const auto src = valid() ? etl::span<const cell>{slot_.ptr, capacity_} : etl::span<const cell>{};
+    const auto src = valid() ? etl::span<const cell>{slot.ptr, capacity} : etl::span<const cell>{};
     return detail::readAmxString(src, out, outLen).has_value();
 }
 
 bool HeapString::read(etl::istring& out) const
 {
-    const auto src = valid() ? etl::span<const cell>{slot_.ptr, capacity_} : etl::span<const cell>{};
+    const auto src = valid() ? etl::span<const cell>{slot.ptr, capacity} : etl::span<const cell>{};
     return detail::readAmxString(src, out).has_value();
 }
 
 HeapMark::HeapMark(HeapMark&& other) noexcept
-    : amx_(std::exchange(other.amx_, nullptr)), mark_(std::exchange(other.mark_, nullptr))
+    : amx(std::exchange(other.amx, nullptr)), mark(std::exchange(other.mark, nullptr))
 {
 }
 
@@ -138,10 +138,10 @@ HeapMark& HeapMark::operator=(HeapMark&& other) noexcept
 {
     if (this != &other)
     {
-        checkPrecondition(mark_ == nullptr,
+        checkPrecondition(mark == nullptr,
                           "Cannot move-assign over an active HeapMark; call release() or clear() first");
-        amx_ = std::exchange(other.amx_, nullptr);
-        mark_ = std::exchange(other.mark_, nullptr);
+        amx = std::exchange(other.amx, nullptr);
+        mark = std::exchange(other.mark, nullptr);
     }
     return *this;
 }
@@ -153,16 +153,17 @@ HeapMark::~HeapMark()
 
 void HeapMark::release() noexcept
 {
-    if (mark_ != nullptr)
+    if (mark != nullptr)
     {
-        AMX* const amx = std::exchange(amx_, nullptr);
-        cell* const mark = std::exchange(mark_, nullptr);
-        checkPrecondition(amx != nullptr && amx->base != nullptr, "HeapMark::release requires the active AMX instance");
-        amx_Release(amx, mark);
+        AMX* const targetAmx = std::exchange(amx, nullptr);
+        cell* const targetMark = std::exchange(mark, nullptr);
+        checkPrecondition(targetAmx != nullptr && targetAmx->base != nullptr,
+                          "HeapMark::release requires the active AMX instance");
+        amx_Release(targetAmx, targetMark);
     }
     else
     {
-        amx_ = nullptr;
+        amx = nullptr;
     }
 }
 
@@ -177,18 +178,18 @@ HeapMark pushPackedArgs(AMX* amx, etl::span<const PushValue> args)
     {
         switch (arg.kind)
         {
-        case PushKind::Scalar:
+        case PushKind::SCALAR:
             break;
-        case PushKind::OutBuf:
+        case PushKind::OUT_BUF:
             checkPrecondition(arg.outBuf.count > 0 && arg.outBuf.slot != nullptr,
                               "Heap output handle must have positive capacity before pushing");
             break;
-        case PushKind::ArrayIn:
+        case PushKind::ARRAY_IN:
             checkPrecondition(arg.arrayIn.count == 0 || arg.arrayIn.data != nullptr,
                               "Non-empty cell span must have non-null data");
             break;
-        case PushKind::UnpackedString:
-        case PushKind::PackedString:
+        case PushKind::UNPACKED_STRING:
+        case PushKind::PACKED_STRING:
         {
             checkPrecondition(arg.stringIn.len == 0 || arg.stringIn.data != nullptr,
                               "Non-empty string argument must have non-null data");
@@ -204,10 +205,10 @@ HeapMark pushPackedArgs(AMX* amx, etl::span<const PushValue> args)
 
     for (const PushValue& arg : std::views::reverse(args))
     {
-        if (cell* const allotted = pushSingleArg(amx, arg); allotted != nullptr && mark.mark_ == nullptr)
+        if (cell* const allotted = pushSingleArg(amx, arg); allotted != nullptr && mark.mark == nullptr)
         {
-            mark.amx_ = amx;
-            mark.mark_ = allotted;
+            mark.amx = amx;
+            mark.mark = allotted;
         }
     }
 

@@ -37,7 +37,6 @@ if(EXISTS "${PAWN_ROOT}")
         AMX_NOPROPLIST          # Reduce unnecessary mallocs
         AMX_TOKENTHREADING
         AMX_NO_OVERLAY          # Overlay might not be needed??
-        $<$<BOOL:${P3D_BUILD_NDS}>:AMX_NATIVETABLE=nativeFuncs>
     )
 
     if(P3D_BUILD_NDS)

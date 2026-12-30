@@ -7,10 +7,12 @@
 #pragma once
 
 #include "etl/array.h"
-#include "etl/span.h"
+#include "etl/optional.h"
 #include "etl/string_view.h"
 
 #include "managers/IOManager.hpp"
+#include "scripting/NativeBinding.hpp"
+#include "scripting/PublicCall.hpp"
 #include "types/ScriptTypes.hpp"
 #include <aegis/system.hpp>
 #include <amx.h>
@@ -18,6 +20,11 @@
 #include <cstdint>
 #include <expected>
 #include <string>
+
+namespace pawn_bindings::natives::detail
+{
+struct VmAccess;
+} // namespace pawn_bindings::natives::detail
 
 /**
  * @brief System managing the Pawn AMX virtual machine runtime.
@@ -40,9 +47,9 @@ class ScriptingSystem : public ae::System, public ae::Singleton<ScriptingSystem>
      *
      * Resumes script execution if the script is currently running or yielded.
      *
-     * @param dt Fixed-point delta time passed from the aegis engine loop.
+     * @param deltaTime Fixed-point delta time passed from the aegis engine loop.
      */
-    void update(ae::q20_12_t dt) final;
+    void update(ae::q20_12_t deltaTime) final;
 
     /**
      * @brief Cleans up the VM and resets scripting state upon engine shutdown.
@@ -117,16 +124,82 @@ class ScriptingSystem : public ae::System, public ae::Singleton<ScriptingSystem>
     [[nodiscard]] bool hasPublicFunction(const std::string& funcName) const;
 
     /**
+     * @brief Gets a public function if it exists in the currently loaded script.
+     *
+     * @param funcName Name of the exported public function.
+     * @return the named function if it exists or none.
+     */
+    [[nodiscard]] etl::optional<int> getPublicFunctionIndex(const std::string& funcName);
+
+    /**
      * @brief Runs an exported public function in the loaded script.
      *
      * @note Pushes parameters onto the AMX stack in reverse order per Pawn calling conventions
      * and executes the function.
      *
      * @param funcName Name of the exported public function.
-     * @param params Span of cell arguments to pass to the function.
-     * @return Return the returned value as a cell on success, or a @ref ScriptError on failure.
+     * @param args Arguments to pass to the function.
+     * @return Return the returned value or void on success, or a @ref ScriptError on failure.
      */
-    std::expected<cell, ScriptError> callPublic(const std::string& funcName, etl::span<const cell> params = {});
+    template <pawn_bindings::ScriptReturn Ret = cell, pawn_bindings::ScriptPushArg... Args>
+    std::expected<Ret, ScriptError> callPublic(const std::string& funcName, Args&&... args)
+    {
+        static_assert(!(pawn_bindings::ScriptOutputHandle<Args> || ...));
+
+        // Check if we can even call a function right now
+        if (!isLoaded())
+        {
+            lastError = ScriptError::NOT_LOADED;
+            return std::unexpected(lastError);
+        }
+        if (!isCallable())
+        {
+            lastError = ScriptError::VM_INVALID_STATE;
+            return std::unexpected(lastError);
+        }
+
+        // Find the function
+        auto optIndex = getPublicFunctionIndex(funcName);
+        if (!optIndex)
+        {
+            return std::unexpected(lastError);
+        }
+
+        // Push the parameters
+        int index = *optIndex;
+        const cell savedStk = amx.stk;
+        pawn_bindings::HeapMark mark = pawn_bindings::pushArgs(&amx, std::forward<Args>(args)...);
+
+        // Finally call it
+        auto result = execPublicIndex(index);
+        if (!result)
+        {
+            // Restore the stack if there's an error
+            amx.stk = savedStk;
+            amx.paramcount = 0;
+            amx.error = AMX_ERR_NONE;
+            return std::unexpected(result.error());
+        }
+
+        // Return whatever the public function returns if it exists
+        // if we yielded or sleeping, return the current status
+        if (isPaused())
+        {
+            currentHeapMark = std::move(mark);
+            return std::unexpected(isSleeping() ? ScriptError::VM_SLEEP : ScriptError::VM_YIELD);
+        }
+
+        if constexpr (std::is_void_v<Ret>)
+        {
+            return {};
+        }
+        else
+        {
+            return pawn_bindings::fromCell<Ret>(*result);
+        }
+    }
+
+    //std::expected<cell, ScriptError> callPublic(const std::string& funcName, etl::span<const cell> params = {});
 
     /**
     * @brief Checks whether a public variable exists in the currently loaded script.
@@ -202,7 +275,7 @@ class ScriptingSystem : public ae::System, public ae::Singleton<ScriptingSystem>
      */
     [[nodiscard]] bool isLoaded() const
     {
-        return status == VmStatus::READY || amx.base != nullptr;
+        return status != VmStatus::UNINITIALIZED && amx.base != nullptr && status != VmStatus::ERROR;
     }
 
     /**
@@ -243,6 +316,26 @@ class ScriptingSystem : public ae::System, public ae::Singleton<ScriptingSystem>
     [[nodiscard]] bool isResumable() const
     {
         return status == VmStatus::SLEEPING || status == VmStatus::STOPPED || status == VmStatus::YIELDED;
+    }
+
+    /**
+     * @brief Checks if the script has stopped in the middle of the execution
+     *
+     * @return true if status is SLEEPING or YIELDED; false otherwise.
+     */
+    [[nodiscard]] bool isPaused() const
+    {
+        return status == VmStatus::SLEEPING || status == VmStatus::YIELDED;
+    }
+
+    /**
+     * @brief Checks if the script is ready to run a function
+     *
+     * @return true if status is it's not currently running but has loaded a script
+     */
+    [[nodiscard]] bool isCallable() const
+    {
+        return status == VmStatus::READY || status == VmStatus::FINISHED;
     }
 
     /**
@@ -332,26 +425,36 @@ class ScriptingSystem : public ae::System, public ae::Singleton<ScriptingSystem>
 
   private:
     friend class Singleton<ScriptingSystem>;
+    friend struct pawn_bindings::natives::detail::VmAccess;
     ScriptingSystem() = default;
 
     /// Maximum memory limit in bytes allocated for VM execution in cells.
     static constexpr size_t MAX_MEMORY_USAGE = 6400 * sizeof(cell);
 
-    VmStatus status = VmStatus::UNINITIALIZED; ///< Current VM execution status.
-    ScriptError lastError = ScriptError::None; ///< Last error recorded by the scripting system.
-    std::string currentScript;                 ///< Filesystem path to the currently loaded script.
+    VmStatus status = VmStatus::UNINITIALIZED;              ///< Current VM execution status.
+    ScriptError lastError = ScriptError::NONE;              ///< Last error recorded by the scripting system.
+    std::string currentScript;                              ///< Filesystem path to the currently loaded script.
+    etl::optional<pawn_bindings::HeapMark> currentHeapMark; ///< RAII Helper
 
     AMX amx{}; ///< Underlying Pawn AMX virtual machine instance.
     alignas(cell) inline static etl::array<uint8_t, MAX_MEMORY_USAGE> vmMemory; ///< Static memory buffer for the VM.
-
-    IOManager& io = IOManager::getInstance(); ///< Reference to engine I/O manager.
+    IOManager& io = IOManager::getInstance();                                   ///< Reference to engine I/O manager.
 
     /**
      * @brief Sets the current VM Status along with active state based on that status
      *
-     * @param The new VM status
+     * @param newStatus The new VM status
      */
     void setStatus(VmStatus newStatus);
+
+    std::expected<cell, ScriptError> execPublicIndex(int funcIndex);
+
+    /**
+     * @brief Raises a mapped VM error or pause signal on the active running AMX instance.
+     *
+     * @param err Script error or control status (`VM_YIELD`, `VM_SLEEP`, etc.) to raise.
+     */
+    void raiseError(ScriptError err);
 
     /**
      * @brief Executes AMX bytecode from the specified entry point index.

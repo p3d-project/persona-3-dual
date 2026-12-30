@@ -1,52 +1,12 @@
 #include "ScriptingSystem.hpp"
-#include "CameraSystem.hpp"
 #include "amx.h"
-#include "types/CameraTypes.hpp"
-#include <cstdint>
+#include "etl/optional.h"
+#include "scripting/nativeFunctions/NativeFunctions.hpp"
+#include "types/ScriptTypes.hpp"
 #include <cstring>
 #include <expected>
 #include <format>
-#include <ranges>
 #include <utility>
-
-/// Helper to raise an AMX yield error to pause script execution until the next frame.
-[[nodiscard]] inline cell yield(AMX* amx)
-{
-    return amx_RaiseError(amx, AMX_ERR_YIELD);
-}
-
-/// Helper denoting successful native function execution without yielding.
-inline constexpr cell Continue = AMX_ERR_NONE;
-
-static cell AMX_NATIVE_CALL native_WAIT(AMX* amx, const cell params[])
-{
-    static int waitCounter = 0;
-    cell waitingFrames = params[1];
-
-    if (waitCounter < waitingFrames)
-    {
-        waitCounter++;
-        return yield(amx);
-    }
-
-    waitCounter = 0;
-    return Continue;
-}
-
-static cell AMX_NATIVE_CALL native_GET_CAMERA_MODE(AMX* amx, const cell params[])
-{
-    return static_cast<cell>(CameraSystem::getInstance().getMode());
-}
-
-static cell AMX_NATIVE_CALL native_SET_CAMERA_MODE(AMX* amx, const cell params[])
-{
-    CameraMode mode = static_cast<CameraMode>(params[1]);
-    logMessage(LogSeverity::DEBUG, "Setting camara to: " + std::to_string(params[1]));
-    ae::broadcastEvent(Event::SetCameraMode{mode});
-    return Continue;
-}
-
-AMX_NATIVE nativeFuncs[] = {native_WAIT, native_GET_CAMERA_MODE, native_SET_CAMERA_MODE};
 
 void ScriptingSystem::init()
 {
@@ -67,7 +27,7 @@ std::expected<void, ScriptError> ScriptingSystem::loadScript(const std::string& 
     if (buffer.get() == nullptr)
     {
         logMessage(LogSeverity::ERROR, "Pawn: Failed to open script: " + scriptPath);
-        lastError = ScriptError::FileNotFound;
+        lastError = ScriptError::FILE_NOT_FOUND;
         setStatus(VmStatus::ERROR);
         return std::unexpected(lastError);
     }
@@ -75,7 +35,7 @@ std::expected<void, ScriptError> ScriptingSystem::loadScript(const std::string& 
     if (buffer.length() < sizeof(AMX_HEADER))
     {
         logMessage(LogSeverity::ERROR, "Pawn: Script file too small: " + scriptPath);
-        lastError = ScriptError::FileTooSmall;
+        lastError = ScriptError::FILE_TOO_SMALL;
         setStatus(VmStatus::ERROR);
         return std::unexpected(lastError);
     }
@@ -84,11 +44,11 @@ std::expected<void, ScriptError> ScriptingSystem::loadScript(const std::string& 
     // FIXME: Make sure that is true or not
     auto* hdr = reinterpret_cast<AMX_HEADER*>(buffer.get());
 
-    if (hdr->magic != AMX_MAGIC || hdr->stp == 0 || hdr->size < static_cast<int32_t>(sizeof(AMX_HEADER)) ||
+    if (hdr->magic != AMX_MAGIC || hdr->stp == 0 || std::cmp_less(hdr->size, sizeof(AMX_HEADER)) ||
         hdr->size >= hdr->stp || static_cast<size_t>(hdr->size) > buffer.length())
     {
         logMessage(LogSeverity::ERROR, "Pawn: Invalid script format in: " + scriptPath);
-        lastError = ScriptError::InvalidHeader;
+        lastError = ScriptError::INVALID_HEADER;
         setStatus(VmStatus::ERROR);
         return std::unexpected(lastError);
     }
@@ -98,7 +58,7 @@ std::expected<void, ScriptError> ScriptingSystem::loadScript(const std::string& 
         logMessage(LogSeverity::ERROR,
                    "Pawn: Script requires " + std::to_string(hdr->stp) + " bytes, exceeds MAX_MEMORY_USAGE (" +
                        std::to_string(MAX_MEMORY_USAGE) + "): " + scriptPath);
-        lastError = ScriptError::ExceedsMaxMemory;
+        lastError = ScriptError::EXCEEDS_MAX_MEMORY;
         setStatus(VmStatus::ERROR);
         return std::unexpected(lastError);
     }
@@ -123,9 +83,23 @@ std::expected<void, ScriptError> ScriptingSystem::loadScript(const std::string& 
         return std::unexpected(lastError);
     }
 
+    if (const auto regRes = pawn_bindings::registerNatives(&amx, pawn_bindings::natives::getNativeTable());
+        !regRes.has_value())
+    {
+        lastError = regRes.error();
+        logMessage(
+            LogSeverity::ERROR,
+            std::format("Pawn: registerNatives failed for '{}' with error: {}", scriptPath, toString(lastError)));
+
+        reset();
+        setStatus(VmStatus::ERROR);
+
+        return std::unexpected(lastError);
+    }
+
     currentScript = scriptPath;
     setStatus(VmStatus::READY);
-    lastError = ScriptError::None;
+    lastError = ScriptError::NONE;
 
     return {};
 }
@@ -142,6 +116,12 @@ void ScriptingSystem::reset()
     vmMemory.fill(0);
     currentScript.clear();
 
+    if (currentHeapMark)
+    {
+        currentHeapMark->clear();
+        currentHeapMark = etl::nullopt;
+    }
+
     setStatus(VmStatus::UNINITIALIZED);
 }
 
@@ -152,7 +132,7 @@ std::expected<void, ScriptError> ScriptingSystem::runScript()
 {
     if (!isLoaded())
     {
-        lastError = ScriptError::NotLoaded;
+        lastError = ScriptError::NOT_LOADED;
         return std::unexpected(lastError);
     }
 
@@ -171,18 +151,21 @@ std::expected<void, ScriptError> ScriptingSystem::execute(int execIndex)
     case AMX_ERR_NONE:
         logMessage(LogSeverity::DEBUG, "Pawn: Script execution finished");
         setStatus(VmStatus::FINISHED);
-        lastError = ScriptError::None;
+        lastError = ScriptError::NONE;
+        currentHeapMark = etl::nullopt;
         return {};
     case AMX_ERR_YIELD:
         setStatus(VmStatus::YIELDED);
-        lastError = ScriptError::None;
+        lastError = ScriptError::NONE;
         return {};
     case AMX_ERR_SLEEP:
         setStatus(VmStatus::SLEEPING);
-        lastError = ScriptError::None;
+        lastError = ScriptError::NONE;
         return {};
     default:
         lastError = toScriptError(execErr);
+        currentHeapMark = etl::nullopt;
+
         logMessage(LogSeverity::ERROR, std::format("Pawn: amx_Exec failed with error: {0}", toString(lastError)));
         setStatus(VmStatus::ERROR);
         return std::unexpected(lastError);
@@ -194,7 +177,7 @@ std::expected<void, ScriptError> ScriptingSystem::reloadScript()
     if (currentScript.empty())
     {
         logMessage(LogSeverity::WARNING, "Pawn: No script currently loaded to reload");
-        lastError = ScriptError::NoScriptToReload;
+        lastError = ScriptError::NO_SCRIPT_TO_RELOAD;
         return std::unexpected(lastError);
     }
 
@@ -206,12 +189,8 @@ void ScriptingSystem::update(ae::q20_12_t /*dt*/)
 {
     if (isRunning())
     {
-        auto res = resumeScript();
-        if (!res.has_value())
-        {
-        }
-
-        return;
+        // resumeScript() logs failures and records lastError / VmStatus::ERROR internally.
+        (void)resumeScript();
     }
 }
 
@@ -233,7 +212,7 @@ bool ScriptingSystem::canScriptFit(const std::string& scriptPath) const
 
     size_t required = (hdr.magic == AMX_MAGIC) ? static_cast<size_t>(hdr.stp) : 0;
 
-    if (required <= 0 || required > MAX_MEMORY_USAGE)
+    if (required == 0 || required > MAX_MEMORY_USAGE)
     {
         logMessage(LogSeverity::WARNING,
                    "Script requires " + std::to_string(required) + " bytes, buffer is " +
@@ -278,13 +257,13 @@ std::expected<cell, ScriptError> ScriptingSystem::getPublicVariable(const std::s
 {
     if (!isLoaded())
     {
-        return std::unexpected(ScriptError::NotLoaded);
+        return std::unexpected(ScriptError::NOT_LOADED);
     }
 
     const cell* address = getPublicVariableAddress(varName);
     if (address == nullptr)
     {
-        return std::unexpected(ScriptError::VariableNotFound);
+        return std::unexpected(ScriptError::VARIABLE_NOT_FOUND);
     }
 
     return *address;
@@ -294,14 +273,14 @@ std::expected<void, ScriptError> ScriptingSystem::setPublicVariable(const std::s
 {
     if (!isLoaded())
     {
-        lastError = ScriptError::NotLoaded;
+        lastError = ScriptError::NOT_LOADED;
         return std::unexpected(lastError);
     }
 
     cell* address = getPublicVariableAddress(varName);
     if (address == nullptr)
     {
-        lastError = ScriptError::VariableNotFound;
+        lastError = ScriptError::VARIABLE_NOT_FOUND;
         return std::unexpected(lastError);
     }
 
@@ -320,43 +299,54 @@ bool ScriptingSystem::hasPublicFunction(const std::string& funcName) const
     return amx_FindPublic(const_cast<AMX*>(&amx), funcName.c_str(), &index) == AMX_ERR_NONE;
 }
 
-std::expected<cell, ScriptError> ScriptingSystem::callPublic(const std::string& funcName, etl::span<const cell> params)
+[[nodiscard]] etl::optional<int> ScriptingSystem::getPublicFunctionIndex(const std::string& funcName)
 {
     if (!isLoaded())
     {
-        lastError = ScriptError::NotLoaded;
-        return std::unexpected(lastError);
+        lastError = ScriptError::NOT_LOADED;
+        return etl::nullopt;
+    }
+
+    if (funcName.empty() || funcName.length() > sNAMEMAX)
+    {
+        lastError = ScriptError::FUNCTION_NOT_FOUND;
+        return etl::nullopt;
     }
 
     int index = 0;
-    int err = amx_FindPublic(&amx, funcName.c_str(), &index);
-    if (err != AMX_ERR_NONE)
-    {
-        lastError = ScriptError::FunctionNotFound;
-        return std::unexpected(lastError);
-    }
-
-    // Pawn calling convention requires parameters in reverse order
-    for (cell param : std::views::reverse(params))
-    {
-        err = amx_Push(&amx, param);
-        if (err != AMX_ERR_NONE)
-        {
-            lastError = toScriptError(err);
-            return std::unexpected(lastError);
-        }
-    }
-
-    cell result = 0;
-    err = amx_Exec(&amx, &result, index);
+    auto err = amx_FindPublic(&amx, funcName.c_str(), &index);
     if (err == AMX_ERR_NONE)
     {
-        lastError = ScriptError::None;
-        return {result};
+        return index;
     }
 
     lastError = toScriptError(err);
-    return std::unexpected(lastError);
+    return etl::nullopt;
+}
+
+std::expected<cell, ScriptError> ScriptingSystem::execPublicIndex(int funcIndex)
+{
+    cell result = 0;
+    setStatus(VmStatus::RUNNING);
+    switch (const int err = amx_Exec(&amx, &result, funcIndex))
+    {
+    case AMX_ERR_SLEEP:
+        setStatus(VmStatus::SLEEPING);
+        break;
+    case AMX_ERR_YIELD:
+        setStatus(VmStatus::YIELDED);
+        break;
+    case AMX_ERR_NONE:
+        setStatus(VmStatus::FINISHED);
+        break;
+    default:
+        setStatus(VmStatus::ERROR);
+        lastError = toScriptError(err);
+        return std::unexpected(lastError);
+    }
+
+    lastError = ScriptError::NONE;
+    return result;
 }
 
 std::expected<void, ScriptError> ScriptingSystem::resumeScript()
@@ -364,7 +354,7 @@ std::expected<void, ScriptError> ScriptingSystem::resumeScript()
     if (!isResumable())
     {
         logMessage(LogSeverity::WARNING, "Pawn: Cannot resume script from current state");
-        lastError = ScriptError::NotResumable;
+        lastError = ScriptError::NOT_RESUMABLE;
         return std::unexpected(lastError);
     }
 
@@ -383,6 +373,17 @@ void ScriptingSystem::pauseScript()
     {
         setStatus(VmStatus::SLEEPING);
     }
+}
+
+void ScriptingSystem::raiseError(ScriptError err)
+{
+    const int amxErr = toAmxError(err);
+    if (!isLoaded() || status != VmStatus::RUNNING || amx.error != AMX_ERR_NONE || amxErr <= AMX_ERR_NONE)
+    {
+        return;
+    }
+
+    amx_RaiseError(&amx, amxErr);
 }
 
 void ScriptingSystem::setStatus(VmStatus newStatus)

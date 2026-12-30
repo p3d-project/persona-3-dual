@@ -75,7 +75,7 @@ struct PushValue;
 template <ScriptPrimitive T> class HeapValue
 {
   public:
-    using value_type = T;
+    using ValueType = T;
 
     /** @brief Constructs an unbound output handle with no associated VM allocation. */
     constexpr HeapValue() = default;
@@ -83,7 +83,7 @@ template <ScriptPrimitive T> class HeapValue
     /** @brief Returns `true` after `pushArgs()` binds a VM cell (remains valid while the owning @ref HeapMark is live). */
     [[nodiscard]] constexpr bool valid() const
     {
-        return slot_.ptr != nullptr;
+        return slot.ptr != nullptr;
     }
 
     /**
@@ -92,7 +92,7 @@ template <ScriptPrimitive T> class HeapValue
      */
     [[nodiscard]] T get() const
     {
-        return valid() ? fromCell<T>(*slot_.ptr) : T{};
+        return valid() ? fromCell<T>(*slot.ptr) : T{};
     }
 
     /** @brief Explicit conversion returning get(). */
@@ -104,7 +104,7 @@ template <ScriptPrimitive T> class HeapValue
   private:
     friend struct detail::PushAccess;
 
-    detail::HeapSlot slot_{};
+    detail::HeapSlot slot;
 };
 
 /**
@@ -117,15 +117,14 @@ class HeapArray
      * @brief Constructs a zero-initialized array handle with capacity @p cellCount.
      * @param cellCount Number of cells to allocate in VM heap (pushing with `<= 0` is fatal).
      */
-    constexpr explicit HeapArray(cell cellCount) : count_(cellCount > 0 ? static_cast<std::size_t>(cellCount) : 0)
+    constexpr explicit HeapArray(cell cellCount) : count(cellCount > 0 ? static_cast<std::size_t>(cellCount) : 0)
     {
     }
 
     HeapArray(const HeapArray&) = delete;
     HeapArray& operator=(const HeapArray&) = delete;
 
-    constexpr HeapArray(HeapArray&& other) noexcept
-        : count_(std::exchange(other.count_, 0)), slot_(std::move(other.slot_))
+    constexpr HeapArray(HeapArray&& other) noexcept : count(std::exchange(other.count, 0)), slot(std::move(other.slot))
     {
     }
 
@@ -133,8 +132,8 @@ class HeapArray
     {
         if (this != &other)
         {
-            count_ = std::exchange(other.count_, 0);
-            slot_ = std::move(other.slot_);
+            count = std::exchange(other.count, 0);
+            slot = std::move(other.slot);
         }
         return *this;
     }
@@ -142,32 +141,32 @@ class HeapArray
     /** @brief Returns `true` after `pushArgs()` binds VM cells (remains valid while the owning @ref HeapMark is live). */
     [[nodiscard]] constexpr bool valid() const
     {
-        return slot_.ptr != nullptr;
+        return slot.ptr != nullptr;
     }
 
     /** @brief Returns the number of cells in the array. */
     [[nodiscard]] constexpr std::size_t cellCount() const
     {
-        return count_;
+        return count;
     }
 
     /** @brief Returns a mutable view over the allocated VM cells, or an empty span if not valid. */
-    [[nodiscard]] etl::span<cell> cells()
+    [[nodiscard]] etl::span<cell> cells() // NOLINT(readability-make-member-function-const)
     {
-        return valid() ? etl::span<cell>{slot_.ptr, count_} : etl::span<cell>{};
+        return valid() ? etl::span<cell>{slot.ptr, count} : etl::span<cell>{};
     }
 
     /** @brief Returns a read-only view over the allocated VM cells, or an empty span if not valid. */
     [[nodiscard]] etl::span<const cell> cells() const
     {
-        return valid() ? etl::span<const cell>{slot_.ptr, count_} : etl::span<const cell>{};
+        return valid() ? etl::span<const cell>{slot.ptr, count} : etl::span<const cell>{};
     }
 
   private:
     friend struct detail::PushAccess;
 
-    std::size_t count_{0};
-    detail::HeapSlot slot_{};
+    std::size_t count{0};
+    detail::HeapSlot slot;
 };
 
 /**
@@ -181,7 +180,7 @@ class HeapString
      * @param capacityCells Number of AMX cells to allocate on the VM heap (pushing with `<= 0` is fatal).
      */
     constexpr explicit HeapString(cell capacityCells)
-        : capacity_(capacityCells > 0 ? static_cast<std::size_t>(capacityCells) : 0)
+        : capacity(capacityCells > 0 ? static_cast<std::size_t>(capacityCells) : 0)
     {
     }
 
@@ -189,7 +188,7 @@ class HeapString
     HeapString& operator=(const HeapString&) = delete;
 
     constexpr HeapString(HeapString&& other) noexcept
-        : capacity_(std::exchange(other.capacity_, 0)), slot_(std::move(other.slot_))
+        : capacity(std::exchange(other.capacity, 0)), slot(std::move(other.slot))
     {
     }
 
@@ -197,8 +196,8 @@ class HeapString
     {
         if (this != &other)
         {
-            capacity_ = std::exchange(other.capacity_, 0);
-            slot_ = std::move(other.slot_);
+            capacity = std::exchange(other.capacity, 0);
+            slot = std::move(other.slot);
         }
         return *this;
     }
@@ -206,25 +205,25 @@ class HeapString
     /** @brief Returns `true` after `pushArgs()` binds VM cells (remains valid while the owning @ref HeapMark is live). */
     [[nodiscard]] constexpr bool valid() const
     {
-        return slot_.ptr != nullptr;
+        return slot.ptr != nullptr;
     }
 
     /** @brief Returns the allocated VM capacity in AMX cells. */
     [[nodiscard]] constexpr std::size_t capacityCells() const
     {
-        return capacity_;
+        return capacity;
     }
 
     /** @brief Returns the maximum unpacked string length (excluding NUL) that fits in this buffer. */
     [[nodiscard]] constexpr std::size_t maxUnpackedLength() const
     {
-        return detail::maxStringLength(capacity_, false);
+        return detail::maxStringLength(capacity, false);
     }
 
     /** @brief Returns the maximum packed string length (excluding NUL) that fits in this buffer. */
     [[nodiscard]] constexpr std::size_t maxPackedLength() const
     {
-        return detail::maxStringLength(capacity_, true);
+        return detail::maxStringLength(capacity, true);
     }
 
     /**
@@ -247,8 +246,8 @@ class HeapString
   private:
     friend struct detail::PushAccess;
 
-    std::size_t capacity_{0};
-    detail::HeapSlot slot_{};
+    std::size_t capacity{0};
+    detail::HeapSlot slot;
 };
 
 /**
@@ -286,7 +285,7 @@ class HeapMark
     /** @brief Returns `true` if no heap memory is currently tracked by this mark. */
     [[nodiscard]] constexpr bool empty() const
     {
-        return mark_ == nullptr;
+        return mark == nullptr;
     }
 
     /**
@@ -299,16 +298,38 @@ class HeapMark
     /** @brief Detaches tracked VM metadata without releasing VM heap memory. */
     void clear() noexcept
     {
-        amx_ = nullptr;
-        mark_ = nullptr;
+        amx = nullptr;
+        mark = nullptr;
     }
 
   private:
     friend HeapMark detail::pushPackedArgs(AMX* amx, etl::span<const detail::PushValue> args);
 
-    AMX* amx_{nullptr};
-    cell* mark_{nullptr};
+    AMX* amx{nullptr};
+    cell* mark{nullptr};
 };
+
+namespace detail
+{
+template <typename T> struct IsOutputHandle : std::false_type
+{
+};
+template <ScriptPrimitive T> struct IsOutputHandle<HeapValue<T>> : std::true_type
+{
+};
+template <> struct IsOutputHandle<HeapArray> : std::true_type
+{
+};
+template <> struct IsOutputHandle<HeapString> : std::true_type
+{
+};
+} // namespace detail
+
+/**
+ * @brief Matches VM heap output handles (@ref HeapValue, @ref HeapArray, @ref HeapString) whose reads require a live @ref HeapMark.
+ */
+template <typename T>
+concept ScriptOutputHandle = detail::IsOutputHandle<std::remove_cvref_t<T>>::value;
 
 namespace detail
 {
@@ -318,11 +339,11 @@ namespace detail
 */
 enum class PushKind : std::uint8_t
 {
-    Scalar,         ///< Read-only Single-cell primitive value
-    ArrayIn,        ///< Read-only VM heap cell slice (`std::span` / `etl::span`)
-    UnpackedString, ///< Read-only Heap-allocated NUL-terminated unpacked Pawn string
-    PackedString,   ///< Read-only Heap-allocated NUL-terminated packed Pawn string
-    OutBuf,         ///< Mutable handle to HeapValue/HeapArray/HeapString
+    SCALAR,          ///< Read-only Single-cell primitive value
+    ARRAY_IN,        ///< Read-only VM heap cell slice (`std::span` / `etl::span`)
+    UNPACKED_STRING, ///< Read-only Heap-allocated NUL-terminated unpacked Pawn string
+    PACKED_STRING,   ///< Read-only Heap-allocated NUL-terminated packed Pawn string
+    OUT_BUF,         ///< Mutable handle to HeapValue/HeapArray/HeapString
 };
 
 /**
@@ -350,7 +371,7 @@ struct PushValue
         HeapSlot* slot{nullptr};
     };
 
-    PushKind kind{PushKind::Scalar}; ///< Current Value Type
+    PushKind kind{PushKind::SCALAR}; ///< Current Value Type
     union
     {
         cell scalar{0};           ///< Single-cell primitive value
@@ -368,37 +389,37 @@ struct PushAccess
     /** @brief Packs a scalar @ref ScriptPrimitive argument. */
     template <ScriptPrimitive T> [[nodiscard]] static constexpr PushValue pack(T value)
     {
-        return {.kind = PushKind::Scalar, .scalar = toCell(value)};
+        return {.kind = PushKind::SCALAR, .scalar = toCell(value)};
     }
 
     /** @brief Packs a non-`const` `HeapValue<T>&` output handle and binds its VM cell slot. */
     template <ScriptPrimitive T> [[nodiscard]] static constexpr PushValue pack(HeapValue<T>& handle)
     {
-        return {.kind = PushKind::OutBuf, .outBuf = {.count = 1, .slot = &handle.slot_}};
+        return {.kind = PushKind::OUT_BUF, .outBuf = {.count = 1, .slot = &handle.slot}};
     }
 
     /** @brief Packs a non-const `HeapArray&` VM array. */
     [[nodiscard]] static constexpr PushValue pack(HeapArray& handle)
     {
-        return {.kind = PushKind::OutBuf, .outBuf = {.count = handle.count_, .slot = &handle.slot_}};
+        return {.kind = PushKind::OUT_BUF, .outBuf = {.count = handle.count, .slot = &handle.slot}};
     }
 
     /** @brief Packs a non-const `HeapString&` VM string. */
     [[nodiscard]] static constexpr PushValue pack(HeapString& handle)
     {
-        return {.kind = PushKind::OutBuf, .outBuf = {.count = handle.capacity_, .slot = &handle.slot_}};
+        return {.kind = PushKind::OUT_BUF, .outBuf = {.count = handle.capacity, .slot = &handle.slot}};
     }
 
     /** @brief Packs a read-only @ref PackedString input. */
     [[nodiscard]] static constexpr PushValue pack(const PackedString& str)
     {
-        return {.kind = PushKind::PackedString, .stringIn = {.data = str.value.data(), .len = str.value.size()}};
+        return {.kind = PushKind::PACKED_STRING, .stringIn = {.data = str.value.data(), .len = str.value.size()}};
     }
 
     /** @brief Packs a read-only `etl::span<const cell, Extent>` array (min 1 VM cell allocated). */
     template <std::size_t Extent> [[nodiscard]] static constexpr PushValue pack(etl::span<const cell, Extent> values)
     {
-        return {.kind = PushKind::ArrayIn, .arrayIn = {.data = values.data(), .count = values.size()}};
+        return {.kind = PushKind::ARRAY_IN, .arrayIn = {.data = values.data(), .count = values.size()}};
     }
 
     /** @brief Packs a `const char` string literal as an unpacked VM string. */
@@ -407,7 +428,7 @@ struct PushAccess
     [[nodiscard]] static constexpr PushValue pack(const char (&literal)[N])
     {
         const std::size_t len = etl::char_traits<char>::length(literal, N);
-        return {.kind = PushKind::UnpackedString, .stringIn = {.data = literal, .len = len}};
+        return {.kind = PushKind::UNPACKED_STRING, .stringIn = {.data = literal, .len = len}};
     }
 
     /** @brief Rejects mutable `char` array lvalues (could silently contain uninitialized buffers). */
@@ -421,8 +442,8 @@ struct PushAccess
                  std::convertible_to<T &&, etl::string_view>)
     [[nodiscard]] static constexpr PushValue pack(T&& str)
     {
-        const etl::string_view str_view = str;
-        return {.kind = PushKind::UnpackedString, .stringIn = {.data = str_view.data(), .len = str_view.size()}};
+        const etl::string_view strView = str;
+        return {.kind = PushKind::UNPACKED_STRING, .stringIn = {.data = strView.data(), .len = strView.size()}};
     }
 };
 

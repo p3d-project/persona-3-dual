@@ -73,6 +73,16 @@ static_assert(sizeof(pawn_bindings::PackedString) == sizeof(etl::string_view));
 static_assert(sizeof(pawn_bindings::HeapValue<int>) == sizeof(cell*));
 static_assert(sizeof(pawn_bindings::HeapArray) == sizeof(std::size_t) + sizeof(cell*));
 static_assert(sizeof(pawn_bindings::HeapString) == sizeof(std::size_t) + sizeof(cell*));
+static_assert(pawn_bindings::ScriptOutputHandle<pawn_bindings::HeapValue<int>>);
+static_assert(pawn_bindings::ScriptOutputHandle<pawn_bindings::HeapValue<int>&>);
+static_assert(pawn_bindings::ScriptOutputHandle<pawn_bindings::HeapArray&>);
+static_assert(pawn_bindings::ScriptOutputHandle<pawn_bindings::HeapString&>);
+static_assert(!pawn_bindings::ScriptOutputHandle<int>);
+static_assert(!pawn_bindings::ScriptOutputHandle<etl::string_view>);
+static_assert(!pawn_bindings::ScriptOutputHandle<pawn_bindings::PackedString>);
+static_assert(!pawn_bindings::ScriptOutputHandle<etl::span<const cell>>);
+static_assert(pawn_bindings::ScriptReturn<void>);
+static_assert(pawn_bindings::ScriptReturn<int>);
 static_assert(sizeof(pawn_bindings::detail::PushValue) == 3 * sizeof(void*));
 
 } // namespace

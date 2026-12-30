@@ -273,6 +273,11 @@ static_assert(!pawn_bindings::ScriptArg<etl::span<std::uint16_t>>);
 static_assert(pawn_bindings::ScriptReturn<void>);
 static_assert(pawn_bindings::ScriptReturn<ae::q20_12_t>);
 static_assert(!pawn_bindings::ScriptReturn<etl::string_view>);
+static_assert(toAmxError(ScriptError::NONE) == AMX_ERR_NONE);
+static_assert(toAmxError(ScriptError::VM_SYMBOL_NOT_FOUND) == AMX_ERR_NOTFOUND);
+static_assert(toAmxError(ScriptError::VM_YIELD) == AMX_ERR_YIELD);
+static_assert(toAmxError(toScriptError(AMX_ERR_MEMACCESS)) == AMX_ERR_MEMACCESS);
+static_assert(toAmxError(ScriptError::NOT_LOADED) == AMX_ERR_NATIVE);
 
 static_assert(std::is_copy_constructible_v<pawn_bindings::CellRef<int>>);
 static_assert(!std::is_copy_assignable_v<pawn_bindings::CellRef<int>>);
@@ -333,7 +338,7 @@ consteval bool verifyConstexprCellRefAndStringHelpers()
     std::array<char, 2> smallOut{};
     std::size_t outLen = 99;
     const auto tooLongRes = pawn_bindings::detail::readAmxString(unpackedWith0x100, smallOut, outLen);
-    if (tooLongRes.has_value() || tooLongRes.error() != pawn_bindings::detail::StringReadError::TooLong ||
+    if (tooLongRes.has_value() || tooLongRes.error() != pawn_bindings::detail::StringReadError::TOO_LONG ||
         outLen != 1u || smallOut[0] != '\0' || smallOut[1] != '\0')
     {
         return false;
@@ -342,27 +347,27 @@ consteval bool verifyConstexprCellRefAndStringHelpers()
     const std::array<cell, 2> unterminatedWith0x100{0x100, 'B'};
     std::array<char, 4> largerOut{};
     const auto untermRes = pawn_bindings::detail::readAmxString(unterminatedWith0x100, largerOut, outLen);
-    if (untermRes.has_value() || untermRes.error() != pawn_bindings::detail::StringReadError::Unterminated ||
+    if (untermRes.has_value() || untermRes.error() != pawn_bindings::detail::StringReadError::UNTERMINATED ||
         outLen != 2u || largerOut[0] != '\0' || largerOut[1] != 'B' || largerOut[2] != '\0')
     {
         return false;
     }
 
-    // Empty output buffer fails loudly with TooLong and resets outLen
+    // Empty output buffer fails loudly with TOO_LONG and resets outLen
     const std::array<cell, 1> emptyCell{0};
     outLen = 77;
     const auto emptyOutRes = pawn_bindings::detail::scanAmxString(emptyCell, etl::span<char>{}, &outLen);
-    if (emptyOutRes.has_value() || emptyOutRes.error() != pawn_bindings::detail::StringReadError::TooLong ||
+    if (emptyOutRes.has_value() || emptyOutRes.error() != pawn_bindings::detail::StringReadError::TOO_LONG ||
         outLen != 0u)
     {
         return false;
     }
 
-    // Empty source span fails with Unterminated, NUL-terminates out, and resets outLen
+    // Empty source span fails with UNTERMINATED, NUL-terminates out, and resets outLen
     std::array<char, 2> emptySrcOut{'x', 'y'};
     outLen = 77;
     const auto emptySrcRes = pawn_bindings::detail::scanAmxString(etl::span<const cell>{}, emptySrcOut, &outLen);
-    if (emptySrcRes.has_value() || emptySrcRes.error() != pawn_bindings::detail::StringReadError::Unterminated ||
+    if (emptySrcRes.has_value() || emptySrcRes.error() != pawn_bindings::detail::StringReadError::UNTERMINATED ||
         outLen != 0u || emptySrcOut[0] != '\0')
     {
         return false;
@@ -379,7 +384,7 @@ consteval bool verifyConstexprCellRefAndStringHelpers()
     const std::array<cell, 2> singleCharCell{'A', 0};
     oneByteOut[0] = 'z';
     const auto oneByteFail = pawn_bindings::detail::scanAmxString(singleCharCell, oneByteOut, &outLen);
-    if (oneByteFail.has_value() || oneByteFail.error() != pawn_bindings::detail::StringReadError::TooLong ||
+    if (oneByteFail.has_value() || oneByteFail.error() != pawn_bindings::detail::StringReadError::TOO_LONG ||
         outLen != 0u || oneByteOut[0] != '\0')
     {
         return false;
@@ -389,7 +394,7 @@ consteval bool verifyConstexprCellRefAndStringHelpers()
     const std::array<cell, 2> packedAbcd{static_cast<cell>(0x41424344u), 0};
     std::array<char, 3> packedShortOut{'x', 'x', 'x'};
     const auto packedOverflow = pawn_bindings::detail::scanAmxString(packedAbcd, packedShortOut, &outLen);
-    if (packedOverflow.has_value() || packedOverflow.error() != pawn_bindings::detail::StringReadError::TooLong ||
+    if (packedOverflow.has_value() || packedOverflow.error() != pawn_bindings::detail::StringReadError::TOO_LONG ||
         outLen != 2u || packedShortOut[0] != 'A' || packedShortOut[1] != 'B' || packedShortOut[2] != '\0')
     {
         return false;
@@ -410,18 +415,18 @@ static_assert(!static_cast<bool>(pawn_bindings::StringHandle{nullptr, 16}));
 static_assert(pawn_bindings::StringHandle{nullptr, 16}.capacityCells() == 0);
 static_assert(pawn_bindings::StringHandle{nullptr, 16}.maxUnpackedLength() == 0);
 static_assert(pawn_bindings::StringHandle{nullptr, 16}.maxPackedLength() == 0);
-static_assert(pawn_bindings::detail::ArgMarshaler<int>::kPawnCells == 1);
-static_assert(pawn_bindings::detail::ArgMarshaler<etl::string_view>::kPawnCells == 1);
-static_assert(pawn_bindings::detail::ArgMarshaler<pawn_bindings::CellRef<int>>::kPawnCells == 1);
-static_assert(pawn_bindings::detail::ArgMarshaler<pawn_bindings::CellSpan<TestMode, 3>>::kPawnCells == 1);
-static_assert(pawn_bindings::detail::ArgMarshaler<pawn_bindings::CellSpan<ae::q20_12_t>>::kPawnCells == 2);
-static_assert(pawn_bindings::detail::ArgMarshaler<pawn_bindings::StringHandle>::kPawnCells == 2);
-static_assert(pawn_bindings::detail::ArgMarshaler<etl::span<cell>>::kPawnCells == 2);
-static_assert(pawn_bindings::detail::ArgMarshaler<etl::span<const cell, 3>>::kPawnCells == 1);
-static_assert(!pawn_bindings::detail::NativeThunk<void, int, AMX*>::valid_pawn_args);
+static_assert(pawn_bindings::detail::ArgMarshaler<int>::PAWN_CELLS == 1);
+static_assert(pawn_bindings::detail::ArgMarshaler<etl::string_view>::PAWN_CELLS == 1);
+static_assert(pawn_bindings::detail::ArgMarshaler<pawn_bindings::CellRef<int>>::PAWN_CELLS == 1);
+static_assert(pawn_bindings::detail::ArgMarshaler<pawn_bindings::CellSpan<TestMode, 3>>::PAWN_CELLS == 1);
+static_assert(pawn_bindings::detail::ArgMarshaler<pawn_bindings::CellSpan<ae::q20_12_t>>::PAWN_CELLS == 2);
+static_assert(pawn_bindings::detail::ArgMarshaler<pawn_bindings::StringHandle>::PAWN_CELLS == 2);
+static_assert(pawn_bindings::detail::ArgMarshaler<etl::span<cell>>::PAWN_CELLS == 2);
+static_assert(pawn_bindings::detail::ArgMarshaler<etl::span<const cell, 3>>::PAWN_CELLS == 1);
+static_assert(!pawn_bindings::detail::NativeThunk<void, int, AMX*>::VALID_PAWN_ARGS);
 template <typename... Args> consteval const void* sharedStepAddress()
 {
-    return &pawn_bindings::detail::kSharedSteps<pawn_bindings::detail::SignatureLayout<Args...>::kPlan.steps>;
+    return &pawn_bindings::detail::SHARED_STEPS<pawn_bindings::detail::SignatureLayout<Args...>::PLAN.steps>;
 }
 
 static_assert(sharedStepAddress<int, etl::string_view, pawn_bindings::CellRef<bool>>() ==
@@ -433,8 +438,8 @@ static_assert(sharedStepAddress<pawn_bindings::CellSpan<const TestMode, 3>>() ==
 template <typename... Args> consteval const pawn_bindings::detail::UnpackSpec* sharedSpecAddress()
 {
     using Layout = pawn_bindings::detail::SignatureLayout<Args...>;
-    constexpr auto kExpectedBytes = static_cast<std::uint16_t>(Layout::total_pawn_cells * sizeof(cell));
-    return &pawn_bindings::detail::kUnpackSpec<Layout::kPlan.steps, kExpectedBytes>;
+    constexpr auto EXPECTED_BYTES = static_cast<std::uint16_t>(Layout::TOTAL_PAWN_CELLS * sizeof(cell));
+    return &pawn_bindings::detail::UNPACK_SPEC<Layout::PLAN.steps, EXPECTED_BYTES>;
 }
 
 static_assert(sizeof(pawn_bindings::detail::UnpackSpec) == 2 * sizeof(const pawn_bindings::detail::UnpackStep*));
@@ -583,8 +588,8 @@ TEST(NativeBindingTest, StackStringPackedUnpackedOverflowAndBounds)
     EXPECT_EQ(harness.amx.error, AMX_ERR_MEMACCESS);
     EXPECT_FALSE(MockTracker::wasCalled);
 
-    // Exact max length (kDefaultStackStringSize - 1 = 127) succeeds for both unpacked and packed strings
-    const etl::string<132> maxLenInput(pawn_bindings::kDefaultStackStringSize - 1, 'M');
+    // Exact max length (DEFAULT_STACK_STRING_SIZE - 1 = 127) succeeds for both unpacked and packed strings
+    const etl::string<132> maxLenInput(pawn_bindings::DEFAULT_STACK_STRING_SIZE - 1, 'M');
 
     MockTracker::reset();
     harness.amx.error = AMX_ERR_NONE;
@@ -603,8 +608,8 @@ TEST(NativeBindingTest, StackStringPackedUnpackedOverflowAndBounds)
     EXPECT_TRUE(MockTracker::wasCalled);
     EXPECT_EQ(MockTracker::firstString, maxLenInput);
 
-    // Overflow length (>= kDefaultStackStringSize = 128) fails loudly with AMX_ERR_MEMORY (both packed and unpacked)
-    const etl::string<132> overflowInput(pawn_bindings::kDefaultStackStringSize, 'A');
+    // Overflow length (>= DEFAULT_STACK_STRING_SIZE = 128) fails loudly with AMX_ERR_MEMORY (both packed and unpacked)
+    const etl::string<132> overflowInput(pawn_bindings::DEFAULT_STACK_STRING_SIZE, 'A');
 
     MockTracker::reset();
     harness.amx.error = AMX_ERR_NONE;
@@ -684,11 +689,11 @@ TEST(NativeBindingTest, MakeNativeTableAndRegisterNatives)
     EXPECT_TRUE(sentinelRes.has_value());
     EXPECT_EQ(harnessWithImport.amx.flags & AMX_FLAG_NTVREG, 0);
 
-    // Non-matching non-empty table still rejects missing import with AMX_ERR_NOTFOUND
+    // Non-matching non-empty table still rejects missing import with ScriptError::VM_SYMBOL_NOT_FOUND
     constexpr auto otherTable = pawn_bindings::makeNativeTable(pawn_bindings::native<&voidNoArgsFn>("OtherNative"));
     auto missingRes = pawn_bindings::registerNatives(&harnessWithImport.amx, otherTable);
     ASSERT_FALSE(missingRes.has_value());
-    EXPECT_EQ(missingRes.error(), AMX_ERR_NOTFOUND);
+    EXPECT_EQ(missingRes.error(), ScriptError::VM_SYMBOL_NOT_FOUND);
     EXPECT_EQ(harnessWithImport.amx.flags & AMX_FLAG_NTVREG, 0);
 
     // Registering matching table resolves the stub and sets AMX_FLAG_NTVREG
@@ -1062,7 +1067,7 @@ TEST(NativeBindingTest, CellArraySpansDynamicFixedAndMixedOffsets)
     EXPECT_EQ(harness.amx.error, AMX_ERR_NONE);
     EXPECT_EQ(cells[47], 6);
 
-    // String-only & trailing-scalar variants share kSharedSteps with distinct UnpackSpec byte sizes
+    // String-only & trailing-scalar variants share SHARED_STEPS with distinct UnpackSpec byte sizes
     constexpr AMX_NATIVE strOnlyThunk = pawn_bindings::bind<&stringOnlyFn>();
     constexpr AMX_NATIVE strPlusThunk = pawn_bindings::bind<&stringPlusTrailingScalarFn>();
     const cell strOnlyParams[] = {1 * sizeof(cell), tagAddr};
@@ -1292,7 +1297,7 @@ TEST(NativeBindingDeathTest, FatalOnInvalidCppPreconditions)
         "\\[FATAL\\]");
 
     const pawn_bindings::detail::UnpackStep strStep{
-        .kind = pawn_bindings::detail::UnpackArgKind::StringView,
+        .kind = pawn_bindings::detail::UnpackArgKind::STRING_VIEW,
         .paramOffset = 1,
         .requiredCells = 0,
     };
@@ -1303,7 +1308,7 @@ TEST(NativeBindingDeathTest, FatalOnInvalidCppPreconditions)
     auto* cells = reinterpret_cast<cell*>(harness.dataPtr());
     const cell ptrParams[] = {1 * sizeof(cell), static_cast<cell>(reinterpret_cast<std::uintptr_t>(&cells[8]))};
     const pawn_bindings::detail::UnpackStep fixedStep{
-        .kind = pawn_bindings::detail::UnpackArgKind::FixedCells,
+        .kind = pawn_bindings::detail::UnpackArgKind::FIXED_CELLS,
         .paramOffset = 1,
         .requiredCells = 1,
     };
@@ -1314,7 +1319,7 @@ TEST(NativeBindingDeathTest, FatalOnInvalidCppPreconditions)
 
     const cell countedParams[] = {2 * sizeof(cell), static_cast<cell>(reinterpret_cast<std::uintptr_t>(&cells[8])), 2};
     const pawn_bindings::detail::UnpackStep countedStep{
-        .kind = pawn_bindings::detail::UnpackArgKind::CountedCells,
+        .kind = pawn_bindings::detail::UnpackArgKind::COUNTED_CELLS,
         .paramOffset = 1,
         .requiredCells = 0,
     };

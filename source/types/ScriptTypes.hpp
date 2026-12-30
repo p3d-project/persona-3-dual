@@ -33,47 +33,47 @@ enum class VmStatus : uint8_t
  */
 enum class ScriptError : uint8_t
 {
-    None = 0, ///< No error occurred.
+    NONE = 0, ///< No error occurred.
 
     // System Lifecycle & Asset Errors (1 - 99)
-    FileNotFound = 1,     ///< Script file could not be found or opened from disk.
-    FileTooSmall = 2,     ///< Script file size is smaller than the required AMX header.
-    InvalidHeader = 3,    ///< File corrupted or contains invalid AMX header metadata.
-    ExceedsMaxMemory = 4, ///< Script required memory exceeds the static VM memory buffer limit.
-    NotLoaded = 5,        ///< Attempted an operation requiring a loaded script when none is loaded.
-    NoScriptToReload = 6, ///< Cannot reload because no previous script path was recorded.
-    NotResumable = 7,     ///< Script is not in a resumable state (must be SLEEPING, STOPPED, or YIELDED).
-    FunctionNotFound = 8, ///< Exported public function was not found in the script.
-    VariableNotFound = 9, ///< Exported public variable was not found in the script.
+    FILE_NOT_FOUND = 1,      ///< Script file could not be found or opened from disk.
+    FILE_TOO_SMALL = 2,      ///< Script file size is smaller than the required AMX header.
+    INVALID_HEADER = 3,      ///< File corrupted or contains invalid AMX header metadata.
+    EXCEEDS_MAX_MEMORY = 4,  ///< Script required memory exceeds the static VM memory buffer limit.
+    NOT_LOADED = 5,          ///< Attempted an operation requiring a loaded script when none is loaded.
+    NO_SCRIPT_TO_RELOAD = 6, ///< Cannot reload because no previous script path was recorded.
+    NOT_RESUMABLE = 7,       ///< Script is not in a resumable state (must be SLEEPING, STOPPED, or YIELDED).
+    FUNCTION_NOT_FOUND = 8,  ///< Exported public function was not found in the script.
+    VARIABLE_NOT_FOUND = 9,  ///< Exported public variable was not found in the script.
 
     // Pawn VM Interpreter Errors (100+)
-    VmExit = 100 + AMX_ERR_EXIT,                   ///< Forced script termination (101).
-    VmAssert = 100 + AMX_ERR_ASSERT,               ///< Script assertion check failed (102).
-    VmStackCollision = 100 + AMX_ERR_STACKERR,     ///< Stack and heap collided; out of VM memory (103).
-    VmBounds = 100 + AMX_ERR_BOUNDS,               ///< Array index out of bounds check failed (104).
-    VmMemAccess = 100 + AMX_ERR_MEMACCESS,         ///< Invalid or unauthorized memory access (105).
-    VmInvalidInstruction = 100 + AMX_ERR_INVINSTR, ///< Unrecognized or invalid VM bytecode instruction (106).
-    VmStackUnderflow = 100 + AMX_ERR_STACKLOW,     ///< Stack underflow occurred (107).
-    VmHeapUnderflow = 100 + AMX_ERR_HEAPLOW,       ///< Heap underflow occurred (108).
-    VmCallback = 100 + AMX_ERR_CALLBACK,           ///< Error occurred during native callback dispatch (109).
-    VmNativeFailed = 100 + AMX_ERR_NATIVE,         ///< Native function execution failed or reported error (110).
-    VmDivideByZero = 100 + AMX_ERR_DIVIDE,         ///< Division or modulo by zero (111).
-    VmSleep = 100 + AMX_ERR_SLEEP,                 ///< Execution paused by sleep instruction (112).
-    VmInvalidState = 100 + AMX_ERR_INVSTATE,       ///< VM entered an invalid internal state (113).
-    VmOutOfMemory = 100 + AMX_ERR_MEMORY,          ///< Dynamic memory allocation failed in VM (116).
-    VmBadFormat = 100 + AMX_ERR_FORMAT,            ///< Unsupported or incompatible P-code format (117).
-    VmVersionMismatch = 100 + AMX_ERR_VERSION,     ///< Incompatible P-code / AMX core version (118).
-    VmSymbolNotFound = 100 + AMX_ERR_NOTFOUND,     ///< Required symbol could not be found (119).
-    VmBadIndex = 100 + AMX_ERR_INDEX,              ///< Invalid public entry point index (120).
-    VmDebug = 100 + AMX_ERR_DEBUG,                 ///< Debugger hook or breakpoint error (121).
-    VmNotInitialized = 100 + AMX_ERR_INIT,         ///< AMX instance was not initialized before execution (122).
-    VmUserData = 100 + AMX_ERR_USERDATA,           ///< User data table limit reached (123).
-    VmInitJit = 100 + AMX_ERR_INIT_JIT,            ///< JIT compiler initialization failure (124).
-    VmParams = 100 + AMX_ERR_PARAMS,               ///< Parameter error passed to native or public function (125).
-    VmDomain = 100 + AMX_ERR_DOMAIN,               ///< Domain error in mathematical calculation (126).
-    VmGeneral = 100 + AMX_ERR_GENERAL,             ///< Unclassified general VM runtime error (127).
-    VmOverlay = 100 + AMX_ERR_OVERLAY,             ///< Overlay section load/execution error (128).
-    VmYield = 100 + AMX_ERR_YIELD,                 ///< Script yielded execution to engine frame loop (129).
+    VM_EXIT = 100 + AMX_ERR_EXIT,                    ///< Forced script termination (101).
+    VM_ASSERT = 100 + AMX_ERR_ASSERT,                ///< Script assertion check failed (102).
+    VM_STACK_COLLISION = 100 + AMX_ERR_STACKERR,     ///< Stack and heap collided; out of VM memory (103).
+    VM_BOUNDS = 100 + AMX_ERR_BOUNDS,                ///< Array index out of bounds check failed (104).
+    VM_MEM_ACCESS = 100 + AMX_ERR_MEMACCESS,         ///< Invalid or unauthorized memory access (105).
+    VM_INVALID_INSTRUCTION = 100 + AMX_ERR_INVINSTR, ///< Unrecognized or invalid VM bytecode instruction (106).
+    VM_STACK_UNDERFLOW = 100 + AMX_ERR_STACKLOW,     ///< Stack underflow occurred (107).
+    VM_HEAP_UNDERFLOW = 100 + AMX_ERR_HEAPLOW,       ///< Heap underflow occurred (108).
+    VM_CALLBACK = 100 + AMX_ERR_CALLBACK,            ///< Error occurred during native callback dispatch (109).
+    VM_NATIVE_FAILED = 100 + AMX_ERR_NATIVE,         ///< Native function execution failed or reported error (110).
+    VM_DIVIDE_BY_ZERO = 100 + AMX_ERR_DIVIDE,        ///< Division or modulo by zero (111).
+    VM_SLEEP = 100 + AMX_ERR_SLEEP,                  ///< Execution paused by sleep instruction (112).
+    VM_INVALID_STATE = 100 + AMX_ERR_INVSTATE,       ///< VM entered an invalid internal state (113).
+    VM_OUT_OF_MEMORY = 100 + AMX_ERR_MEMORY,         ///< Dynamic memory allocation failed in VM (116).
+    VM_BAD_FORMAT = 100 + AMX_ERR_FORMAT,            ///< Unsupported or incompatible P-code format (117).
+    VM_VERSION_MISMATCH = 100 + AMX_ERR_VERSION,     ///< Incompatible P-code / AMX core version (118).
+    VM_SYMBOL_NOT_FOUND = 100 + AMX_ERR_NOTFOUND,    ///< Required symbol could not be found (119).
+    VM_BAD_INDEX = 100 + AMX_ERR_INDEX,              ///< Invalid public entry point index (120).
+    VM_DEBUG = 100 + AMX_ERR_DEBUG,                  ///< Debugger hook or breakpoint error (121).
+    VM_NOT_INITIALIZED = 100 + AMX_ERR_INIT,         ///< AMX instance was not initialized before execution (122).
+    VM_USER_DATA = 100 + AMX_ERR_USERDATA,           ///< User data table limit reached (123).
+    VM_INIT_JIT = 100 + AMX_ERR_INIT_JIT,            ///< JIT compiler initialization failure (124).
+    VM_PARAMS = 100 + AMX_ERR_PARAMS,                ///< Parameter error passed to native or public function (125).
+    VM_DOMAIN = 100 + AMX_ERR_DOMAIN,                ///< Domain error in mathematical calculation (126).
+    VM_GENERAL = 100 + AMX_ERR_GENERAL,              ///< Unclassified general VM runtime error (127).
+    VM_OVERLAY = 100 + AMX_ERR_OVERLAY,              ///< Overlay section load/execution error (128).
+    VM_YIELD = 100 + AMX_ERR_YIELD,                  ///< Script yielded execution to engine frame loop (129).
 };
 
 /**
@@ -98,64 +98,83 @@ enum class ScriptError : uint8_t
     switch (amxErr)
     {
     case AMX_ERR_NONE:
-        return ScriptError::None;
+        return ScriptError::NONE;
     case AMX_ERR_EXIT:
-        return ScriptError::VmExit;
+        return ScriptError::VM_EXIT;
     case AMX_ERR_ASSERT:
-        return ScriptError::VmAssert;
+        return ScriptError::VM_ASSERT;
     case AMX_ERR_STACKERR:
-        return ScriptError::VmStackCollision;
+        return ScriptError::VM_STACK_COLLISION;
     case AMX_ERR_BOUNDS:
-        return ScriptError::VmBounds;
+        return ScriptError::VM_BOUNDS;
     case AMX_ERR_MEMACCESS:
-        return ScriptError::VmMemAccess;
+        return ScriptError::VM_MEM_ACCESS;
     case AMX_ERR_INVINSTR:
-        return ScriptError::VmInvalidInstruction;
+        return ScriptError::VM_INVALID_INSTRUCTION;
     case AMX_ERR_STACKLOW:
-        return ScriptError::VmStackUnderflow;
+        return ScriptError::VM_STACK_UNDERFLOW;
     case AMX_ERR_HEAPLOW:
-        return ScriptError::VmHeapUnderflow;
+        return ScriptError::VM_HEAP_UNDERFLOW;
     case AMX_ERR_CALLBACK:
-        return ScriptError::VmCallback;
+        return ScriptError::VM_CALLBACK;
     case AMX_ERR_NATIVE:
-        return ScriptError::VmNativeFailed;
+        return ScriptError::VM_NATIVE_FAILED;
     case AMX_ERR_DIVIDE:
-        return ScriptError::VmDivideByZero;
+        return ScriptError::VM_DIVIDE_BY_ZERO;
     case AMX_ERR_SLEEP:
-        return ScriptError::VmSleep;
+        return ScriptError::VM_SLEEP;
     case AMX_ERR_INVSTATE:
-        return ScriptError::VmInvalidState;
+        return ScriptError::VM_INVALID_STATE;
     case AMX_ERR_MEMORY:
-        return ScriptError::VmOutOfMemory;
+        return ScriptError::VM_OUT_OF_MEMORY;
     case AMX_ERR_FORMAT:
-        return ScriptError::VmBadFormat;
+        return ScriptError::VM_BAD_FORMAT;
     case AMX_ERR_VERSION:
-        return ScriptError::VmVersionMismatch;
+        return ScriptError::VM_VERSION_MISMATCH;
     case AMX_ERR_NOTFOUND:
-        return ScriptError::VmSymbolNotFound;
+        return ScriptError::VM_SYMBOL_NOT_FOUND;
     case AMX_ERR_INDEX:
-        return ScriptError::VmBadIndex;
+        return ScriptError::VM_BAD_INDEX;
     case AMX_ERR_DEBUG:
-        return ScriptError::VmDebug;
+        return ScriptError::VM_DEBUG;
     case AMX_ERR_INIT:
-        return ScriptError::VmNotInitialized;
+        return ScriptError::VM_NOT_INITIALIZED;
     case AMX_ERR_USERDATA:
-        return ScriptError::VmUserData;
+        return ScriptError::VM_USER_DATA;
     case AMX_ERR_INIT_JIT:
-        return ScriptError::VmInitJit;
+        return ScriptError::VM_INIT_JIT;
     case AMX_ERR_PARAMS:
-        return ScriptError::VmParams;
+        return ScriptError::VM_PARAMS;
     case AMX_ERR_DOMAIN:
-        return ScriptError::VmDomain;
+        return ScriptError::VM_DOMAIN;
     case AMX_ERR_GENERAL:
-        return ScriptError::VmGeneral;
+        return ScriptError::VM_GENERAL;
     case AMX_ERR_OVERLAY:
-        return ScriptError::VmOverlay;
+        return ScriptError::VM_OVERLAY;
     case AMX_ERR_YIELD:
-        return ScriptError::VmYield;
+        return ScriptError::VM_YIELD;
     default:
-        return ScriptError::VmGeneral;
+        return ScriptError::VM_GENERAL;
     }
+}
+
+/**
+ * @brief Translates a ScriptError back into a raw AMX error code.
+ *
+ * @param err The script error to convert.
+ * @return Matching `AMX_ERR_*` code (`AMX_ERR_NATIVE` fallback for engine-level errors).
+ */
+[[nodiscard]] constexpr int toAmxError(ScriptError err) noexcept
+{
+    if (err == ScriptError::NONE)
+    {
+        return AMX_ERR_NONE;
+    }
+    if (isVmError(err))
+    {
+        return static_cast<int>(err) - 100;
+    }
+    return AMX_ERR_NATIVE;
 }
 
 /**
@@ -169,81 +188,81 @@ enum class ScriptError : uint8_t
     using enum ScriptError;
     switch (err)
     {
-    case None:
+    case NONE:
         return "None";
     // Engine errors
-    case FileNotFound:
+    case FILE_NOT_FOUND:
         return "Script file not found";
-    case FileTooSmall:
+    case FILE_TOO_SMALL:
         return "Script file too small for AMX header";
-    case InvalidHeader:
+    case INVALID_HEADER:
         return "Invalid or corrupted AMX header";
-    case ExceedsMaxMemory:
+    case EXCEEDS_MAX_MEMORY:
         return "Script memory exceeds MAX_MEMORY_USAGE";
-    case NotLoaded:
+    case NOT_LOADED:
         return "No script is currently loaded";
-    case NoScriptToReload:
+    case NO_SCRIPT_TO_RELOAD:
         return "Cannot reload, no script path recorded";
-    case NotResumable:
+    case NOT_RESUMABLE:
         return "Script is not in a resumable state";
-    case FunctionNotFound:
+    case FUNCTION_NOT_FOUND:
         return "Public function not found";
-    case VariableNotFound:
+    case VARIABLE_NOT_FOUND:
         return "Public variable not found";
     // VM errors
-    case VmExit:
+    case VM_EXIT:
         return "VM: Forced exit";
-    case VmAssert:
+    case VM_ASSERT:
         return "VM: Assertion failed";
-    case VmStackCollision:
+    case VM_STACK_COLLISION:
         return "VM: Stack/heap collision";
-    case VmBounds:
+    case VM_BOUNDS:
         return "VM: Array index out of bounds";
-    case VmMemAccess:
+    case VM_MEM_ACCESS:
         return "VM: Invalid memory access";
-    case VmInvalidInstruction:
+    case VM_INVALID_INSTRUCTION:
         return "VM: Invalid instruction";
-    case VmStackUnderflow:
+    case VM_STACK_UNDERFLOW:
         return "VM: Stack underflow";
-    case VmHeapUnderflow:
+    case VM_HEAP_UNDERFLOW:
         return "VM: Heap underflow";
-    case VmCallback:
+    case VM_CALLBACK:
         return "VM: Callback error";
-    case VmNativeFailed:
+    case VM_NATIVE_FAILED:
         return "VM: Native function failed";
-    case VmDivideByZero:
+    case VM_DIVIDE_BY_ZERO:
         return "VM: Integer divide by zero";
-    case VmSleep:
+    case VM_SLEEP:
         return "VM: Sleep mode";
-    case VmInvalidState:
+    case VM_INVALID_STATE:
         return "VM: Invalid state";
-    case VmOutOfMemory:
+    case VM_OUT_OF_MEMORY:
         return "VM: Out of memory";
-    case VmBadFormat:
+    case VM_BAD_FORMAT:
         return "VM: Unsupported P-code format";
-    case VmVersionMismatch:
+    case VM_VERSION_MISMATCH:
         return "VM: Incompatible P-code version";
-    case VmSymbolNotFound:
+    case VM_SYMBOL_NOT_FOUND:
         return "VM: Symbol not found";
-    case VmBadIndex:
+    case VM_BAD_INDEX:
         return "VM: Invalid entry point index";
-    case VmDebug:
+    case VM_DEBUG:
         return "VM: Debugger error";
-    case VmNotInitialized:
+    case VM_NOT_INITIALIZED:
         return "VM: Not initialized";
-    case VmUserData:
+    case VM_USER_DATA:
         return "VM: User data table full";
-    case VmInitJit:
+    case VM_INIT_JIT:
         return "VM: JIT init error";
-    case VmParams:
+    case VM_PARAMS:
         return "VM: Parameter error";
-    case VmDomain:
+    case VM_DOMAIN:
         return "VM: Domain error";
-    case VmGeneral:
+    case VM_GENERAL:
         return "VM: General error";
-    case VmOverlay:
+    case VM_OVERLAY:
         return "VM: Overlay error";
-    case VmYield:
+    case VM_YIELD:
         return "VM: Script yielded";
     default:
         return "Unknown script error";

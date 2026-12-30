@@ -33,6 +33,12 @@ concept ScriptPrimitive = std::same_as<T, std::remove_cvref_t<T>> && sizeof(T) <
                           (std::integral<T> || std::is_enum_v<T> || std::same_as<T, ae::q20_12_t>);
 
 /**
+ * @brief Return types accepted at the Pawn <-> C++ boundary (`void` or @ref ScriptPrimitive).
+ */
+template <typename T>
+concept ScriptReturn = std::is_void_v<T> || ScriptPrimitive<T>;
+
+/**
  * @brief Converts a C++ primitive value into a Pawn AMX `cell`.
  *
  * @tparam T A @ref ScriptPrimitive type.
@@ -55,18 +61,18 @@ template <ScriptPrimitive T> [[nodiscard]] constexpr cell toCell(T value)
  * @brief Converts a Pawn AMX `cell` back into a C++ primitive value.
  *
  * @tparam T Target @ref ScriptPrimitive type.
- * @param c Raw AMX cell value to decode
+ * @param rawCell Raw AMX cell value to decode
  * @return Decoded C++ value.
  */
-template <ScriptPrimitive T> [[nodiscard]] constexpr T fromCell(cell c)
+template <ScriptPrimitive T> [[nodiscard]] constexpr T fromCell(cell rawCell)
 {
     if constexpr (std::same_as<T, ae::q20_12_t>)
     {
-        return ae::q20_12_t::from_raw_value(static_cast<std::int32_t>(c));
+        return ae::q20_12_t::from_raw_value(static_cast<std::int32_t>(rawCell));
     }
     else
     {
-        return static_cast<T>(c);
+        return static_cast<T>(rawCell);
     }
 }
 
@@ -78,8 +84,8 @@ namespace detail
 */
 enum class StringReadError : std::uint8_t
 {
-    TooLong,      // `out` filled before finding NUL (AMX_ERR_MEMORY)
-    Unterminated, // Reached end of `src` without finding NUL (AMX_ERR_MEMACCESS)
+    TOO_LONG,     // `out` filled before finding NUL (AMX_ERR_MEMORY)
+    UNTERMINATED, // Reached end of `src` without finding NUL (AMX_ERR_MEMACCESS)
 };
 
 /**
@@ -109,12 +115,13 @@ enum class StringReadError : std::uint8_t
 /**
  * @brief Checks that @p amx has a non-null base pointer and consistent memory bounds (`0 <= hea <= stk <= stp`).
  *
+ * Retained in the low-level binding layer for `VmUnpacker` pointer bounds validation and standalone `AMX*` callers.
+ *
  * @param amx Pointer to the Pawn AMX instance to validate.
  * @return `true` if layout pointers and offsets are valid, `false` otherwise.
  */
 [[nodiscard]] constexpr bool hasValidVmLayout(const AMX* amx)
 {
-    // FIXME: Look into seeing if this could be fixed by intergrating more closely with the scripting system
     return amx != nullptr && amx->base != nullptr && amx->stp > 0 && amx->hea >= 0 && amx->stk >= amx->hea &&
            amx->stk <= amx->stp;
 }
@@ -149,16 +156,16 @@ enum class StringReadError : std::uint8_t
     if (isPackedAmxString(src))
     {
         // Scan packed characters from most-significant to least-significant byte until a null terminator is reached.
-        constexpr ucell kOnes = ~ucell{0} / 255;   // 0x01010101...
-        constexpr ucell kHighs = kOnes * 0x80;     // 0x80808080...
-        constexpr ucell kLowBits = kHighs - kOnes; // 0x7F7F7F7F...
+        constexpr ucell ONES = ~ucell{0} / 255;  // 0x01010101...
+        constexpr ucell HIGHS = ONES * 0x80;     // 0x80808080...
+        constexpr ucell LOW_BITS = HIGHS - ONES; // 0x7F7F7F7F...
 
         for (cell cur : src)
         {
             const auto unsignedCur = static_cast<ucell>(cur);
             // Borrow-free byte check: bit 7 of `hasNonZero` is 0 iff the corresponding byte is 0x00.
-            const ucell hasNonZero = ((unsignedCur & kLowBits) + kLowBits) | unsignedCur;
-            if (const ucell zeroMask = ~hasNonZero & kHighs; zeroMask != 0)
+            const ucell hasNonZero = ((unsignedCur & LOW_BITS) + LOW_BITS) | unsignedCur;
+            if (const ucell zeroMask = ~hasNonZero & HIGHS; zeroMask != 0)
             {
                 return len + (std::countl_zero(zeroMask) / CHAR_BIT);
             }
@@ -186,7 +193,7 @@ enum class StringReadError : std::uint8_t
 struct AmxScanResult
 {
     std::size_t len = 0;
-    etl::optional<StringReadError> error = StringReadError::Unterminated;
+    etl::optional<StringReadError> error = StringReadError::UNTERMINATED;
 };
 
 /**
@@ -194,12 +201,12 @@ struct AmxScanResult
  */
 [[nodiscard]] constexpr AmxScanResult scanPackedAmxString(etl::span<const cell> src, etl::span<char> payload)
 {
-    constexpr int kTopByteShift = static_cast<int>(sizeof(cell) - 1) * CHAR_BIT;
+    constexpr int TOP_BYTE_SHIFT = static_cast<int>(sizeof(cell) - 1) * CHAR_BIT;
     std::size_t len = 0;
 
     for (cell cur : src)
     {
-        for (int shift = kTopByteShift; shift >= 0; shift -= CHAR_BIT)
+        for (int shift = TOP_BYTE_SHIFT; shift >= 0; shift -= CHAR_BIT)
         {
             const char chr = static_cast<char>(static_cast<ucell>(cur) >> shift);
             if (chr == '\0')
@@ -208,13 +215,13 @@ struct AmxScanResult
             }
             if (len == payload.size())
             {
-                return {.len = len, .error = StringReadError::TooLong};
+                return {.len = len, .error = StringReadError::TOO_LONG};
             }
             payload[len++] = chr;
         }
     }
 
-    return {.len = len, .error = StringReadError::Unterminated};
+    return {.len = len, .error = StringReadError::UNTERMINATED};
 }
 
 /**
@@ -232,12 +239,12 @@ struct AmxScanResult
         }
         if (len == payload.size())
         {
-            return {.len = len, .error = StringReadError::TooLong};
+            return {.len = len, .error = StringReadError::TOO_LONG};
         }
         payload[len++] = static_cast<char>(curCell);
     }
 
-    return {.len = len, .error = StringReadError::Unterminated};
+    return {.len = len, .error = StringReadError::UNTERMINATED};
 }
 
 /**
@@ -263,7 +270,7 @@ constexpr etl::expected<etl::string_view, StringReadError> scanAmxString(etl::sp
         {
             *outWrittenLen = 0;
         }
-        return etl::unexpected(StringReadError::TooLong);
+        return etl::unexpected(StringReadError::TOO_LONG);
     }
 
     AmxScanResult result{};
@@ -374,7 +381,7 @@ constexpr etl::expected<etl::string_view, StringReadError> scanAmxString(etl::sp
     // If it's not a packed string then we can loop through and copy directly otherwise we gotta do some bit-fiddling
     if (packed)
     {
-        constexpr std::size_t bytesPerCell = sizeof(cell);
+        constexpr std::size_t BYTES_PER_CELL = sizeof(cell);
         const std::size_t writtenCells = stringCellCount(srcLen, true);
 
         for (std::size_t curCellIdx = 0; curCellIdx < writtenCells; ++curCellIdx)
@@ -382,15 +389,15 @@ constexpr etl::expected<etl::string_view, StringReadError> scanAmxString(etl::sp
             // The temp value used that will hold the final value of the current cell
             ucell curCellVal = 0;
 
-            for (std::size_t curByteOffset = 0; curByteOffset < bytesPerCell; ++curByteOffset)
+            for (std::size_t curByteOffset = 0; curByteOffset < BYTES_PER_CELL; ++curByteOffset)
             {
-                const std::size_t charIdx = (curCellIdx * bytesPerCell) + curByteOffset;
+                const std::size_t charIdx = (curCellIdx * BYTES_PER_CELL) + curByteOffset;
 
                 // Get the current character in the source, if it doesn't exist then we zero it out
                 const ucell chr = charIdx < srcLen ? static_cast<unsigned char>(str[charIdx]) : 0U;
 
                 // Bit manipulation to fit the character inside
-                curCellVal |= chr << ((bytesPerCell - 1 - curByteOffset) * CHAR_BIT);
+                curCellVal |= chr << ((BYTES_PER_CELL - 1 - curByteOffset) * CHAR_BIT);
             }
             dest[curCellIdx] = static_cast<cell>(curCellVal);
         }

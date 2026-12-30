@@ -49,31 +49,31 @@ class VmUnpacker
      * @brief Initializes the unpacker from @p amx after validating its memory layout.
      * @return `false` after raising `AMX_ERR_MEMACCESS` if the VM layout is invalid.
      */
-    bool init(AMX* amx)
+    bool init(AMX* amxInstance)
     {
-        amx_ = amx;
-        if (!detail::hasValidVmLayout(amx_))
+        amx = amxInstance;
+        if (!detail::hasValidVmLayout(amx))
         {
             return fail(AMX_ERR_MEMACCESS);
         }
 
         // Check signed-to-unsigned wraparound
-        const auto* hdr = reinterpret_cast<const AMX_HEADER*>(amx_->base);
-        if (amx_->data == nullptr && hdr->dat < 0)
+        const auto* hdr = reinterpret_cast<const AMX_HEADER*>(amx->base);
+        if (amx->data == nullptr && hdr->dat < 0)
         {
             return fail(AMX_ERR_MEMACCESS);
         }
 
         // Check Alignment
-        data_ = amx_->data != nullptr ? amx_->data : (amx_->base + static_cast<std::size_t>(hdr->dat));
-        if ((reinterpret_cast<std::uintptr_t>(data_) % alignof(cell)) != 0)
+        data = amx->data != nullptr ? amx->data : (amx->base + static_cast<std::size_t>(hdr->dat));
+        if ((reinterpret_cast<std::uintptr_t>(data) % alignof(cell)) != 0)
         {
             return fail(AMX_ERR_MEMACCESS);
         }
 
-        stpBytes_ = static_cast<std::size_t>(amx_->stp);
-        heaBytes_ = static_cast<std::size_t>(amx_->hea);
-        stkBytes_ = static_cast<std::size_t>(amx_->stk);
+        stpBytes = static_cast<std::size_t>(amx->stp);
+        heaBytes = static_cast<std::size_t>(amx->hea);
+        stkBytes = static_cast<std::size_t>(amx->stk);
         return true;
     }
 
@@ -88,8 +88,8 @@ class VmUnpacker
     [[nodiscard]] CellRegion resolveRegion(VmAddress addr) const
     {
         // Check the address is inside the data segment
-        const auto baseAddr = reinterpret_cast<std::uintptr_t>(data_);
-        const auto resolvedAddr = reinterpret_cast<std::uintptr_t>(amx_Address(amx_, addr.value));
+        const auto baseAddr = reinterpret_cast<std::uintptr_t>(data);
+        const auto resolvedAddr = reinterpret_cast<std::uintptr_t>(amx_Address(amx, addr.value));
         if (resolvedAddr < baseAddr)
         {
             (void)fail(AMX_ERR_MEMACCESS);
@@ -106,13 +106,13 @@ class VmUnpacker
 
         // Check to see if it's in the VM's stack or heap
         std::size_t regionLimit = 0;
-        if (byteOffset >= stkBytes_ && byteOffset <= stpBytes_)
+        if (byteOffset >= stkBytes && byteOffset <= stpBytes)
         {
-            regionLimit = stpBytes_;
+            regionLimit = stpBytes;
         }
-        else if (byteOffset <= heaBytes_)
+        else if (byteOffset <= heaBytes)
         {
-            regionLimit = heaBytes_;
+            regionLimit = heaBytes;
         }
         else
         {
@@ -121,7 +121,7 @@ class VmUnpacker
         }
 
         return {
-            .ptr = reinterpret_cast<cell*>(data_ + byteOffset),
+            .ptr = reinterpret_cast<cell*>(data + byteOffset),
             .size = (regionLimit - byteOffset) / sizeof(cell),
         };
     }
@@ -171,7 +171,7 @@ class VmUnpacker
             detail::scanAmxString(etl::span<const cell>{region.ptr, region.size}, etl::span<char>{out.buffer});
         if (!res)
         {
-            return fail(res.error() == detail::StringReadError::TooLong ? AMX_ERR_MEMORY : AMX_ERR_MEMACCESS);
+            return fail(res.error() == detail::StringReadError::TOO_LONG ? AMX_ERR_MEMORY : AMX_ERR_MEMACCESS);
         }
 
         out.length = res->size();
@@ -207,42 +207,42 @@ class VmUnpacker
     /// Raises @p err on the VM and returns `false`.
     [[nodiscard]] bool fail(int err) const
     {
-        amx_RaiseError(amx_, err);
+        amx_RaiseError(amx, err);
         return false;
     }
 
     /// Raises @p err on the VM and returns `nullptr`.
     [[nodiscard]] cell* failPtr(int err) const
     {
-        amx_RaiseError(amx_, err);
+        amx_RaiseError(amx, err);
         return nullptr;
     }
 
-    AMX* amx_{nullptr};
-    std::uint8_t* data_{nullptr}; ///< Base of AMX data segment (`amx->data`, or `base + hdr->dat`).
-    std::size_t stpBytes_{0};     ///< Stack top / end of data segment in bytes (`amx->stp`).
-    std::size_t heaBytes_{0};     ///< Heap high-water mark in bytes (`amx->hea`).
-    std::size_t stkBytes_{0};     ///< Current stack pointer in bytes (`amx->stk`).
+    AMX* amx{nullptr};
+    std::uint8_t* data{nullptr}; ///< Base of AMX data segment (`amx->data`, or `base + hdr->dat`).
+    std::size_t stpBytes{0};     ///< Stack top / end of data segment in bytes (`amx->stp`).
+    std::size_t heaBytes{0};     ///< Heap high-water mark in bytes (`amx->hea`).
+    std::size_t stkBytes{0};     ///< Current stack pointer in bytes (`amx->stk`).
 };
 
 } // namespace
 
-bool StringHandle::write(etl::string_view str_view, bool packed) const
+bool StringHandle::write(etl::string_view strView, bool packed) const
 {
-    return detail::writeAmxString(etl::span<cell>{data_, capacity_}, str_view, packed);
+    return detail::writeAmxString(etl::span<cell>{cellData, cellCapacity}, strView, packed);
 }
 
 bool StringHandle::read(etl::span<char> out, std::size_t& outLen) const
 {
-    return detail::readAmxString(etl::span<const cell>{data_, capacity_}, out, outLen).has_value();
+    return detail::readAmxString(etl::span<const cell>{cellData, cellCapacity}, out, outLen).has_value();
 }
 
 bool StringHandle::read(etl::istring& out) const
 {
-    return detail::readAmxString(etl::span<const cell>{data_, capacity_}, out).has_value();
+    return detail::readAmxString(etl::span<const cell>{cellData, cellCapacity}, out).has_value();
 }
 
-std::expected<void, int> registerNatives(AMX* amx, etl::span<const AMX_NATIVE_INFO> natives)
+std::expected<void, ScriptError> registerNatives(AMX* amx, etl::span<const AMX_NATIVE_INFO> natives)
 {
     checkPrecondition(amx != nullptr && amx->base != nullptr, "registerNatives requires an initialized AMX instance");
 
@@ -256,13 +256,13 @@ std::expected<void, int> registerNatives(AMX* amx, etl::span<const AMX_NATIVE_IN
     const bool hasSentinel = natives.back().name == nullptr;
     if (!hasSentinel && !std::in_range<int>(natives.size()))
     {
-        return std::unexpected(AMX_ERR_PARAMS);
+        return std::unexpected(ScriptError::VM_PARAMS);
     }
 
     const int count = hasSentinel ? -1 : static_cast<int>(natives.size());
     if (const int err = amx_Register(amx, natives.data(), count); err != AMX_ERR_NONE)
     {
-        return std::unexpected(err);
+        return std::unexpected(toScriptError(err));
     }
     return {};
 }
@@ -309,7 +309,7 @@ bool unpackNativeArgs(AMX* amx, const cell params[], const UnpackSpec& spec, Arg
         const UnpackStep& step = spec.steps[i];
         switch (step.kind)
         {
-        case UnpackArgKind::StringView:
+        case UnpackArgKind::STRING_VIEW:
             checkPrecondition(strings != nullptr, "unpackNativeArgs requires a non-null strings buffer");
             if (!vmUnpacker.unpackString(VmAddress{params[step.paramOffset]}, strings[strIdx++]))
             {
@@ -317,7 +317,7 @@ bool unpackNativeArgs(AMX* amx, const cell params[], const UnpackSpec& spec, Arg
             }
             break;
 
-        case UnpackArgKind::FixedCells:
+        case UnpackArgKind::FIXED_CELLS:
         {
             checkPrecondition(slots != nullptr, "unpackNativeArgs requires a non-null slots buffer");
             cell* ptr = vmUnpacker.resolveCells(VmAddress{params[step.paramOffset]}, step.requiredCells);
@@ -329,7 +329,7 @@ bool unpackNativeArgs(AMX* amx, const cell params[], const UnpackSpec& spec, Arg
             break;
         }
 
-        case UnpackArgKind::CountedCells:
+        case UnpackArgKind::COUNTED_CELLS:
             checkPrecondition(slots != nullptr, "unpackNativeArgs requires a non-null slots buffer");
             if (!vmUnpacker.unpackCountedCells(VmAddress{params[step.paramOffset]},
                                                params[step.paramOffset + 1],
