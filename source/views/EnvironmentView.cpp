@@ -213,10 +213,10 @@ void EnvironmentView::init()
 
     lineSpacing = textSub->getLineSpacing();
 
-    std::string testMeshPath = fatBasePath + "models/makoto.mdl3";
-    if (!modelCmpt->loadMesh(&testMeshPath, true))
+    std::string meshPath = fatBasePath + "models/makoto.mdl3";
+    if (!modelCmpt->loadMesh(&meshPath, true))
     {
-        logMessage(LogSeverity::ERROR, "Failed to load model mesh: " + testMeshPath);
+        logMessage(LogSeverity::ERROR, "Failed to load model mesh: " + meshPath);
     }
     modelCmpt->setMovementComponent(movement);
     movement->setAnimatorComponent(modelCmpt->getAnimatorComponent());
@@ -294,6 +294,8 @@ ViewState EnvironmentView::update()
             // ShowMenu clears textSub, so show the screen after it to keep the text displayed
             ae::broadcastEvent(Event::ShowMenu{pauseMenuCmpt});
             ae::broadcastEvent(Event::ShowScreen{pauseMenuScreen});
+
+            sfxCmpt->playSFX(SFX::MENU_OPEN, 255, 128);
         }
 
         const bool alertDisplayed = pauseMenuCmpt->isAlertDisplayed();
@@ -321,6 +323,8 @@ ViewState EnvironmentView::update()
             prevAlertActive = false;
             textSub->clearScreen();
             pauseMenuScreen->cancelAnimation();
+
+            sfxCmpt->playSFX(SFX::MENU_CLOSE, 255, 128);
 
             ae::broadcastEvent(Event::HideAllMenus{});
 
@@ -497,7 +501,9 @@ void EnvironmentView::cleanup()
         textSub = nullptr;
         textSubAlt = nullptr;
         textSubOptions = nullptr;
+        modelCmpt = nullptr;
         musicCmpt = nullptr;
+        sfxCmpt = nullptr;
     }
 
     // entity

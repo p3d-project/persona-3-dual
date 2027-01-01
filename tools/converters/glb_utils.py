@@ -324,8 +324,13 @@ def process_texture_img(gltf, image_index, tmp_dir):
     target_w = min(1024, next_pow2(img.width))
     target_h = min(1024, next_pow2(img.height))
     if img.width != target_w or img.height != target_h:
-        img = img.resize((target_w, target_h), Image.Resample.LANCZOS)
+        img_w_old = img.width
+        img_h_old = img.height
+        img = img.resize((target_w, target_h), Image.Resampling.LANCZOS)
         img.save(temp_png_path)
+        print(
+            f"Texture {image_index} resized to from {img_w_old}, {img_h_old} to {target_w}, {target_h}"
+        )
 
     # Run GRIT command to convert PNG to NDS texture format
     # -gt: Texture mode | -gB16: 16-bit A1BGR555 | -gT!: set alpha-bit  | -ftb: Binary output | -fh!: No C header

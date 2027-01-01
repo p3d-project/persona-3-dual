@@ -44,7 +44,7 @@ void UISystem::update(ae::q20_12_t dt)
             cancelSFX();
             if (sfxCmpt != nullptr)
             {
-                sfxCmpt->playSFX((systemKeysDown & KEY_A) ? SFX::SFX_2 : SFX::SFX_0, 255, 128);
+                sfxCmpt->playSFX((systemKeysDown & KEY_A) ? SFX::SELECT : SFX::CANCEL, 255, 128);
             }
             activeMenu->clearAlert();
             renderUIText = true;
@@ -79,7 +79,7 @@ void UISystem::update(ae::q20_12_t dt)
     {
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_1, 255, 128);
+            sfxCmpt->playSFX(SFX::NAVIGATION, 255, 128);
         }
         activeMenu->selectedOption = (activeMenu->selectedOption + 1) % activeMenu->options.size();
         activeMenu->animateSelection();
@@ -89,7 +89,7 @@ void UISystem::update(ae::q20_12_t dt)
     {
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_1, 255, 128);
+            sfxCmpt->playSFX(SFX::NAVIGATION, 255, 128);
         }
         activeMenu->selectedOption =
             (activeMenu->selectedOption + activeMenu->options.size() - 1) % activeMenu->options.size();
@@ -116,7 +116,7 @@ void UISystem::update(ae::q20_12_t dt)
         cancelSFX();
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_2, 255, 128);
+            sfxCmpt->playSFX(SFX::SELECT, 255, 128);
         }
         text->clearScreen();
         renderUIText = true;
@@ -148,7 +148,7 @@ void UISystem::update(ae::q20_12_t dt)
         cancelSFX();
         if (sfxCmpt != nullptr)
         {
-            sfxCmpt->playSFX(SFX::SFX_0, 255, 128);
+            sfxCmpt->playSFX(SFX::CANCEL, 255, 128);
         }
         activeMenu->selectedOption = 0;
         activeMenu->startIndex = 0;
@@ -390,13 +390,6 @@ void UISystem::on_receive(const Event::ShowMenu& msg)
     }
 
     logMessage(LogSeverity::DEBUG, "ShowMenu event processed");
-
-    if (sfxCmpt != nullptr)
-    {
-        sfxCmpt->registerSFX(SFX::SFX_1);
-        sfxCmpt->registerSFX(SFX::SFX_2);
-        sfxCmpt->registerSFX(SFX::SFX_0);
-    }
 
     if (activeMenu != nullptr)
     {

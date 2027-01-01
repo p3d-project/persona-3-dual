@@ -20,6 +20,15 @@ void AudioManager::init()
         logMessage(LogSeverity::FATAL, "Failed to initialize Maxmod");
     }
     isAudioRegistered = false;
+
+    // load every SFX up front.
+    for (mm_word i = 0; i < MSL_NSAMPS; ++i)
+    {
+        if (mmLoadEffect(i) != 0)
+        {
+            logMessage(LogSeverity::ERROR, "Failed to load sound effect: " + std::to_string(i));
+        }
+    }
 }
 
 void AudioManager::process()
@@ -327,14 +336,6 @@ void AudioManager::stopAudio()
 
     mmStreamClose();
     isAudioRegistered = false;
-}
-
-void AudioManager::registerSFX(SFX sfx)
-{
-    if (mmLoadEffect((int)sfx) != 0)
-    {
-        logMessage(LogSeverity::ERROR, "Failed to load sound effect: " + std::to_string(static_cast<int>(sfx)));
-    }
 }
 
 void AudioManager::playSFX(SFX sfx, int volume, int panning)

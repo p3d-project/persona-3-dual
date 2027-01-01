@@ -17,22 +17,26 @@ void BattleSystem::on_receive(const Event::ExecuteBattle& msg)
         musicCmpt->registerMusic(AudioType::BATTLE, BattleAudio::MASS_DESTRUCTION);
     }
 
-    this->player = new Player(msg.player);
+    auto newPlayer = std::make_unique<Player>(msg.player);
+    this->player = newPlayer.get();
+    ownedParticipants.push_back(std::move(newPlayer));
     battleParticipants.push_back(this->player);
     this->partyMembers.push_back(this->player);
 
     for (CharacterProfile& characterProfile : msg.characterProfiles)
     {
-        PartyMember* partyMember = new PartyMember(characterProfile);
-        this->partyMembers.push_back(partyMember);
-        battleParticipants.push_back(partyMember);
+        auto partyMember = std::make_unique<PartyMember>(characterProfile);
+        this->partyMembers.push_back(partyMember.get());
+        battleParticipants.push_back(partyMember.get());
+        ownedParticipants.push_back(std::move(partyMember));
     }
 
     for (EnemyProfile& enemyProfile : msg.enemyProfiles)
     {
-        Enemy* enemy = new Enemy(enemyProfile);
-        this->enemies.push_back(enemy);
-        battleParticipants.push_back(enemy);
+        auto enemy = std::make_unique<Enemy>(enemyProfile);
+        this->enemies.push_back(enemy.get());
+        battleParticipants.push_back(enemy.get());
+        ownedParticipants.push_back(std::move(enemy));
     }
 
     this->battleStartCondition = msg.battleStartCondition;
@@ -388,15 +392,11 @@ void BattleSystem::shutdown()
 
     allOutAttackWasPossibleThisKnockDown = false;
 
-    for (BattleParticipant* participant : battleParticipants)
-    {
-        delete participant;
-    }
-
     battleParticipants.clear();
     partyMembers.clear();
     enemies.clear();
     player = nullptr;
+    ownedParticipants.clear();
 }
 
 void BattleSystem::setMusicComponent(MusicComponent* music)

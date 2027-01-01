@@ -5,11 +5,6 @@ void SFXComponent::destroy()
     stopSFX();
 }
 
-void SFXComponent::registerSFX(SFX sfx)
-{
-    am.registerSFX(sfx);
-}
-
 void SFXComponent::playSFX(SFX sfx, int volume, int panning)
 {
     stopSFX();

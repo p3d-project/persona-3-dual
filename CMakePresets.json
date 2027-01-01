@@ -40,8 +40,8 @@
             "toolchainFile": "${sourceDir}/cmake/toolchains/blocksds-arm9.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "CMAKE_C_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
-                "CMAKE_CXX_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
+                "CMAKE_C_FLAGS_DEBUG": "-O0 -ggdb3 -Wno-psabi",
+                "CMAKE_CXX_FLAGS_DEBUG": "-O0 -ggdb3 -Wno-psabi",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "ON",
                 "P3D_ENABLE_SDCARD": "OFF",
@@ -56,8 +56,8 @@
             "toolchainFile": "${sourceDir}/cmake/toolchains/blocksds-arm9.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "CMAKE_C_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
-                "CMAKE_CXX_FLAGS_DEBUG": "-O0 -DNDEBUG -ggdb",
+                "CMAKE_C_FLAGS_DEBUG": "-O0 -ggdb3 -Wno-psabi",
+                "CMAKE_CXX_FLAGS_DEBUG": "-O0 -ggdb3 -Wno-psabi",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "ON",
                 "P3D_ENABLE_SDCARD": "ON",
@@ -72,6 +72,8 @@
             "toolchainFile": "${sourceDir}/cmake/toolchains/blocksds-arm9.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_C_FLAGS_RELEASE": "-O2 -DNDEBUG -Wno-psabi",
+                "CMAKE_CXX_FLAGS_RELEASE": "-O2 -DNDEBUG -Wno-psabi",
                 "P3D_BUILD_TESTS": "OFF",
                 "P3D_ENABLE_ASSETS": "ON",
                 "P3D_ENABLE_SDCARD": "ON",
