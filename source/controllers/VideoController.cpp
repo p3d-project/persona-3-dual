@@ -77,7 +77,7 @@ struct VideoAudio
 
     bool start()
     {
-        mm_stream stream;
+        mm_stream stream{};
         stream.sampling_rate = rate;
         stream.buffer_length = streamSamples;
         stream.callback = videoAudioCallback;

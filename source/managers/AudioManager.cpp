@@ -14,21 +14,20 @@ extern "C"
 
 void AudioManager::init()
 {
-    // initialize maxmod (for audio)
-    mm_ds_system sys;
-    sys.mod_count = 0;
-    sys.samp_count = 0;
-    sys.mem_bank = 0;
-    mmInit(&sys);
+    // initialize maxmod (for audio and sfx)
+    if (!mmInitDefaultMem((mm_addr)soundbank_bin))
+    {
+        logMessage(LogSeverity::FATAL, "Failed to initialize Maxmod");
+    }
     isAudioRegistered = false;
-
-    // initialize maxmod (for sfx)
-    mmInitDefaultMem((mm_addr)soundbank_bin);
 
     // load every SFX up front.
     for (mm_word i = 0; i < MSL_NSAMPS; ++i)
     {
-        mmLoadEffect(i);
+        if (mmLoadEffect(i) != 0)
+        {
+            logMessage(LogSeverity::ERROR, "Failed to load sound effect: " + std::to_string(i));
+        }
     }
 }
 
@@ -294,7 +293,7 @@ void AudioManager::registerAudio(std::string path, ae::q20_12_t loopStartTime, a
     setLoop(loopStartTime, loopEndTime);
 
     // setup maxmod audio
-    mm_stream stream;
+    mm_stream stream{};
     stream.sampling_rate = qoa.samplerate;
     stream.buffer_length = bufferSize;
     stream.callback = audioCallback;
@@ -341,13 +340,16 @@ void AudioManager::stopAudio()
 
 void AudioManager::playSFX(SFX sfx, int volume, int panning)
 {
-    mm_sound_effect effect;
+    mm_sound_effect effect{};
     effect.id = (int)sfx;
     effect.rate = (int)(1.0f * (1 << 10));
     effect.handle = 0;
     effect.volume = volume;
     effect.panning = panning;
-    mmEffectEx(&effect);
+    if (mmEffectEx(&effect) == MM_SFXHAND_INVALID)
+    {
+        logMessage(LogSeverity::WARNING, "Failed to play sound effect: " + std::to_string(static_cast<int>(sfx)));
+    }
 }
 
 void AudioManager::stopSFX()

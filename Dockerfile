@@ -8,8 +8,8 @@
 # GitHub Actions targets this stage
 # ==========================================
 
-# Use the dev-latest because it contains the source code of blocksds, so we can step in on the debugger
-FROM skylyrac/blocksds:dev-v1.23.0 AS base
+# Use the pinned BlocksDS dev image so we have the SDK sources for debugging
+FROM skylyrac/blocksds:dev-v1.25.0 AS base
 
 LABEL maintainer="The P3D Project"
 LABEL description="Full build environment for Persona 3 Dual (NDS homebrew)"
